@@ -2,9 +2,15 @@
 
 **Five models excluding the regular grid.** The CPU maximum comes from a ribbed flange. The Tesla V100 maximum comes from changing contact. Elapsed time covers solver process launch through exit, including assembly, calculation, validation by the solver and output. Meshing and GUI operations are excluded.
 
-[Download the source kit, six input decks and validation tools](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/tag/v1.0.0) · [Read the four-page report](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/download/v1.0.0/Report.pdf)
+**Distribution update · 20 December 2026**
 
-This independent Windows project compares two external CalculiX 2.22 solver extensions with the original PARDISO executable shipped in PrePoMax 3.0.0. The GUI and mesher remain unchanged. The release asset whose name ends in **source_v1.0.0.zip** contains the complete code and models. GitHub's automatically generated repository snapshots contain the review materials only.
+The full source and model package and its checksum have been withdrawn while we review redistribution rights for three upstream routines and two pipe models. Please do not redistribute that package. The timings and validation results are unchanged.
+
+The two pipe tests used the [PVC Tee 32mm model by Javier Castellanos (Mirddyn)](https://github.com/FreeCAD/FreeCAD-library/commit/13d7ff5be0d68af9acbdd6ab93b6c0ab223f6bb6). See the [corrected credit and adaptation details](LICENSE.md#pipe-model-credit).
+
+[Read the four-page report](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/download/v1.0.0/Report.pdf) · [Release notice](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/tag/v1.0.0) · [Verify the PDF](SHA256SUMS.txt)
+
+This independent Windows project compares two external CalculiX 2.22 solver extensions with the original PARDISO executable shipped in PrePoMax 3.0.0. The GUI and mesher remain unchanged. GitHub's automatic source archives contain review materials only. The [release notice](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/tag/v1.0.0) corrects the original v1.0.0 snapshot.
 
 | Model | Original | CPU | V100 | CPU speedup | V100 speedup |
 |---|---:|---:|---:|---:|---:|
@@ -23,11 +29,11 @@ Ratios use the original unrounded times. One run per condition on a shared Windo
 * **GPU work.** Transfer changed coefficients while retaining a compatible structure. On the nonlinear tee the instrumented index transfers fell from 185.56 to 61.85 MB. Eligible tetrahedral stiffness and results can also be processed on the device.
 * **Special case.** The sixth deck is a uniform Cartesian block with repeated stiffness and probe output. It uses a dedicated method. It is excluded from the headline and the table above.
 
-[File index](changes/files.csv) · [CPU source diff](changes/ccx-2.22-cpu.patch) · [V100 source diff](changes/ccx-2.22-v100.patch). These review diffs cover edits to original files. The full source kit also includes all added files and build instructions.
+[File index](changes/files.csv) · [CPU source diff](changes/ccx-2.22-cpu.patch) · [V100 source diff](changes/ccx-2.22-v100.patch). These review diffs cover edits to original files. They omit the added files needed for a complete build. The test decks are currently unavailable.
 
-## Reproduce
+## Test environment
 
-Download and verify the named release archive. Open **Setup.html** for prerequisites and **Developer.html** for entry points, then try **Nonlinear.inp**. See **Review.html** for an offline diff browser. Supply an unmodified PrePoMax 3.0.0 installation, Windows x64, Python with NumPy, Visual Studio C++ tools and MSYS2 UCRT64. GPU work also needs a compatible V100, CUDA 12.9 Update 1, VS 2022 Build Tools and cuDSS 1.0.0.35 for CUDA 12. No linked binaries are distributed.
+The tests used an unmodified PrePoMax 3.0.0 installation on Windows x64, Python with NumPy, Visual Studio C++ tools and MSYS2 UCRT64. The GPU runs used a Tesla V100, CUDA 12.9 Update 1, VS 2022 Build Tools and cuDSS 1.0.0.35 for CUDA 12. No linked binaries are distributed.
 
 All 12 ordinary comparisons and three switch-off tests passed the specified checks of printed fields and histories. The near-zero error estimate on the uniform block required the absolute tolerance. This is a small benchmark set. Please check your own accuracy requirements and repeat timings independently.
 

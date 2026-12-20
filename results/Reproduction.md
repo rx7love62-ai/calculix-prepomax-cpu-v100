@@ -1,6 +1,6 @@
 # Additional runs after rebuilding
 
-The original suite uses the stock CalculiX solver shipped with PrePoMax 3.0.0. Times are seconds from solver launch to exit. Each cell is one observation on a shared workstation. These additional runs were made from a separate extraction of the tested source archive. The public version carries the same computing sources and decks with updated notices and documentation.
+The original suite uses the stock CalculiX solver shipped with PrePoMax 3.0.0. Times are seconds from solver launch to exit. Each cell is one observation on a shared workstation. These additional runs were made from a separate extraction of the tested source archive. The full archive was subsequently withdrawn. See the [distribution update](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/tag/v1.0.0) and [corrected model credit](../LICENSE.md#pipe-model-credit).
 
 | Model | Stock | CPU | V100 | Stock rerun | CPU rerun | V100 rerun |
 |---|---:|---:|---:|---:|---:|---:|
@@ -15,6 +15,6 @@ A dash means the original reference was retained or that configuration was not r
 
 On the nonlinear tee, run-to-run differences in CPU time are comparable with the measured effect of the reuse switch. The reduction in symbolic analyses from three to one is directly observable. Keep the numerical factorization and check the current equation.
 
-The regular-grid example is excluded from the headline. The PDF and original measurement tables contain it separately. Do not infer a universal speedup or error bound from these examples. See [the benchmark protocol](../docs/Protocol.md).
+The regular-grid example is excluded from the headline. The PDF and original measurement tables contain it separately. Do not infer a universal speedup or error bound from these examples. See the [measurement table](measurements.csv) and [reported checks](validation.csv).
 
 The code, tests and write-up were developed with AI assistance. Timings and field comparisons come from local solver runs.

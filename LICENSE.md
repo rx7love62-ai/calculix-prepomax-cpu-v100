@@ -1,9 +1,17 @@
 # Licensing and attribution
 
-The original software contributions in this project are available under the [GNU General Public License version 2 only](source/cpu/licenses/GPL-2.0.txt). The supplied code is based on CalculiX 2.22 by Guido Dhondt and contributors. Existing component-specific copyright notices and license terms continue to apply. See the CPU and GPU license folders in the full release for their texts. No warranty is provided.
+## Source patches
 
-Original benchmark inputs, documentation, reports and measurements are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit [rx7love62-ai](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100), link to the license and indicate changes.
+The source patches in this repository are modifications of [CalculiX CrunchiX 2.22](https://www.dhondt.de/), copyright © 1998–2024 Guido Dhondt and other contributors as identified in the files. The modified solver code in these patches, including the original contributions, is distributed under the [GNU General Public License version 2 only](source/cpu/licenses/GPL-2.0.txt), without warranty. Existing copyright notices, grants and disclaimers remain in effect. The patches identify the modified files and the date of modification.
 
-The two pipe models adapt [PVC Tee 32mm by BERSERK](https://github.com/FreeCAD/FreeCAD-library/blob/544a254e090eaf7bfbb6a9b69e249dc0d3d29d67/Pipes%20and%20tubes/PVC%20Tee%2032mm.step), FreeCAD Parts Library, [CC BY 3.0 Unported](https://creativecommons.org/licenses/by/3.0/). The original asset retains its license. Changes include meshing in Gmsh and adding loads, supports, material data, analysis steps and output definitions. No endorsement is implied.
+The complete source and model archive and its checksum were withdrawn on 20 December 2026. The two review patches exclude the implementations of `dlz.f`, `hybsvd.f` and `cubtri.f`. No third-party executable, SDK or input deck is included in the current repository. Check each dependency's terms before distributing a linked binary.
 
-No third-party executables or SDKs are distributed. Review third-party terms before considering any binary redistribution.
+## Benchmark materials
+
+The project's original documentation, reports and measurement tables are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) to the extent copyright applies. Credit [rx7love62-ai](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100), link to the license and indicate changes. This grant covers only our own contributions. Third-party geometry retains its original license.
+
+## Pipe model credit
+
+The Tee and Nonlinear tests used [PVC Tee 32mm](https://github.com/FreeCAD/FreeCAD-library/blob/544a254e090eaf7bfbb6a9b69e249dc0d3d29d67/Pipes%20and%20tubes/PVC%20Tee%2032mm.step) by **Javier Castellanos (Mirddyn)**, [original contribution, 17 September 2017](https://github.com/FreeCAD/FreeCAD-library/commit/13d7ff5be0d68af9acbdd6ab93b6c0ab223f6bb6), [FreeCAD Parts Library](https://github.com/FreeCAD/FreeCAD-library), [CC BY 3.0 Unported](https://creativecommons.org/licenses/by/3.0/). The model was meshed with Gmsh at two resolutions. Material data, constraints, loads, analysis steps and output requests were added. No endorsement is implied.
+
+**Correction, 20 December 2026.** The original v1.0.0 materials credited BERSERK, who [reorganized the library in 2020](https://github.com/FreeCAD/FreeCAD-library/commit/5d1105126aec8cbfa5e017241179ec72ab657fea). The STEP file used for these tests matches the 2017 contribution after line ending normalization. This correction supersedes the credit in the original snapshot and withdrawn archive.
