@@ -1,0 +1,154 @@
+model,group,mode,format,field,count,max_abs,peak,floor,relative_to_peak,passed
+Flange,series,cpu,frd,1.1.DISP,1083864,9.999999999344301e-11,0.0592161,1e-10,1.6887299230013966e-09,True
+Flange,series,cpu,frd,1.1.STRESS,2167728,1.0000000000287557e-07,185.293,1e-10,5.396857949457107e-10,True
+Flange,series,cpu,frd,1.1.FORC,1083864,3.767902e-10,342.446,1e-08,1.1002908487761574e-12,True
+Flange,series,cpu,frd,1.1.ERROR,361288,0.0,110.222,1e-08,0.0,True
+Flange,series,cpu,dat,"1[0] S T E P 1 INCREMENT 1 total force (fx,fy,fz) for set SUPPORT and time 0.1000000E+01",3,9.140990099999999e-10,12000.0,1e-10,7.61749175e-14,True
+Flange,series,v100,frd,1.1.DISP,1083864,9.99999999987899e-15,0.0592161,1e-10,1.6887299230916914e-13,True
+Flange,series,v100,frd,1.1.STRESS,2167728,9.999999999940612e-09,185.293,1e-10,5.396857949269865e-11,True
+Flange,series,v100,frd,1.1.FORC,1083864,3.6788174e-10,342.446,1e-08,1.074276645076888e-12,True
+Flange,series,v100,frd,1.1.ERROR,361288,0.0,110.222,1e-08,0.0,True
+Flange,series,v100,dat,"1[0] S T E P 1 INCREMENT 1 total force (fx,fy,fz) for set SUPPORT and time 0.1000000E+01",3,7.107346e-10,12000.0,1e-10,5.922788333333334e-14,True
+Beam,series,cpu,frd,1.1.DISP,967131,1.0000000000287557e-07,0.341184,1e-10,2.9309697993714703e-07,True
+Beam,series,cpu,frd,1.1.STRESS,1934262,9.999999999621423e-05,145.92,1e-10,6.853070175179155e-07,True
+Beam,series,cpu,frd,1.1.FORC,967131,1.49569e-09,65.857,1e-08,2.271117724767299e-11,True
+Beam,series,cpu,frd,1.1.ERROR,322377,1.0000000000065512e-05,89.6661,1e-08,1.1152486837350472e-07,True
+Beam,series,cpu,dat,"1[0] S T E P 1 INCREMENT 1 total force (fx,fy,fz) for set SUPPORT and time 0.1000000E+01",3,2.91017669e-09,1749.0,1e-10,1.6639089136649513e-12,True
+Beam,series,v100,frd,1.1.DISP,967131,1.0000000000287557e-07,0.341184,1e-10,2.9309697993714703e-07,True
+Beam,series,v100,frd,1.1.STRESS,1934262,9.999999999621423e-05,145.92,1e-10,6.853070175179155e-07,True
+Beam,series,v100,frd,1.1.FORC,967131,1.48607144e-09,65.857,1e-08,2.2565125043655193e-11,True
+Beam,series,v100,frd,1.1.ERROR,322377,1.0000000000509601e-05,89.6661,1e-08,1.1152486837845743e-07,True
+Beam,series,v100,dat,"1[0] S T E P 1 INCREMENT 1 total force (fx,fy,fz) for set SUPPORT and time 0.1000000E+01",3,3.746416e-09,1749.0,1e-10,2.142033161806747e-12,True
+Beam,control,cpu,frd,1.1.DISP,967131,1.0000000000287557e-07,0.341184,1e-10,2.9309697993714703e-07,True
+Beam,control,cpu,frd,1.1.STRESS,1934262,9.999999999621423e-05,145.92,1e-10,6.853070175179155e-07,True
+Beam,control,cpu,frd,1.1.FORC,967131,1.4489067e-09,65.857,1e-08,2.2000800218655574e-11,True
+Beam,control,cpu,frd,1.1.ERROR,322377,1.0000000000065512e-05,89.6661,1e-08,1.1152486837350472e-07,True
+Beam,control,cpu,dat,"1[0] S T E P 1 INCREMENT 1 total force (fx,fy,fz) for set SUPPORT and time 0.1000000E+01",3,1.55303655e-09,1749.0,1e-10,8.879568610634648e-13,True
+Tee,series,cpu,frd,1.1.DISP,1212684,1.0000000000287557e-06,1.08404,1e-10,9.224751854440387e-07,True
+Tee,series,cpu,frd,1.1.STRESS,2425368,1.0000000000065512e-05,38.9224,1e-10,2.5692146424849217e-07,True
+Tee,series,cpu,frd,1.1.FORC,1212684,1.0000000000287557e-06,1.92736,1e-08,5.188444297011227e-07,True
+Tee,series,cpu,frd,1.1.ERROR,404228,0.0,40.3489,1e-08,0.0,True
+Tee,series,v100,frd,1.1.DISP,1212684,1.0000000000287557e-06,1.08404,1e-10,9.224751854440387e-07,True
+Tee,series,v100,frd,1.1.STRESS,2425368,0.0001000000000015433,38.9224,1e-10,2.5692146425077406e-06,True
+Tee,series,v100,frd,1.1.FORC,1212684,1.0000000000287557e-06,1.92736,1e-08,5.188444297011227e-07,True
+Tee,series,v100,frd,1.1.ERROR,404228,1.0000000000287557e-06,40.3489,1e-08,2.4783823103696895e-08,True
+Nonlinear,series,cpu,frd,1.1.DISP,220503,0.0,1.07074,1e-10,0.0,True
+Nonlinear,series,cpu,frd,1.1.STRESS,441006,1.0000000000021927e-10,26.8974,1e-10,3.71783146327226e-12,True
+Nonlinear,series,cpu,frd,1.1.FORC,220503,1.0000000000276037e-11,6.48485,1e-08,1.5420557145155303e-12,True
+Nonlinear,series,cpu,frd,1.1.ERROR,73501,0.0,37.8402,1e-08,0.0,True
+Nonlinear,series,v100,frd,1.1.DISP,220503,0.0,1.07074,1e-10,0.0,True
+Nonlinear,series,v100,frd,1.1.STRESS,441006,1.0000000000157452e-09,26.8974,1e-10,3.7178314633226453e-11,True
+Nonlinear,series,v100,frd,1.1.FORC,220503,1.0000000000276037e-11,6.48485,1e-08,1.5420557145155303e-12,True
+Nonlinear,series,v100,frd,1.1.ERROR,73501,0.0,37.8402,1e-08,0.0,True
+Nonlinear,control,cpu,frd,1.1.DISP,220503,0.0,1.07074,1e-10,0.0,True
+Nonlinear,control,cpu,frd,1.1.STRESS,441006,9.999999999940612e-08,26.8974,1e-10,3.7178314632420278e-09,True
+Nonlinear,control,cpu,frd,1.1.FORC,220503,1.3600000000000863e-11,6.48485,1e-08,2.097195771683364e-12,True
+Nonlinear,control,cpu,frd,1.1.ERROR,73501,0.0,37.8402,1e-08,0.0,True
+Nonlinear,control,v100,frd,1.1.DISP,220503,0.0,1.07074,1e-10,0.0,True
+Nonlinear,control,v100,frd,1.1.STRESS,441006,9.999999999940612e-08,26.8974,1e-10,3.7178314632420278e-09,True
+Nonlinear,control,v100,frd,1.1.FORC,220503,1.0000000000276037e-11,6.48485,1e-08,1.5420557145155303e-12,True
+Nonlinear,control,v100,frd,1.1.ERROR,73501,0.0,37.8402,1e-08,0.0,True
+Contact,series,cpu,frd,1.1.DISP,303918,9.99999999987899e-14,0.000745106,1e-10,1.3420909239596768e-10,True
+Contact,series,cpu,frd,1.1.STRESS,607836,1.0000000000287557e-07,7.9579,1e-10,1.2566129255566866e-08,True
+Contact,series,cpu,frd,1.1.TOSTRAIN,607836,1.000000000001134e-12,3.02337e-05,1e-10,3.307567383420269e-08,True
+Contact,series,cpu,frd,1.1.FORC,303918,1.887716e-09,1.43573,1e-08,1.314812673692129e-09,True
+Contact,series,cpu,frd,1.1.CONTACT_motion,303918,0.0,4.09124e-06,1e-10,0.0,True
+Contact,series,cpu,frd,1.1.CONTACT_traction,303918,0.0,4.09124,1e-10,0.0,True
+Contact,series,cpu,frd,1.1.ERROR,101306,0.0,31.353,1e-08,0.0,True
+Contact,series,cpu,frd,1.2.DISP,303918,1.0000000001119761e-15,0.00149018,1e-10,6.710598720369191e-13,True
+Contact,series,cpu,frd,1.2.STRESS,607836,9.999999999621423e-06,15.9145,1e-10,6.283577869000863e-07,True
+Contact,series,cpu,frd,1.2.TOSTRAIN,607836,1.0000000000276037e-11,6.04662e-05,1e-10,1.6538165124112375e-07,True
+Contact,series,cpu,frd,1.2.FORC,303918,1.644934e-09,2.8714,1e-08,5.728682872466393e-10,True
+Contact,series,cpu,frd,1.2.CONTACT_motion,303918,0.0,8.21828e-06,1e-10,0.0,True
+Contact,series,cpu,frd,1.2.CONTACT_traction,303918,0.0,8.21828,1e-10,0.0,True
+Contact,series,cpu,frd,1.2.ERROR,101306,0.0,31.3535,1e-08,0.0,True
+Contact,series,cpu,dat,"1[0] S T E P 1 INCREMENT 1 relative contact displacement (slave element+face,normal,tang1,tang2) for all contact elements and time 0.5000000E+00",29586,1.000000000239362e-12,4.09124e-06,1e-10,2.444246732627179e-07,True
+Contact,series,cpu,dat,"2[0] contact stress (slave element+face,press,tang1,tang2) for all contact elements and time 0.5000000E+00",29586,1.000000000139778e-06,4.09124,1e-10,2.444246732383771e-07,True
+Contact,series,cpu,dat,3[0] total number of contact elements for time 0.5000000E+00,1,0.0,9862.0,1e-10,0.0,True
+Contact,series,cpu,dat,"4[0] total force (fx,fy,fz) for set NTOP and time 0.5000000E+00",3,3.4139359999999996e-14,404.7789,1e-10,8.434075985680082e-17,True
+Contact,series,cpu,dat,"5[0] statistics for slave set SSLAV, master set SMAST and time 0.5000000E+00 total surface force (fx,fy,fz) and moment about the origin (mx,my,mz)",3,0.0,404.7789,1e-10,0.0,True
+Contact,series,cpu,dat,"5[3] statistics for slave set SSLAV, master set SMAST and time 0.5000000E+00 total surface force (fx,fy,fz) and moment about the origin (mx,my,mz)",3,0.0,5809.858,1e-10,0.0,True
+Contact,series,cpu,dat,6[0] center of gravity and mean normal,3,0.0,17.99981,1e-10,0.0,True
+Contact,series,cpu,dat,6[3] center of gravity and mean normal,3,0.0,1.0,1e-10,0.0,True
+Contact,series,cpu,dat,"7[0] moment about the center of gravity(mx,my,mz)",3,0.0,505.4119,1e-10,0.0,True
+Contact,series,cpu,dat,"8[0] area, normal force (+ = tension) and shear force (size)",1,0.0,176.1682,1e-10,0.0,True
+Contact,series,cpu,dat,"8[1] area, normal force (+ = tension) and shear force (size)",1,0.0,404.7789,1e-10,0.0,True
+Contact,series,cpu,dat,"8[2] area, normal force (+ = tension) and shear force (size)",1,0.0,1.751721e-14,1e-10,0.0,True
+Contact,series,cpu,dat,"9[0] INCREMENT 2 relative contact displacement (slave element+face,normal,tang1,tang2) for all contact elements and time 0.1000000E+01",99000,1.000000000239362e-12,8.227975e-06,1e-10,1.2153658709942141e-07,True
+Contact,series,cpu,dat,"10[0] contact stress (slave element+face,press,tang1,tang2) for all contact elements and time 0.1000000E+01",99000,1.000000000139778e-06,8.227975,1e-10,1.2153658708731832e-07,True
+Contact,series,cpu,dat,11[0] total number of contact elements for time 0.1000000E+01,1,0.0,33000.0,1e-10,0.0,True
+Contact,series,cpu,dat,"12[0] total force (fx,fy,fz) for set NTOP and time 0.1000000E+01",3,0.0,809.5917,1e-10,0.0,True
+Contact,series,cpu,dat,"13[0] statistics for slave set SSLAV, master set SMAST and time 0.1000000E+01 total surface force (fx,fy,fz) and moment about the origin (mx,my,mz)",3,0.0,809.5917,1e-10,0.0,True
+Contact,series,cpu,dat,"13[3] statistics for slave set SSLAV, master set SMAST and time 0.1000000E+01 total surface force (fx,fy,fz) and moment about the origin (mx,my,mz)",3,0.0,11619.51,1e-10,0.0,True
+Contact,series,cpu,dat,14[0] center of gravity and mean normal,3,0.0,17.99962,1e-10,0.0,True
+Contact,series,cpu,dat,14[3] center of gravity and mean normal,3,0.0,1.0,1e-10,0.0,True
+Contact,series,cpu,dat,"15[0] moment about the center of gravity(mx,my,mz)",3,0.0,1007.322,1e-10,0.0,True
+Contact,series,cpu,dat,"16[0] area, normal force (+ = tension) and shear force (size)",1,0.0,175.8801,1e-10,0.0,True
+Contact,series,cpu,dat,"16[1] area, normal force (+ = tension) and shear force (size)",1,0.0,809.5917,1e-10,0.0,True
+Contact,series,cpu,dat,"16[2] area, normal force (+ = tension) and shear force (size)",1,0.0,1.809565e-05,1e-10,0.0,True
+Contact,series,v100,frd,1.1.DISP,303918,9.99999999987899e-14,0.000745106,1e-10,1.3420909239596768e-10,True
+Contact,series,v100,frd,1.1.STRESS,607836,1.0000000000287557e-07,7.9579,1e-10,1.2566129255566866e-08,True
+Contact,series,v100,frd,1.1.TOSTRAIN,607836,1.000000000001134e-12,3.02337e-05,1e-10,3.307567383420269e-08,True
+Contact,series,v100,frd,1.1.FORC,303918,1.887736e-09,1.43573,1e-08,1.3148266038879177e-09,True
+Contact,series,v100,frd,1.1.CONTACT_motion,303918,0.0,4.09124e-06,1e-10,0.0,True
+Contact,series,v100,frd,1.1.CONTACT_traction,303918,0.0,4.09124,1e-10,0.0,True
+Contact,series,v100,frd,1.1.ERROR,101306,0.0,31.353,1e-08,0.0,True
+Contact,series,v100,frd,1.2.DISP,303918,1.0000000001119761e-15,0.00149018,1e-10,6.710598720369191e-13,True
+Contact,series,v100,frd,1.2.STRESS,607836,9.999999999621423e-06,15.9145,1e-10,6.283577869000863e-07,True
+Contact,series,v100,frd,1.2.TOSTRAIN,607836,1.0000000000276037e-11,6.04662e-05,1e-10,1.6538165124112375e-07,True
+Contact,series,v100,frd,1.2.FORC,303918,1.6416209999999999e-09,2.8714,1e-08,5.717144946715888e-10,True
+Contact,series,v100,frd,1.2.CONTACT_motion,303918,0.0,8.21828e-06,1e-10,0.0,True
+Contact,series,v100,frd,1.2.CONTACT_traction,303918,0.0,8.21828,1e-10,0.0,True
+Contact,series,v100,frd,1.2.ERROR,101306,0.0,31.3535,1e-08,0.0,True
+Contact,series,v100,dat,"1[0] S T E P 1 INCREMENT 1 relative contact displacement (slave element+face,normal,tang1,tang2) for all contact elements and time 0.5000000E+00",29586,1.000000000239362e-12,4.09124e-06,1e-10,2.444246732627179e-07,True
+Contact,series,v100,dat,"2[0] contact stress (slave element+face,press,tang1,tang2) for all contact elements and time 0.5000000E+00",29586,1.000000000139778e-06,4.09124,1e-10,2.444246732383771e-07,True
+Contact,series,v100,dat,3[0] total number of contact elements for time 0.5000000E+00,1,0.0,9862.0,1e-10,0.0,True
+Contact,series,v100,dat,"4[0] total force (fx,fy,fz) for set NTOP and time 0.5000000E+00",3,1.4915851e-13,404.7789,1e-10,3.68493787596142e-16,True
+Contact,series,v100,dat,"5[0] statistics for slave set SSLAV, master set SMAST and time 0.5000000E+00 total surface force (fx,fy,fz) and moment about the origin (mx,my,mz)",3,0.0,404.7789,1e-10,0.0,True
+Contact,series,v100,dat,"5[3] statistics for slave set SSLAV, master set SMAST and time 0.5000000E+00 total surface force (fx,fy,fz) and moment about the origin (mx,my,mz)",3,0.0,5809.858,1e-10,0.0,True
+Contact,series,v100,dat,6[0] center of gravity and mean normal,3,0.0,17.99981,1e-10,0.0,True
+Contact,series,v100,dat,6[3] center of gravity and mean normal,3,0.0,1.0,1e-10,0.0,True
+Contact,series,v100,dat,"7[0] moment about the center of gravity(mx,my,mz)",3,0.0,505.4119,1e-10,0.0,True
+Contact,series,v100,dat,"8[0] area, normal force (+ = tension) and shear force (size)",1,0.0,176.1682,1e-10,0.0,True
+Contact,series,v100,dat,"8[1] area, normal force (+ = tension) and shear force (size)",1,0.0,404.7789,1e-10,0.0,True
+Contact,series,v100,dat,"8[2] area, normal force (+ = tension) and shear force (size)",1,0.0,1.751721e-14,1e-10,0.0,True
+Contact,series,v100,dat,"9[0] INCREMENT 2 relative contact displacement (slave element+face,normal,tang1,tang2) for all contact elements and time 0.1000000E+01",99000,1.000000000239362e-12,8.227975e-06,1e-10,1.2153658709942141e-07,True
+Contact,series,v100,dat,"10[0] contact stress (slave element+face,press,tang1,tang2) for all contact elements and time 0.1000000E+01",99000,1.000000000139778e-06,8.227975,1e-10,1.2153658708731832e-07,True
+Contact,series,v100,dat,11[0] total number of contact elements for time 0.1000000E+01,1,0.0,33000.0,1e-10,0.0,True
+Contact,series,v100,dat,"12[0] total force (fx,fy,fz) for set NTOP and time 0.1000000E+01",3,0.0,809.5917,1e-10,0.0,True
+Contact,series,v100,dat,"13[0] statistics for slave set SSLAV, master set SMAST and time 0.1000000E+01 total surface force (fx,fy,fz) and moment about the origin (mx,my,mz)",3,0.0,809.5917,1e-10,0.0,True
+Contact,series,v100,dat,"13[3] statistics for slave set SSLAV, master set SMAST and time 0.1000000E+01 total surface force (fx,fy,fz) and moment about the origin (mx,my,mz)",3,0.0,11619.51,1e-10,0.0,True
+Contact,series,v100,dat,14[0] center of gravity and mean normal,3,0.0,17.99962,1e-10,0.0,True
+Contact,series,v100,dat,14[3] center of gravity and mean normal,3,0.0,1.0,1e-10,0.0,True
+Contact,series,v100,dat,"15[0] moment about the center of gravity(mx,my,mz)",3,0.0,1007.322,1e-10,0.0,True
+Contact,series,v100,dat,"16[0] area, normal force (+ = tension) and shear force (size)",1,0.0,175.8801,1e-10,0.0,True
+Contact,series,v100,dat,"16[1] area, normal force (+ = tension) and shear force (size)",1,0.0,809.5917,1e-10,0.0,True
+Contact,series,v100,dat,"16[2] area, normal force (+ = tension) and shear force (size)",1,0.0,1.809565e-05,1e-10,0.0,True
+Grid,series,cpu,frd,1.1.DISP,81,0.0,0.04,1e-10,0.0,True
+Grid,series,cpu,frd,1.1.STRESS,162,1.5162487539999998e-08,83.9966,1e-10,1.805131105306643e-10,True
+Grid,series,cpu,frd,1.1.ERROR,27,1.4461417099999999e-09,3.58826e-11,1e-08,40.30203246141584,True
+Grid,series,cpu,frd,2.1.DISP,81,0.0,0.085,1e-10,0.0,True
+Grid,series,cpu,frd,2.1.STRESS,162,3.223197424e-08,178.493,1e-10,1.805783657622428e-10,True
+Grid,series,cpu,frd,2.1.ERROR,27,1.447235577e-09,3.20224e-11,1e-08,45.19447564829619,True
+Grid,series,cpu,dat,"1[0] S T E P 1 INCREMENT 1 displacements (vx,vy,vz) for set RIGHT and time 0.1000000E+01",9063,0.0,0.04,1e-10,0.0,True
+Grid,series,cpu,dat,"2[0] total force (fx,fy,fz) for set LEFT and time 0.1000000E+01",3,3.79322144e-09,217728.0,1e-10,1.742183568489124e-14,True
+Grid,series,cpu,dat,"3[0] total force (fx,fy,fz) for set RIGHT and time 0.1000000E+01",3,2.116118823e-07,217728.0,1e-10,9.719093653549382e-13,True
+Grid,series,cpu,dat,"4[0] stresses (elem, integ.pnt.,sxx,syy,szz,sxy,sxz,syz) for set STRESS_PROBES and time 0.1000000E+01",1296,1.1659190334e-08,84.0,1e-10,1.3879988492857144e-10,True
+Grid,series,cpu,dat,"5[0] S T E P 2 INCREMENT 1 displacements (vx,vy,vz) for set RIGHT and time 0.2000000E+01",9063,0.0,0.085,1e-10,0.0,True
+Grid,series,cpu,dat,"6[0] total force (fx,fy,fz) for set LEFT and time 0.2000000E+01",3,8.095125400000001e-09,462672.0,1e-10,1.7496467043607568e-14,True
+Grid,series,cpu,dat,"7[0] total force (fx,fy,fz) for set RIGHT and time 0.2000000E+01",3,4.4898152837999997e-07,462672.0,1e-10,9.70409984567901e-13,True
+Grid,series,cpu,dat,"8[0] stresses (elem, integ.pnt.,sxx,syy,szz,sxy,sxz,syz) for set STRESS_PROBES and time 0.2000000E+01",1296,2.4781332851e-08,178.5,1e-10,1.3883099636414567e-10,True
+Grid,series,v100,frd,1.1.DISP,81,0.0,0.04,1e-10,0.0,True
+Grid,series,v100,frd,1.1.STRESS,162,2.7227317909999998e-08,83.9966,1e-10,3.241478572942238e-10,True
+Grid,series,v100,frd,1.1.ERROR,27,2.41651171e-09,3.58826e-11,1e-08,67.34494462497143,True
+Grid,series,v100,frd,2.1.DISP,81,0.0,0.085,1e-10,0.0,True
+Grid,series,v100,frd,2.1.STRESS,162,5.7865542179e-08,178.493,1e-10,3.2418942019575e-10,True
+Grid,series,v100,frd,2.1.ERROR,27,2.419755577e-09,3.20224e-11,1e-08,75.56446665459178,True
+Grid,series,v100,dat,"1[0] S T E P 1 INCREMENT 1 displacements (vx,vy,vz) for set RIGHT and time 0.1000000E+01",9063,0.0,0.04,1e-10,0.0,True
+Grid,series,v100,dat,"2[0] total force (fx,fy,fz) for set LEFT and time 0.1000000E+01",3,3.317657163e-09,217728.0,1e-10,1.5237622919422398e-14,True
+Grid,series,v100,dat,"3[0] total force (fx,fy,fz) for set RIGHT and time 0.1000000E+01",3,2.9543931769999995e-07,217728.0,1e-10,1.3569192648625807e-12,True
+Grid,series,v100,dat,"4[0] stresses (elem, integ.pnt.,sxx,syy,szz,sxy,sxz,syz) for set STRESS_PROBES and time 0.1000000E+01",1296,2.3213940645699998e-08,84.0,1e-10,2.763564362583333e-10,True
+Grid,series,v100,dat,"5[0] S T E P 2 INCREMENT 1 displacements (vx,vy,vz) for set RIGHT and time 0.2000000E+01",9063,9.999999999940612e-09,0.085,1e-10,1.1764705882283072e-07,True
+Grid,series,v100,dat,"6[0] total force (fx,fy,fz) for set LEFT and time 0.2000000E+01",3,6.99579985e-09,462672.0,1e-10,1.5120430564200988e-14,True
+Grid,series,v100,dat,"7[0] total force (fx,fy,fz) for set RIGHT and time 0.2000000E+01",3,6.2791427162e-07,462672.0,1e-10,1.3571477669277587e-12,True
+Grid,series,v100,dat,"8[0] stresses (elem, integ.pnt.,sxx,syy,szz,sxy,sxz,syz) for set STRESS_PROBES and time 0.2000000E+01",1296,4.9338336806e-08,178.5,1e-10,2.7640524821288514e-10,True

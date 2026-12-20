@@ -1,0 +1,72 @@
+src_file,cpu_status,cpu_removed,cpu_added,v100_status,v100_removed,v100_added
+allocation.f,in patch,63,93,in patch,63,93
+cascade.c,in patch,0,4,in patch,0,4
+ccx_2.22.c,in patch,7,41,in patch,6,39
+ccx_2.22step.c,in patch,6,11,in patch,6,11
+ccx_contact_csr_capture.h,added separately,0,20,added separately,0,20
+ccx_contact_reduce_bench.h,added separately,0,61,added separately,0,61
+ccx_contact_scratch_pool.h,added separately,0,65,added separately,0,65
+ccx_contact_sparse_reduce.h,added separately,0,106,added separately,0,106
+ccx_cpu_reduction_block.h,added separately,0,53,added separately,0,53
+ccx_csr_cached.h,added separately,0,103,added separately,0,110
+ccx_csr_linear.h,added separately,0,130,added separately,0,124
+ccx_csr_symmetric_cache.h,added separately,0,86,added separately,0,108
+ccx_memtrace.h,added separately,0,328,unchanged or absent,0,0
+ccx_native_bridge.c,added separately,0,85,added separately,0,87
+ccx_phase_profile.c,added separately,0,141,added separately,0,141
+ccx_phase_profile.h,added separately,0,27,added separately,0,27
+ccx_structure_cache.h,added separately,0,276,added separately,0,276
+checkconvergence.c,in patch,0,29,in patch,0,29
+cloads.f,in patch,10,19,in patch,10,19
+contact.c,in patch,0,4,in patch,0,4
+contact_capture.c,unchanged or absent,0,0,added separately,0,78
+contact_capture.h,added separately,0,19,added separately,0,19
+contact_parallel.cpp,unchanged or absent,0,0,added separately,0,101
+contact_parallel.h,added separately,0,17,added separately,0,17
+contact_parallel.hpp,unchanged or absent,0,0,added separately,0,18
+contact_scatter.cpp,unchanged or absent,0,0,added separately,0,53
+contact_scatter.hpp,unchanged or absent,0,0,added separately,0,7
+e_c3d.f,in patch,3,33,in patch,3,33
+elements.f,in patch,5,9,in patch,5,9
+frd.c,in patch,2,22,in patch,2,22
+frdselect.c,in patch,0,7,in patch,0,7
+frdvector.c,in patch,0,9,in patch,0,9
+gencontelem_f2f.f,in patch,1,10,in patch,1,10
+getnewline.f,in patch,1,16,in patch,1,16
+gpu_symbolic_host.h,added separately,0,85,added separately,0,85
+insert.c,in patch,1,12,unchanged or absent,0,0
+local_bulk.h,added separately,0,60,unchanged or absent,0,0
+local_graph.h,added separately,0,85,unchanged or absent,0,0
+mafillsm.f,in patch,0,8,in patch,0,6
+mafillsmas.f,in patch,4,47,in patch,4,45
+mafillsmasmain.c,in patch,8,248,in patch,5,100
+mafillsmmain.c,in patch,6,279,in patch,3,70
+mastruct.c,in patch,0,133,in patch,0,13
+mkl_service.h,added separately,0,9,added separately,0,9
+near_bvh.cpp,unchanged or absent,0,0,added separately,0,130
+near_bvh.hpp,unchanged or absent,0,0,added separately,0,28
+near_capture.cpp,unchanged or absent,0,0,added separately,0,168
+near_capture.h,added separately,0,21,added separately,0,21
+near_fast.cpp,unchanged or absent,0,0,added separately,0,95
+near_fast.hpp,unchanged or absent,0,0,added separately,0,14
+near_format.hpp,unchanged or absent,0,0,added separately,0,90
+nodes.f,in patch,4,9,in patch,4,9
+nonlingeo.c,in patch,0,116,in patch,0,116
+objective_shapeener_dx.f,in patch,1,2,in patch,1,2
+pardiso.c,in patch,6,117,in patch,3,106
+precontact.c,in patch,8,140,in patch,8,140
+readinput.c,in patch,0,4,in patch,0,4
+remastruct.c,in patch,1,12,in patch,0,4
+results.c,in patch,2,33,in patch,2,33
+resultsmech.f,in patch,1,25,in patch,1,25
+resultsmech_se.f,in patch,1,2,in patch,1,2
+slavintpoints.f,in patch,2,34,unchanged or absent,0,0
+springforc_f2f.f,in patch,4,6,in patch,4,6
+springstiff_f2f.f,in patch,26,37,in patch,26,37
+tiedcontact.c,in patch,0,4,in patch,0,4
+treatmasterface.f,in patch,4,7,in patch,4,7
+u_calloc.c,in patch,7,7,unchanged or absent,0,0
+u_free.c,in patch,8,7,unchanged or absent,0,0
+u_malloc.c,in patch,7,12,unchanged or absent,0,0
+u_realloc.c,in patch,10,10,unchanged or absent,0,0
+writeobj.f,in patch,1,2,in patch,1,2
