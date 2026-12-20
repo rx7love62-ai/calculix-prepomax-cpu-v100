@@ -1,0 +1,9 @@
+model,group,mode,seconds,stock_over_time,seconds_saved,route,comparison,verified_solves,max_logged_backward_error,threads_requested,input_sha256
+Plate,series,stock,2.485391,1.0,0.0,Stock PARDISO,reference,0,,16,05eee3486d8b9e2276e504429b980b4b41c6a7a1b1d10b86879c7f79424a5cd3
+Plate,series,cpu,1.474579,1.68549,1.01081,CPU repeated,PASS,1,1.656612707659868e-16,16,05eee3486d8b9e2276e504429b980b4b41c6a7a1b1d10b86879c7f79424a5cd3
+Plate,series,v100,1.77158,1.40292,0.71381,V100 explicit_spd,PASS,1,9.559920343337604e-16,16,05eee3486d8b9e2276e504429b980b4b41c6a7a1b1d10b86879c7f79424a5cd3
+Flexure,series,stock,3.333337,1.0,0.0,Stock PARDISO,reference,0,,16,b01bd7ee89a0f24cccc821ae71845a3e0b1bbc58263355fa9a7d3ca378c0db45
+Flexure,series,cpu,1.624942,2.05136,1.7084,CPU repeated,PASS,3,1.4144791508046166e-16,16,b01bd7ee89a0f24cccc821ae71845a3e0b1bbc58263355fa9a7d3ca378c0db45
+Flexure,series,v100,1.577189,2.11347,1.75615,V100 general,PASS,3,8.742544173422654e-16,16,b01bd7ee89a0f24cccc821ae71845a3e0b1bbc58263355fa9a7d3ca378c0db45
+Flexure,control,cpu,2.704972,1.2323,0.62836,CPU direct or guarded,PASS,3,2.009147386031411e-16,16,b01bd7ee89a0f24cccc821ae71845a3e0b1bbc58263355fa9a7d3ca378c0db45
+Flexure,control,v100,2.133077,1.56269,1.20026,V100 general,PASS,3,9.199998921436064e-16,16,b01bd7ee89a0f24cccc821ae71845a3e0b1bbc58263355fa9a7d3ca378c0db45

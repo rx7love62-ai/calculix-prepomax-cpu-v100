@@ -4,13 +4,15 @@
 
 The source patches in this repository are modifications of [CalculiX CrunchiX 2.22](https://www.dhondt.de/), copyright © 1998–2024 Guido Dhondt and other contributors as identified in the files. The modified solver code in these patches, including the original contributions, is distributed under the [GNU General Public License version 2 only](source/cpu/licenses/GPL-2.0.txt), without warranty. Existing copyright notices, grants and disclaimers remain in effect. The patches identify the modified files and the date of modification.
 
-The complete source and model archive and its checksum were withdrawn on 20 December 2026. The two review patches exclude the implementations of `dlz.f`, `hybsvd.f` and `cubtri.f`. No third-party executable, SDK or input deck is included in the current repository. Check each dependency's terms before distributing a linked binary.
+Version 1.1.0 includes the patches and additional modules needed for a local build. The complete upstream source trees are excluded. The original v1.0.0 package was withdrawn on 20 December 2026. The three upstream routines `dlz.f`, `hybsvd.f` and `cubtri.f` are absent from the patches and from the new package. Review the [CalculiX acknowledgments](https://www.dhondt.de/) and [ACM algorithm terms](https://www.calgo.hosting.acm.org/) before relying on a local build. No permission to redistribute the separately obtained upstream source, a reconstructed tree, SDK components or a linked executable is asserted.
 
 ## Benchmark materials
 
-The project's original documentation, reports and measurement tables are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) to the extent copyright applies. Credit [rx7love62-ai](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100), link to the license and indicate changes. This grant covers only our own contributions. Third-party geometry retains its original license.
+The six original input decks Grid, Flange, Beam, Contact, Plate and Flexure, together with our original reports, documentation and measurement tables, are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) to the extent copyright applies. Credit [rx7love62-ai](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100), link to the license and indicate changes. The generator and code excerpts retain their software terms. Third-party rights remain with their respective holders.
 
 ## Pipe model credit
+
+The two earlier pipe decks and underlying geometry are excluded from v1.1.0. The following attribution refers to historical results only.
 
 The Tee and Nonlinear tests used [PVC Tee 32mm](https://github.com/FreeCAD/FreeCAD-library/blob/544a254e090eaf7bfbb6a9b69e249dc0d3d29d67/Pipes%20and%20tubes/PVC%20Tee%2032mm.step) by **Javier Castellanos (Mirddyn)**, [original contribution, 17 September 2017](https://github.com/FreeCAD/FreeCAD-library/commit/13d7ff5be0d68af9acbdd6ab93b6c0ab223f6bb6), [FreeCAD Parts Library](https://github.com/FreeCAD/FreeCAD-library), [CC BY 3.0 Unported](https://creativecommons.org/licenses/by/3.0/). The model was meshed with Gmsh at two resolutions. Material data, constraints, loads, analysis steps and output requests were added. No endorsement is implied.
 

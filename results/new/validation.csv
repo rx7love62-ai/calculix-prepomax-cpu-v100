@@ -1,0 +1,31 @@
+model,group,mode,format,field,count,max_abs,peak,floor,relative_to_peak,passed
+Plate,series,cpu,frd,1.1.DISP,69660,1.0000000000699553e-10,0.025,1e-10,4.000000000279821e-09,True
+Plate,series,cpu,frd,1.1.STRESS,139320,1.0000000000157452e-09,49.8355,1e-10,2.006601719689268e-11,True
+Plate,series,cpu,frd,1.1.ERROR,23220,0.0,39.1917,1e-08,0.0,True
+Plate,series,cpu,dat,"1[0] S T E P 1 INCREMENT 1 displacements (vx,vy,vz) for set PROBE and time 0.1000000E+01",3,0.0,0.02393343,1e-10,0.0,True
+Plate,series,cpu,dat,"2[0] total force (fx,fy,fz) for set ROOT and time 0.1000000E+01",3,1.3048409e-10,7370.847,1e-10,1.7702726701558178e-14,True
+Plate,series,v100,frd,1.1.DISP,69660,1.0000000000699553e-10,0.025,1e-10,4.000000000279821e-09,True
+Plate,series,v100,frd,1.1.STRESS,139320,1.0000000000157452e-09,49.8355,1e-10,2.006601719689268e-11,True
+Plate,series,v100,frd,1.1.ERROR,23220,0.0,39.1917,1e-08,0.0,True
+Plate,series,v100,dat,"1[0] S T E P 1 INCREMENT 1 displacements (vx,vy,vz) for set PROBE and time 0.1000000E+01",3,0.0,0.02393343,1e-10,0.0,True
+Plate,series,v100,dat,"2[0] total force (fx,fy,fz) for set ROOT and time 0.1000000E+01",3,2.3400256e-10,7370.847,1e-10,3.174703802697302e-14,True
+Flexure,series,cpu,frd,1.1.DISP,54417,0.0,2.0,1e-10,0.0,True
+Flexure,series,cpu,frd,1.1.STRESS,108834,1.0000000000157452e-08,907.655,1e-10,1.101740198661105e-11,True
+Flexure,series,cpu,frd,1.1.ERROR,18139,0.0,41.2087,1e-08,0.0,True
+Flexure,series,cpu,dat,"1[0] S T E P 1 INCREMENT 1 displacements (vx,vy,vz) for set PROBE and time 0.1000000E+01",3,0.0,1.875217,1e-10,0.0,True
+Flexure,series,cpu,dat,"2[0] total force (fx,fy,fz) for set ROOT and time 0.1000000E+01",3,9.299999999986723e-12,1822.917,1e-10,5.101713352822275e-15,True
+Flexure,series,v100,frd,1.1.DISP,54417,0.0,2.0,1e-10,0.0,True
+Flexure,series,v100,frd,1.1.STRESS,108834,1.0000000000157452e-08,907.655,1e-10,1.101740198661105e-11,True
+Flexure,series,v100,frd,1.1.ERROR,18139,0.0,41.2087,1e-08,0.0,True
+Flexure,series,v100,dat,"1[0] S T E P 1 INCREMENT 1 displacements (vx,vy,vz) for set PROBE and time 0.1000000E+01",3,0.0,1.875217,1e-10,0.0,True
+Flexure,series,v100,dat,"2[0] total force (fx,fy,fz) for set ROOT and time 0.1000000E+01",3,7.899999999990429e-12,1822.917,1e-10,4.333713493258568e-15,True
+Flexure,control,cpu,frd,1.1.DISP,54417,0.0,2.0,1e-10,0.0,True
+Flexure,control,cpu,frd,1.1.STRESS,108834,1.0000000000287557e-07,907.655,1e-10,1.1017401986754392e-10,True
+Flexure,control,cpu,frd,1.1.ERROR,18139,0.0,41.2087,1e-08,0.0,True
+Flexure,control,cpu,dat,"1[0] S T E P 1 INCREMENT 1 displacements (vx,vy,vz) for set PROBE and time 0.1000000E+01",3,0.0,1.875217,1e-10,0.0,True
+Flexure,control,cpu,dat,"2[0] total force (fx,fy,fz) for set ROOT and time 0.1000000E+01",3,5.1999999999900145e-12,1822.917,1e-10,2.8525709069529853e-15,True
+Flexure,control,v100,frd,1.1.DISP,54417,9.99999999985252e-12,2.0,1e-10,4.99999999992626e-12,True
+Flexure,control,v100,frd,1.1.STRESS,108834,1.0000000000287557e-07,907.655,1e-10,1.1017401986754392e-10,True
+Flexure,control,v100,frd,1.1.ERROR,18139,0.0,41.2087,1e-08,0.0,True
+Flexure,control,v100,dat,"1[0] S T E P 1 INCREMENT 1 displacements (vx,vy,vz) for set PROBE and time 0.1000000E+01",3,0.0,1.875217,1e-10,0.0,True
+Flexure,control,v100,dat,"2[0] total force (fx,fy,fz) for set ROOT and time 0.1000000E+01",3,1.58999999999995e-11,1822.917,1e-10,8.722284119353488e-15,True

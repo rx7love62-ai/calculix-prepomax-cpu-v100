@@ -1,24 +1,33 @@
-# CalculiX analysis up to 3.91× faster on CPU and 11.46× faster on V100!
+# CalculiX analysis up to 3.91× faster on CPU and up to 11.46× faster on V100!
 
-**Five models excluding the regular grid.** The CPU maximum comes from a ribbed flange. The Tesla V100 maximum comes from changing contact. Elapsed time covers solver process launch through exit, including assembly, calculation, validation by the solver and output. Meshing and GUI operations are excluded.
+[**Get the v1.1.0 patch kit and six test inputs**](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/tag/v1.1.0) · [Checksums](SHA256SUMS.txt) · [License and model credits](LICENSE.md)
 
-**Distribution update · 20 December 2026**
+The largest speedups in the original five non-grid tests came from different models. The CPU extension cut solver time for a ribbed flange from 75.43 s to 19.31 s. The Tesla V100 extension cut opening contact from 286.16 s to 24.98 s. Both models are included in this release. Times cover solver launch through exit, including assembly and output. Meshing and the GUI are excluded.
 
-The full source and model package and its checksum have been withdrawn while we review redistribution rights for three upstream routines and two pipe models. Please do not redistribute that package. The timings and validation results are unchanged.
+## Using the patch kit
 
-The two pipe tests used the [PVC Tee 32mm model by Javier Castellanos (Mirddyn)](https://github.com/FreeCAD/FreeCAD-library/commit/13d7ff5be0d68af9acbdd6ab93b6c0ab223f6bb6). See the [corrected credit and adaptation details](LICENSE.md#pipe-model-credit).
+1. Download `CalculiX-2.22_PrePoMax-3.0.0_CPU-V100_patches_v1.1.0.zip` from [Releases](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/tag/v1.1.0) and verify its SHA-256. GitHub’s automatic source archives contain only the repository review material.
+2. Obtain [the original CalculiX 2.22 source archive](https://www.dhondt.de/ccx_2.22.src.tar.bz2) separately. Its SHA-256 is `3a94dcc775a31f570229734b341d6b06301ebdc759863df901c8b9bf1854c0bc`. Check the terms for your intended use.
+3. Open `Setup.html` in the extracted kit. Run `tools/integrity.py` and follow the instructions for `restore_sources.py` before building. The script uses Python’s standard library and checks both reconstructed source trees offline. Use separate, new directories. Start with `Flexure.inp`.
+4. Open `Report.html` for the new and retained measurements, `Developer.html` for upstream entry points, and `Review.html` for 40 CPU and 34 V100 file changes.
 
-[Read the four-page report](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/download/v1.0.0/Report.pdf) · [Release notice](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/tag/v1.0.0) · [Verify the PDF](SHA256SUMS.txt)
+The package provides source patches, added modules, scripts and six original input decks. It excludes full upstream source trees, both previous pipe decks, the stock application, SDKs and compiled solvers. Keep reconstructed source trees and linked applications private pending a separate rights review.
 
-This independent Windows project compares two external CalculiX 2.22 solver extensions with the original PARDISO executable shipped in PrePoMax 3.0.0. The GUI and mesher remain unchanged. GitHub's automatic source archives contain review materials only. The [release notice](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/tag/v1.0.0) corrects the original v1.0.0 snapshot.
+## Tests included in v1.1.0
+
+This independent Windows project compares external solvers against the original PARDISO executable shipped with PrePoMax 3.0.0. The GUI and mesher remain unchanged.
 
 | Model | Original | CPU | V100 | CPU speedup | V100 speedup |
 |---|---:|---:|---:|---:|---:|
 | Ribbed flange, C3D8 |75.43 s|19.31 s|10.53 s|**3.91×**|7.16×|
 | Curved beam with slots, C3D8 |117.41 s|79.69 s|10.34 s|1.47×|11.36×|
-| Pipe tee, C3D10 |62.53 s|18.65 s|12.12 s|3.35×|5.16×|
-| Geometrically nonlinear tee |14.35 s|6.23 s|4.22 s|2.30×|3.40×|
 | Opening contact |286.16 s|187.56 s|24.98 s|1.53×|**11.46×**|
+| Plate with a square opening, C3D10 |2.485 s|1.475 s|1.772 s|1.69×|1.40×|
+| Nonlinear cantilever, C3D10 |3.333 s|1.625 s|1.577 s|2.05×|2.11×|
+
+The first three rows retain the original measurements on unchanged inputs. The sixth input, a uniform block with a dedicated solver, is excluded from the headline and table. The last two rows are new single runs on separately generated models after rebuilding both solvers. They replace the pipe models in the kit. All four new comparisons and two reuse controls passed the specified output and history checks. A preliminary cantilever run with an earlier build took 4.547 s on V100 and 3.876 s on the stock solver. Short runs vary considerably.
+
+[New timing rows](results/new/measurements.csv) · [30 numerical checks](results/new/validation.csv) · [Original four-page report](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/download/v1.0.0/Report.pdf)
 
 Ratios use the original unrounded times. One run per condition on a shared Windows workstation with a Ryzen 9 3950X, 64 GiB RAM, 16 threads requested, automatic thread profiles and a Tesla V100-SXM2 16 GB. Some background work overlapped. On a separate rebuild the V100 contact run took 28.15 s. [Rebuild observations](results/Reproduction.md) · [Measurements](results/measurements.csv) · [Numerical checks](results/validation.csv)
 
@@ -29,12 +38,12 @@ Ratios use the original unrounded times. One run per condition on a shared Windo
 * **GPU work.** Transfer changed coefficients while retaining a compatible structure. On the nonlinear tee the instrumented index transfers fell from 185.56 to 61.85 MB. Eligible tetrahedral stiffness and results can also be processed on the device.
 * **Special case.** The sixth deck is a uniform Cartesian block with repeated stiffness and probe output. It uses a dedicated method. It is excluded from the headline and the table above.
 
-[File index](changes/files.csv) · [CPU source diff](changes/ccx-2.22-cpu.patch) · [V100 source diff](changes/ccx-2.22-v100.patch). These review diffs cover edits to original files. They omit the added files needed for a complete build. The test decks are currently unavailable.
+[File index](changes/files.csv) · [CPU source diff](changes/ccx-2.22-cpu.patch) · [V100 source diff](changes/ccx-2.22-v100.patch). These review diffs cover edits to original files. The additional modules and build scripts are in the v1.1.0 patch kit.
 
 ## Test environment
 
 The tests used an unmodified PrePoMax 3.0.0 installation on Windows x64, Python with NumPy, Visual Studio C++ tools and MSYS2 UCRT64. The GPU runs used a Tesla V100, CUDA 12.9 Update 1, VS 2022 Build Tools and cuDSS 1.0.0.35 for CUDA 12. No linked binaries are distributed.
 
-All 12 ordinary comparisons and three switch-off tests passed the specified checks of printed fields and histories. The near-zero error estimate on the uniform block required the absolute tolerance. This is a small benchmark set. Please check your own accuracy requirements and repeat timings independently.
+In the original release, all 12 ordinary comparisons and three switch-off tests passed the specified checks of printed fields and histories. The near-zero error estimate on the uniform block required the absolute tolerance. This is a small benchmark set. Please check your own accuracy requirements and repeat timings independently.
 
-[Licensing and model credits](LICENSE.md). Development, tests and documentation used AI assistance. All reported times are local solver measurements. No official endorsement is implied.
+The [original v1.0.0 kit was withdrawn](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/tag/v1.0.0). The [corrected historical model credit](LICENSE.md#pipe-model-credit) applies to the earlier measurements. Development, tests and documentation used AI assistance. All reported times are local solver measurements. No official endorsement is implied.
