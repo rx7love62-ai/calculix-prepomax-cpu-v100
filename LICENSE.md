@@ -1,5 +1,9 @@
 # Licensing and attribution
 
+## Windows installer
+
+The independent installer code in [installer](installer/README.md) and the corresponding PrePoMax_HighSpeed_Patch.exe are distributed under the [GNU General Public License version 2 only](source/cpu/licenses/GPL-2.0.txt), without warranty. The v1.2.0 release includes the corresponding source code and build script. The installer obtains separate packages for a local build at the user's request. Their respective licenses continue to apply. No rights to redistribute the generated solver binaries, upstream source trees, SDKs, PrePoMax application or other third-party software are granted by this installer release. The documentation and screenshot are covered by the benchmark materials terms below.
+
 ## Source patches
 
 The source patches in this repository are modifications of [CalculiX CrunchiX 2.22](https://www.dhondt.de/), copyright © 1998–2024 Guido Dhondt and other contributors as identified in the files. The modified solver code in these patches, including the original contributions, is distributed under the [GNU General Public License version 2 only](source/cpu/licenses/GPL-2.0.txt), without warranty. Existing copyright notices, grants and disclaimers remain in effect. The patches identify the modified files and the date of modification.

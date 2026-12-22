@@ -1,0 +1,16 @@
+Independent patch installer for Windows x64 / .NET Framework 4.8
+
+Choose a trusted, unmodified PrePoMax 3.0.0 folder with its default settings. Use a private workspace outside it. Your existing application stays in place. Setup makes a separate copy and runs a nonlinear benchmark before enabling Launch. Existing job overrides may still specify another solver.
+
+Allow about 4 GiB for CPU setup or 12 GiB for V100, plus space for Microsoft tools, your application and results. The initial build may take several minutes. Downloads include the v1.1.0 kit, CalculiX 2.22, Python 3.14, NumPy and MSYS2 packages. VS 2022 C++ Build Tools and Windows SDK are required. If missing, setup offers the Microsoft installer. That step can require administrator approval and a restart.
+
+V100 also needs a working NVIDIA driver. Setup downloads cuDSS and can stage CUDA 12.9 components locally if no suitable toolkit is found. Other GPUs use CPU mode. Large tests may run for minutes or exceed available memory.
+
+Check third-party terms for your use before continuing. Use locally generated files privately. Never redistribute the workspace or third-party components without appropriate rights. This project is independent and comes without warranty.
+
+https://www.dhondt.de/
+https://www.calgo.hosting.acm.org/
+https://visualstudio.microsoft.com/license-terms/
+https://docs.nvidia.com/cuda/archive/12.9.1/eula/
+https://docs.nvidia.com/cuda/cudss/1.0.0/license.html
+https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100

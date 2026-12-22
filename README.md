@@ -1,12 +1,20 @@
 # CalculiX analysis up to 3.91× faster on CPU and up to 11.46× faster on V100!
 
+[**Download PrePoMax_HighSpeed_Patch.exe for Windows x64**](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/download/v1.2.0/PrePoMax_HighSpeed_Patch.exe) · [Setup guide](installer/README.md) · [Release and checksums](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/tag/v1.2.0) · [Installer tests](installer/validation.md)
+
+**New in v1.2.0** — Double-click the installer, select a clean PrePoMax 3.0.0 folder, review the prerequisites, allow downloads and choose **Apply patch and test**. It detects CPU, memory and GPU, builds the solvers in a separate workspace and checks a nonlinear model against stock PARDISO. Use **Launch CPU**, **Launch V100** or **Run benchmark** after the test passes. The original application and mesher stay unchanged.
+
+The unsigned installer requires Internet access, .NET Framework 4.8, VS 2022 C++ tools and a Windows SDK. It offers Microsoft setup with separate consent if the compiler is missing. GPU mode requires a Tesla V100 and a compatible driver. The first local build can take several minutes. See the [guide](installer/README.md) for free space, package downloads and tested configurations.
+
+## Original solver benchmarks
+
 [**Get the v1.1.0 patch kit and six test inputs**](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/tag/v1.1.0) · [Checksums](SHA256SUMS.txt) · [License and model credits](LICENSE.md)
 
 The largest speedups in the original five non-grid tests came from different models. The CPU extension cut solver time for a ribbed flange from 75.43 s to 19.31 s. The Tesla V100 extension cut opening contact from 286.16 s to 24.98 s. Both models are included in this release. Times cover solver launch through exit, including assembly and output. Meshing and the GUI are excluded.
 
-## Using the patch kit
+## Manual build with the v1.1.0 patch kit
 
-1. Download `CalculiX-2.22_PrePoMax-3.0.0_CPU-V100_patches_v1.1.0.zip` from [Releases](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/tag/v1.1.0) and verify its SHA-256. GitHub’s automatic source archives contain only the repository review material.
+1. Download `CalculiX-2.22_PrePoMax-3.0.0_CPU-V100_patches_v1.1.0.zip` from [Releases](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/tag/v1.1.0) and verify its SHA-256. For a manual solver build, use the named kit asset. The automatic repository archives omit the full build kit.
 2. Obtain [the original CalculiX 2.22 source archive](https://www.dhondt.de/ccx_2.22.src.tar.bz2) separately. Its SHA-256 is `3a94dcc775a31f570229734b341d6b06301ebdc759863df901c8b9bf1854c0bc`. Check the terms for your intended use.
 3. Open `Setup.html` in the extracted kit. Run `tools/integrity.py` and follow the instructions for `restore_sources.py` before building. The script uses Python’s standard library and checks both reconstructed source trees offline. Use separate, new directories. Start with `Flexure.inp`.
 4. Open `Report.html` for the new and retained measurements, `Developer.html` for upstream entry points, and `Review.html` for 40 CPU and 34 V100 file changes.
@@ -42,7 +50,7 @@ Ratios use the original unrounded times. One run per condition on a shared Windo
 
 ## Test environment
 
-The tests used an unmodified PrePoMax 3.0.0 installation on Windows x64, Python with NumPy, Visual Studio C++ tools and MSYS2 UCRT64. The GPU runs used a Tesla V100, CUDA 12.9 Update 1, VS 2022 Build Tools and cuDSS 1.0.0.35 for CUDA 12. No linked binaries are distributed.
+The tests used an unmodified PrePoMax 3.0.0 installation on Windows x64, Python with NumPy, Visual Studio C++ tools and MSYS2 UCRT64. The GPU runs used a Tesla V100, CUDA 12.9 Update 1, VS 2022 Build Tools and cuDSS 1.0.0.35 for CUDA 12. Compiled solver binaries are excluded from both releases.
 
 In the original release, all 12 ordinary comparisons and three switch-off tests passed the specified checks of printed fields and histories. The near-zero error estimate on the uniform block required the absolute tolerance. This is a small benchmark set. Please check your own accuracy requirements and repeat timings independently.
 

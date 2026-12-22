@@ -1,0 +1,54 @@
+{
+  "kit": [
+    "https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/download/v1.1.0/CalculiX-2.22_PrePoMax-3.0.0_CPU-V100_patches_v1.1.0.zip",
+    "73d5f059a87a8d76882217c010c76d54aa677caf8a6955124258ab273dd171ce"
+  ],
+  "ccx": [
+    "https://www.dhondt.de/ccx_2.22.src.tar.bz2",
+    "3a94dcc775a31f570229734b341d6b06301ebdc759863df901c8b9bf1854c0bc"
+  ],
+  "numpy": [
+    "https://files.pythonhosted.org/packages/05/cb/eff72a91b2efdd1bc98b3b8759f6a1654aa87612fc86e3d87d6fe4f948c4/numpy-2.4.2-cp314-cp314-win_amd64.whl",
+    "068cdb2d0d644cdb45670810894f6a0600797a69c05f1ac478e8d31670b8ee75"
+  ],
+  "cuda_nvcc": [
+    "https://developer.download.nvidia.com/compute/cuda/redist/cuda_nvcc/windows-x86_64/cuda_nvcc-windows-x86_64-12.9.86-archive.zip",
+    "227b109663b5e57d2718bcabb24a4ba0d9d4e52d958e327dc476f7c28691be85"
+  ],
+  "cuda_cccl": [
+    "https://developer.download.nvidia.com/compute/cuda/redist/cuda_cccl/windows-x86_64/cuda_cccl-windows-x86_64-12.9.27-archive.zip",
+    "17aaa7c6b8f94a417d8f3261780b7e34b9cbdfab7513bce86768623b06aa28b5"
+  ],
+  "cuda_cudart": [
+    "https://developer.download.nvidia.com/compute/cuda/redist/cuda_cudart/windows-x86_64/cuda_cudart-windows-x86_64-12.9.79-archive.zip",
+    "179e9c43b0735ffe67207b3da556eb5a0c50f3047961882b7657d3b822d34ef8"
+  ],
+  "cuda_nvrtc": [
+    "https://developer.download.nvidia.com/compute/cuda/redist/cuda_nvrtc/windows-x86_64/cuda_nvrtc-windows-x86_64-12.9.86-archive.zip",
+    "1aa0644fa53c8ca34cdc73db17bcc73530557bdd3f582c7bfdbd7916c8b48f65"
+  ],
+  "libcublas": [
+    "https://developer.download.nvidia.com/compute/cuda/redist/libcublas/windows-x86_64/libcublas-windows-x86_64-12.9.1.4-archive.zip",
+    "d534d98b0b453a98914dbf3adf47d7e84b55037abf02f87466439e1dcef581ed"
+  ],
+  "libcusparse": [
+    "https://developer.download.nvidia.com/compute/cuda/redist/libcusparse/windows-x86_64/libcusparse-windows-x86_64-12.5.10.65-archive.zip",
+    "abb4bfc01198f82fbc956773ccb98c578c03027b6ad425e829355be0c0a11a4a"
+  ],
+  "libnvjitlink": [
+    "https://developer.download.nvidia.com/compute/cuda/redist/libnvjitlink/windows-x86_64/libnvjitlink-windows-x86_64-12.9.86-archive.zip",
+    "ee7175da9628d47ccc92dce6d28d57ca77633e79079a2aee90e2a645edcd1384"
+  ],
+  "cudss": [
+    "https://developer.download.nvidia.com/compute/cudss/redist/libcudss/windows-x86_64/libcudss-windows-x86_64-1.0.0.35_cuda12-archive.zip",
+    "7d3f5c0bbd80a2b425d5780fadd6002f9fa4207e99829565f458b90b897b01a6"
+  ],
+  "python": [
+    "https://www.python.org/ftp/python/3.14.10/python-3.14.10-embed-amd64.zip",
+    "90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159"
+  ],
+  "vs": [
+    "https://download.visualstudio.microsoft.com/download/pr/818333a1-5ddd-4c7f-90ab-8c5c9d9fe944/83fd908a87523ed6430a7ab69473ff075ee55f04b69d7c6ee0cee1b9a30aa2f0/vs_BuildTools.exe",
+    "83fd908a87523ed6430a7ab69473ff075ee55f04b69d7c6ee0cee1b9a30aa2f0"
+  ]
+}
