@@ -2,6 +2,10 @@
 
 [**Download PrePoMax_HighSpeed_Patch.exe for Windows x64**](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/download/v1.2.0/PrePoMax_HighSpeed_Patch.exe) · [Setup guide](installer/README.md) · [Release and checksums](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/tag/v1.2.0) · [Installer tests](installer/validation.md)
 
+> **Couldn't install the patch? [Please report the problem here](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/issues/new?template=installation-problem.yml).**
+>
+> I'd really appreciate a short report, even if you only know where setup stopped. It helps me make installation easier for everyone. GitHub reports are public. Please remove personal details and file paths, and keep your models and full logs private.
+
 **New in v1.2.0** — Double-click the installer, select a clean PrePoMax 3.0.0 folder, review the prerequisites, allow downloads and choose **Apply patch and test**. It detects CPU, memory and GPU, builds the solvers in a separate workspace and checks a nonlinear model against stock PARDISO. Use **Launch CPU**, **Launch V100** or **Run benchmark** after the test passes. The original application and mesher stay unchanged.
 
 The unsigned installer requires Internet access, .NET Framework 4.8, VS 2022 C++ tools and a Windows SDK. It offers Microsoft setup with separate consent if the compiler is missing. GPU mode requires a Tesla V100 and a compatible driver. The first local build can take several minutes. See the [guide](installer/README.md) for free space, package downloads and tested configurations.

@@ -4,6 +4,10 @@ This independent setup program adds two optional CalculiX 2.22 solver profiles t
 
 [Download PrePoMax_HighSpeed_Patch.exe](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/download/v1.2.0/PrePoMax_HighSpeed_Patch.exe) · [Checksums](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/download/v1.2.0/SHA256SUMS.txt) · [Release and source](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/tag/v1.2.0)
 
+> **Couldn't install the patch? [Please report the problem here](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/issues/new?template=installation-problem.yml).**
+>
+> I'd really appreciate a short report, even if you only know where setup stopped. It helps me make installation easier for everyone. GitHub reports are public. Please remove personal details and file paths, and keep your models and full logs private.
+
 ## First run
 
 1. Start with a **fresh, trusted Windows x64 extraction of PrePoMax 3.0.0**, including its original Solver folder and default settings.bin. The checks in [base.json](base.json) cover the application and selected solver dependencies. Close PrePoMax. Keep your engineering data outside the application and setup folders.

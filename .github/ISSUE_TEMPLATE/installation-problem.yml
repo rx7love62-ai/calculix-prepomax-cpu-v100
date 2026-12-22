@@ -1,0 +1,30 @@
+name: Installation problem
+description: Tell me where PrePoMax High Speed Patch setup stopped, even if you saw no error.
+title: "[Setup] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for trying the patch. A short report is enough, even if you don't know the cause.
+        **This report is public.** Please remove names, email addresses, file paths and project details. Do not attach full logs, credentials, models or company files.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Which step did you reach? If there was an error, include only the first relevant line after removing private details.
+      placeholder: I clicked Apply patch and test. The download stopped before the build started.
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Which option did you try?
+      options:
+        - CPU only
+        - CPU and Tesla V100
+        - Unsure or setup did not open
+  - type: input
+    id: versions
+    attributes:
+      label: Windows, PrePoMax and patch versions, if known
+      placeholder: Windows 11, PrePoMax 3.0.0, patch 1.2.0
