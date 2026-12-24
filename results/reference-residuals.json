@@ -1,0 +1,136 @@
+{
+  "Flexure": {
+    "checks": [
+      {
+        "n": 53669.0,
+        "nnz": 2116404.0,
+        "A": 7138461.538461595,
+        "x": 1.968760924896864,
+        "b": 246153.84615384685,
+        "r": 7.727457784767466e-09,
+        "eta": 5.403787162430908e-16
+      },
+      {
+        "n": 53669.0,
+        "nnz": 2116404.0,
+        "A": 7213617.98475817,
+        "x": 0.026570531901593412,
+        "b": 250.7283497891675,
+        "r": 6.691048886828255e-11,
+        "eta": 3.4863667730348867e-16
+      },
+      {
+        "n": 53669.0,
+        "nnz": 2116404.0,
+        "A": 7202970.692256531,
+        "x": 3.062441492428064e-05,
+        "b": 0.4469015625432736,
+        "r": 1.8845347374632504e-13,
+        "eta": 8.526007745328478e-16
+      }
+    ],
+    "history_match": true,
+    "frd": {
+      "1.1.DISP": {
+        "count": 54417,
+        "max_abs": 9.99999999985252e-12,
+        "peak": 2.0,
+        "floor": 1e-10,
+        "relative_to_peak": 4.99999999992626e-12,
+        "passed": true
+      },
+      "1.1.STRESS": {
+        "count": 108834,
+        "max_abs": 9.999999999593667e-08,
+        "peak": 907.655,
+        "floor": 1e-10,
+        "relative_to_peak": 1.1017401985989905e-10,
+        "passed": true
+      },
+      "1.1.ERROR": {
+        "count": 18139,
+        "max_abs": 0.0,
+        "peak": 41.2087,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    },
+    "dat": {
+      "1[0] S T E P 1 INCREMENT 1 displacements (vx,vy,vz) for set PROBE and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 1.875217,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "2[0] total force (fx,fy,fz) for set ROOT and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 6.299999999983321e-12,
+        "peak": 1822.917,
+        "floor": 1e-10,
+        "relative_to_peak": 3.4559993680366805e-15,
+        "passed": true
+      }
+    }
+  },
+  "Plate": {
+    "checks": [
+      {
+        "n": 68328.0,
+        "nnz": 2684721.0,
+        "A": 3123076.9230769416,
+        "x": 0.02473298481253606,
+        "b": 4711.538461538512,
+        "r": 3.125979336493501e-11,
+        "eta": 3.814283939730137e-16
+      }
+    ],
+    "history_match": true,
+    "frd": {
+      "1.1.DISP": {
+        "count": 69660,
+        "max_abs": 0.0,
+        "peak": 0.025,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.STRESS": {
+        "count": 139320,
+        "max_abs": 1.0000000000021927e-10,
+        "peak": 49.8355,
+        "floor": 1e-10,
+        "relative_to_peak": 2.0066017196620736e-12,
+        "passed": true
+      },
+      "1.1.ERROR": {
+        "count": 23220,
+        "max_abs": 0.0,
+        "peak": 39.1917,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    },
+    "dat": {
+      "1[0] S T E P 1 INCREMENT 1 displacements (vx,vy,vz) for set PROBE and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 0.02393343,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "2[0] total force (fx,fy,fz) for set ROOT and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 8.895099999999979e-13,
+        "peak": 7370.847,
+        "floor": 1e-10,
+        "relative_to_peak": 1.2067948229016257e-16,
+        "passed": true
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "stock": {
+    "ccx_2.24.exe": "dc41fb0898d92917e07d5a9ab28b17a626d677c22746e9ea9a35d90452d22c0c",
+    "libarpack.dll": "ac107536c081e2f98a49fe7b5476331784b989efae371d8383afbdbfd96fdf5a",
+    "libgcc_s_seh-1.dll": "791ebf66e99c7c1b4ed3666468cec45a0172b4c8942ac6c84c3e9cab3e1b5270",
+    "libgfortran-5.dll": "c6efba147926b0897a791d081cbc3c266967e7d63c5b325df5f8f14a3e91b62f",
+    "libgomp-1.dll": "ccaf59dc8cff15ace88ab47acd68a5b014167cad8f960e7683466a4c821e41c4",
+    "libiomp5md.dll": "0d241ed916a83ee68cd126267e29fdec3b75edbb698c07caff846ef20649706d",
+    "libopenblas.dll": "4b5cbee2aba54a599a031023dcc0d99ebd24988954fe094cf59ed76c004781f6",
+    "libquadmath-0.dll": "802010365378b7421a7c3d61dabf2a46d8a3c8b71950ddeb4b5fefb32f117f4c",
+    "libwinpthread-1.dll": "a5df05bf091bc2ba0a89f83a60d2049e9d434bb9631fec82faf20ff64a53456a",
+    "mkl_core.2.dll": "83d174ac50acca47d55c8ef4eb020c0a0f07db913e8ac77bd6ae1ac6cddecad7",
+    "mkl_def.2.dll": "cb85b955147659d0f30579f54cf190294266fa5a283477cb659d0906f07795cf",
+    "mkl_intel_thread.2.dll": "8ab5865f5548223bb234c876cb39db9839d24c25c6c66be4d4fae6d85b8dfe1c",
+    "mkl_rt.2.dll": "80d0428fc93e8ecd4fc635bf4d443eef49dc82441726e7ae456ebcdf0b438ccb"
+  },
+  "cpu": {
+    "ccx_cpu.dll": "74a374d27d0ecbe138290b349502aa785fb655b9b9cd7a0920b416d35cb6b42f",
+    "CCX_CPU.exe": "58c43b9254bdc25499ff3c24fe45605bce911bf1855581ba56ad941090a721b5",
+    "ccx_cpu_grid.dll": "67f0885f2eaed5f26433cb4174c989c537e29d451bd7f8142febd7ff852173ca",
+    "ccx_cpu_native.exe": "653f0ee15ee7e674d3ea5229a848baa74d4c42791b4939447b011757a5a210b1",
+    "libarpack.dll": "ac107536c081e2f98a49fe7b5476331784b989efae371d8383afbdbfd96fdf5a",
+    "libgcc_s_seh-1.dll": "791ebf66e99c7c1b4ed3666468cec45a0172b4c8942ac6c84c3e9cab3e1b5270",
+    "libgfortran-5.dll": "c6efba147926b0897a791d081cbc3c266967e7d63c5b325df5f8f14a3e91b62f",
+    "libgomp-1.dll": "ccaf59dc8cff15ace88ab47acd68a5b014167cad8f960e7683466a4c821e41c4",
+    "libopenblas.dll": "4b5cbee2aba54a599a031023dcc0d99ebd24988954fe094cf59ed76c004781f6",
+    "libquadmath-0.dll": "802010365378b7421a7c3d61dabf2a46d8a3c8b71950ddeb4b5fefb32f117f4c",
+    "libwinpthread-1.dll": "a5df05bf091bc2ba0a89f83a60d2049e9d434bb9631fec82faf20ff64a53456a",
+    "vcomp140.dll": "95d4ce4a6802d1e18b5e0e1722cc30ea72ca7e033f83828f05c0b7b993fe7cbf"
+  },
+  "v100": {
+    "CCX_Auto.exe": "ef0a65f06e5fef029f3011ea32abadf751a48382ab0864623afd6f9ac7913cdd",
+    "CCX_V100.exe": "a65aa9514087981c15d91095d878bb90a0f672d793944aef0323eae7be0f9411",
+    "runtime/ccx_gpu_core.exe": "a0d1cad0d0b26fb8bb61860d1d8306b7127520be096953539125d274b40a130c",
+    "runtime/ccxcontact.dll": "b88430a0fdf7f3cfa2c484258a31d392ce465df58f0a806c183946dd9dbe8b4c",
+    "runtime/ccxelements.dll": "39386582153ccb0c8c759af1e276e07d717e2fa06983a79c2d9667cd24cd6286",
+    "runtime/ccxgpu.dll": "4cb270ee5195624e4020e66387931c7de04cd4d2c9a887988c8939b5624f4271",
+    "runtime/ccxgpu_fp64_iterative.dll": "48a66e7e00c0c19d32bdebae0f8e31d8590719f8ebc8c788389c9da518388d2c",
+    "runtime/ccxgpu_inherited.dll": "3d6d65dc8fbea8d99ef4ae732c73a5bd68f0bfd910e01304a2028a2a21166bd2",
+    "runtime/cudss64_1.dll": "eff4769f0cdd015f35c97e8a59eaeb05fe6a70b8ad7fbb9fe6f1a718a5753d6e",
+    "runtime/cudss_mtlayer_vcomp14064_1.dll": "c3ec18c93e88f18ea90949f6ad27bc43b7fdd86852a5e17f966b4ec722b9a2f3",
+    "runtime/libarpack.dll": "ac107536c081e2f98a49fe7b5476331784b989efae371d8383afbdbfd96fdf5a",
+    "runtime/libgcc_s_seh-1.dll": "791ebf66e99c7c1b4ed3666468cec45a0172b4c8942ac6c84c3e9cab3e1b5270",
+    "runtime/libgfortran-5.dll": "c6efba147926b0897a791d081cbc3c266967e7d63c5b325df5f8f14a3e91b62f",
+    "runtime/libgomp-1.dll": "ccaf59dc8cff15ace88ab47acd68a5b014167cad8f960e7683466a4c821e41c4",
+    "runtime/libopenblas.dll": "4b5cbee2aba54a599a031023dcc0d99ebd24988954fe094cf59ed76c004781f6",
+    "runtime/libquadmath-0.dll": "802010365378b7421a7c3d61dabf2a46d8a3c8b71950ddeb4b5fefb32f117f4c",
+    "runtime/libwinpthread-1.dll": "a5df05bf091bc2ba0a89f83a60d2049e9d434bb9631fec82faf20ff64a53456a"
+  }
+}

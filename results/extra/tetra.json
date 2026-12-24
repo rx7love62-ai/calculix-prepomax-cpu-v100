@@ -1,0 +1,26 @@
+{
+  "accuracy": {
+    "nodes": 10,
+    "integration_points": 4,
+    "nodal_displacement_DAT_peak_abs": 0.0,
+    "nodal_displacement_FRD_peak_abs": 0.0,
+    "stress_DAT_peak_abs": 3.436921e-15,
+    "stress_FRD_extrapolated_peak_abs": 6.52261e-15,
+    "stress_FRD_szz": 2.99997,
+    "stress_DAT_szz": 3.0,
+    "C3D10_extrapolation_row_sum": 0.9999899999999999
+  },
+  "gpu": {
+    "normwise": 2.4671622769447934e-17,
+    "componentwise": 8.449437730680998e-17,
+    "assembly": 1,
+    "results": 2,
+    "error": 1
+  },
+  "build": {
+    "checked_files": 17,
+    "units": 1190,
+    "core_sha256": "a0d1cad0d0b26fb8bb61860d1d8306b7127520be096953539125d274b40a130c",
+    "input_sha256": "1eb3937bae36e210b1822a0ec212466db59cbebac2de99f74d49b9b35670f72e"
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "ssd": {
+    "label": "trial",
+    "input": "54c508f74abcb09fc97d91fc9ffe9ed6537f0d0c4f76b68ff11ddaef925f4e11",
+    "output": "cdc154b78397cd471365aeef16ee1d31e162a4a830b283e2b0a45fe10ea90124",
+    "returncode": 0,
+    "duration": 0.5772972000004302,
+    "launcher": "a4945529f5269965c6477ce4c049bfd79a523434592fac0dd3e9c62b4f11de84",
+    "native": "653f0ee15ee7e674d3ea5229a848baa74d4c42791b4939447b011757a5a210b1",
+    "dll": "74a374d27d0ecbe138290b349502aa785fb655b9b9cd7a0920b416d35cb6b42f",
+    "phases": [
+      [
+        "11",
+        "2"
+      ],
+      [
+        "22",
+        "2"
+      ],
+      [
+        "33",
+        "2"
+      ],
+      [
+        "-1",
+        "2"
+      ]
+    ],
+    "factors": [
+      [
+        "6",
+        "2136"
+      ]
+    ],
+    "displacements": {
+      "2": [
+        0.001,
+        -4.951834e-20,
+        -1.43706e-19
+      ],
+      "3": [
+        0.001,
+        -3.888487e-20,
+        -1.92396e-20
+      ],
+      "6": [
+        0.001,
+        -9.543561e-20,
+        -1.204462e-19
+      ],
+      "7": [
+        0.001,
+        -8.752766e-20,
+        -7.931495e-20
+      ]
+    },
+    "cleanup": true
+  },
+  "incore": {
+    "label": "incore",
+    "input": "54c508f74abcb09fc97d91fc9ffe9ed6537f0d0c4f76b68ff11ddaef925f4e11",
+    "output": "75cdf6861c8959307407f542d573be8303d578766561dbed99b1628f54092a6f",
+    "returncode": 0,
+    "duration": 0.31494560000010097,
+    "launcher": "a4945529f5269965c6477ce4c049bfd79a523434592fac0dd3e9c62b4f11de84",
+    "native": "653f0ee15ee7e674d3ea5229a848baa74d4c42791b4939447b011757a5a210b1",
+    "dll": "74a374d27d0ecbe138290b349502aa785fb655b9b9cd7a0920b416d35cb6b42f",
+    "phases": [
+      [
+        "11",
+        "0"
+      ],
+      [
+        "22",
+        "0"
+      ],
+      [
+        "33",
+        "0"
+      ],
+      [
+        "-1",
+        "0"
+      ]
+    ],
+    "factors": [],
+    "displacements": {
+      "2": [
+        0.001,
+        -4.951834e-20,
+        -1.43706e-19
+      ],
+      "3": [
+        0.001,
+        -3.888487e-20,
+        -1.92396e-20
+      ],
+      "6": [
+        0.001,
+        -9.543561e-20,
+        -1.204462e-19
+      ],
+      "7": [
+        0.001,
+        -8.752766e-20,
+        -7.931495e-20
+      ]
+    },
+    "cleanup": true
+  },
+  "max_abs_delta": {
+    "DISP": 0.0
+  },
+  "same_dat": true,
+  "rejections": [
+    {
+      "label": "commit_cap",
+      "returncode": 91,
+      "reason": "capacity_or_order"
+    },
+    {
+      "label": "solver_budget",
+      "returncode": 91,
+      "reason": "capacity_or_order"
+    },
+    {
+      "label": "read_policy",
+      "returncode": 91,
+      "reason": "capacity_or_order"
+    },
+    {
+      "label": "prediction",
+      "returncode": 91,
+      "reason": "capacity_or_order"
+    },
+    {
+      "label": "disabled",
+      "returncode": 91,
+      "reason": "native route unavailable: disabled"
+    },
+    {
+      "label": "threads",
+      "returncode": 91,
+      "reason": "thread_range"
+    },
+    {
+      "label": "relative_scratch",
+      "returncode": 91,
+      "reason": "Scratch root must be absolute"
+    },
+    {
+      "label": "bad_mode",
+      "returncode": 91,
+      "reason": "must be auto, incore, or ssd"
+    }
+  ],
+  "patch_replayed": true,
+  "unchanged_11_runtime_files": true,
+  "patch_sha256": "c217e816469e584fcf85132a893962f548950ab5f6a1172bc86550811b6b3dad"
+}

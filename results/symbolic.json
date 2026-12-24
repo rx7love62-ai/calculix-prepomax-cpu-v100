@@ -1,0 +1,614 @@
+[
+  {
+    "model": "Flexure",
+    "mode": "cpu",
+    "policy": "off",
+    "entry_sha256": "58c43b9254bdc25499ff3c24fe45605bce911bf1855581ba56ad941090a721b5",
+    "input_sha256": "b01bd7ee89a0f24cccc821ae71845a3e0b1bbc58263355fa9a7d3ca378c0db45",
+    "threads_requested": 16,
+    "seconds": 2.309261,
+    "exit_code": 0,
+    "timed_out": false,
+    "processes": 4,
+    "cpu_seconds": 33.34375,
+    "cpu_user_seconds": 28.40625,
+    "cpu_kernel_seconds": 4.9375,
+    "cpu_mean_cores": 14.4391,
+    "peak_commit_mib": 817.129,
+    "peak_rss_mib": 467.332,
+    "samples": 22,
+    "rss_samples": 22,
+    "period_ms": 100,
+    "gpu": {
+      "source": "NVML",
+      "device": "Tesla V100-SXM2-16GB",
+      "reason": null,
+      "before_pct": 0,
+      "before_mib": 151.125,
+      "utilization_samples": 22,
+      "vram_samples": 22,
+      "peak_pct": 0,
+      "mean_pct": 0.0,
+      "peak_mib": 151.125
+    },
+    "output_sha256": {
+      "frd": "a9ad3b23be0e5833cca9d46935c860963cf8c9e6703dcd4c23405b08eca86b0f",
+      "sta": "8020407673415984985fb7732a5f4ccaeb6489be1199f9ad57de73e474ac29d5",
+      "dat": "8d30c4d5fb14e08fd28560e51f2bec7339dc330b367f4786c20f199db61363c2",
+      "cvg": "1c26eeadd5dc4e9cbe3664e5f3de581907da60cee902393b085dff0ef0285e3e"
+    },
+    "log_sha256": "78a2d1dad2fc739539d5556d806b0d932e2895518cca33c6a80ed54b21d80cc2",
+    "sta": [
+      [
+        "1",
+        "1",
+        "1",
+        "3",
+        "0.100000E+01",
+        "0.100000E+01",
+        "0.100000E+01"
+      ]
+    ],
+    "cvg": [
+      [
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "0.7162E+03",
+        "0.1000E+03",
+        "0.0000E+00",
+        "0.0000E+00"
+      ],
+      [
+        "1",
+        "1",
+        "1",
+        "2",
+        "0",
+        "0.2628E+01",
+        "0.1350E+01",
+        "0.0000E+00",
+        "0.0000E+00"
+      ],
+      [
+        "1",
+        "1",
+        "1",
+        "3",
+        "0",
+        "0.4085E-04",
+        "0.1556E-02",
+        "0.0000E+00",
+        "0.0000E+00"
+      ]
+    ],
+    "iterations": 3,
+    "versions": [
+      "2.24"
+    ],
+    "gpu_events": {},
+    "backward_errors": [
+      1.3025419518200772e-16,
+      1.561435920294604e-16,
+      1.547043490157262e-16
+    ],
+    "componentwise_errors": [],
+    "route": "CPU checked",
+    "fallback_markers": 0,
+    "pattern_reuses": 0,
+    "verified_solves": 3,
+    "max_backward_error": 1.561435920294604e-16,
+    "finished": true,
+    "errors": [],
+    "phases": {
+      "11": 3,
+      "22": 3,
+      "33": 3
+    },
+    "frd": {
+      "1.1.DISP": {
+        "count": 54417,
+        "max_abs": 9.99999999985252e-12,
+        "peak": 2.0,
+        "floor": 1e-10,
+        "relative_to_peak": 4.99999999992626e-12,
+        "passed": true
+      },
+      "1.1.STRESS": {
+        "count": 108834,
+        "max_abs": 9.999999999593667e-08,
+        "peak": 907.655,
+        "floor": 1e-10,
+        "relative_to_peak": 1.1017401985989905e-10,
+        "passed": true
+      },
+      "1.1.ERROR": {
+        "count": 18139,
+        "max_abs": 0.0,
+        "peak": 41.2087,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    },
+    "dat": {
+      "1[0] S T E P 1 INCREMENT 1 displacements (vx,vy,vz) for set PROBE and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 1.875217,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "2[0] total force (fx,fy,fz) for set ROOT and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 7.599999999987442e-12,
+        "peak": 1822.917,
+        "floor": 1e-10,
+        "relative_to_peak": 4.169142094778557e-15,
+        "passed": true
+      }
+    }
+  },
+  {
+    "model": "Flexure",
+    "mode": "cpu",
+    "policy": "on",
+    "entry_sha256": "58c43b9254bdc25499ff3c24fe45605bce911bf1855581ba56ad941090a721b5",
+    "input_sha256": "b01bd7ee89a0f24cccc821ae71845a3e0b1bbc58263355fa9a7d3ca378c0db45",
+    "threads_requested": 16,
+    "seconds": 1.494799,
+    "exit_code": 0,
+    "timed_out": false,
+    "processes": 4,
+    "cpu_seconds": 19.984375,
+    "cpu_user_seconds": 17.0625,
+    "cpu_kernel_seconds": 2.921875,
+    "cpu_mean_cores": 13.3693,
+    "peak_commit_mib": 800.445,
+    "peak_rss_mib": 480.133,
+    "samples": 15,
+    "rss_samples": 15,
+    "period_ms": 100,
+    "gpu": {
+      "source": "NVML",
+      "device": "Tesla V100-SXM2-16GB",
+      "reason": null,
+      "before_pct": 0,
+      "before_mib": 151.125,
+      "utilization_samples": 15,
+      "vram_samples": 15,
+      "peak_pct": 0,
+      "mean_pct": 0.0,
+      "peak_mib": 151.125
+    },
+    "output_sha256": {
+      "frd": "962de9f9b264c34955992bbfdfa87f4a75ac6ac11d51bdc5b8ad2cdfdf8aa49b",
+      "sta": "8020407673415984985fb7732a5f4ccaeb6489be1199f9ad57de73e474ac29d5",
+      "dat": "14183c781687835778bc0a13349d7b41a869779bbed78eee2545b6548175dfcc",
+      "cvg": "1c26eeadd5dc4e9cbe3664e5f3de581907da60cee902393b085dff0ef0285e3e"
+    },
+    "log_sha256": "8174babe4772f718ac42162409fc6d0b9094ccd25fe167f2312b3fb47d7232ef",
+    "sta": [
+      [
+        "1",
+        "1",
+        "1",
+        "3",
+        "0.100000E+01",
+        "0.100000E+01",
+        "0.100000E+01"
+      ]
+    ],
+    "cvg": [
+      [
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "0.7162E+03",
+        "0.1000E+03",
+        "0.0000E+00",
+        "0.0000E+00"
+      ],
+      [
+        "1",
+        "1",
+        "1",
+        "2",
+        "0",
+        "0.2628E+01",
+        "0.1350E+01",
+        "0.0000E+00",
+        "0.0000E+00"
+      ],
+      [
+        "1",
+        "1",
+        "1",
+        "3",
+        "0",
+        "0.4085E-04",
+        "0.1556E-02",
+        "0.0000E+00",
+        "0.0000E+00"
+      ]
+    ],
+    "iterations": 3,
+    "versions": [
+      "2.24"
+    ],
+    "gpu_events": {},
+    "backward_errors": [
+      1.4144791508046166e-16,
+      1.3054349377187327e-16,
+      1.778095439393373e-16
+    ],
+    "componentwise_errors": [],
+    "route": "CPU repeated",
+    "fallback_markers": 0,
+    "pattern_reuses": 2,
+    "verified_solves": 3,
+    "max_backward_error": 1.778095439393373e-16,
+    "finished": true,
+    "errors": [],
+    "phases": {
+      "11": 1,
+      "22": 3,
+      "33": 3
+    },
+    "frd": {
+      "1.1.DISP": {
+        "count": 54417,
+        "max_abs": 0.0,
+        "peak": 2.0,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.STRESS": {
+        "count": 108834,
+        "max_abs": 1.0000000000287557e-07,
+        "peak": 907.655,
+        "floor": 1e-10,
+        "relative_to_peak": 1.1017401986754392e-10,
+        "passed": true
+      },
+      "1.1.ERROR": {
+        "count": 18139,
+        "max_abs": 0.0,
+        "peak": 41.2087,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    },
+    "dat": {
+      "1[0] S T E P 1 INCREMENT 1 displacements (vx,vy,vz) for set PROBE and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 1.875217,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "2[0] total force (fx,fy,fz) for set ROOT and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 2.419999999998509e-11,
+        "peak": 1822.917,
+        "floor": 1e-10,
+        "relative_to_peak": 1.3275426143913898e-14,
+        "passed": true
+      }
+    }
+  },
+  {
+    "model": "Flexure",
+    "mode": "cpu",
+    "policy": "on",
+    "entry_sha256": "58c43b9254bdc25499ff3c24fe45605bce911bf1855581ba56ad941090a721b5",
+    "input_sha256": "b01bd7ee89a0f24cccc821ae71845a3e0b1bbc58263355fa9a7d3ca378c0db45",
+    "threads_requested": 16,
+    "seconds": 1.543448,
+    "exit_code": 0,
+    "timed_out": false,
+    "processes": 4,
+    "cpu_seconds": 20.890625,
+    "cpu_user_seconds": 17.953125,
+    "cpu_kernel_seconds": 2.9375,
+    "cpu_mean_cores": 13.535,
+    "peak_commit_mib": 799.699,
+    "peak_rss_mib": 478.227,
+    "samples": 15,
+    "rss_samples": 15,
+    "period_ms": 100,
+    "gpu": {
+      "source": "NVML",
+      "device": "Tesla V100-SXM2-16GB",
+      "reason": null,
+      "before_pct": 0,
+      "before_mib": 151.125,
+      "utilization_samples": 15,
+      "vram_samples": 15,
+      "peak_pct": 0,
+      "mean_pct": 0.0,
+      "peak_mib": 151.125
+    },
+    "output_sha256": {
+      "frd": "4e84b08798d3b6dee6a682d0435cfd4352e7499787a6720e1ba80d2522e35192",
+      "sta": "8020407673415984985fb7732a5f4ccaeb6489be1199f9ad57de73e474ac29d5",
+      "dat": "4b9349e84d8ea4b908e45cb152b645932ecbeab89bc5b0cf9d37bbaee068809d",
+      "cvg": "1c26eeadd5dc4e9cbe3664e5f3de581907da60cee902393b085dff0ef0285e3e"
+    },
+    "log_sha256": "e161a585667c9aa39b6219767b1f5862e1d6a07b69668cf46a1c09ca99524a33",
+    "sta": [
+      [
+        "1",
+        "1",
+        "1",
+        "3",
+        "0.100000E+01",
+        "0.100000E+01",
+        "0.100000E+01"
+      ]
+    ],
+    "cvg": [
+      [
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "0.7162E+03",
+        "0.1000E+03",
+        "0.0000E+00",
+        "0.0000E+00"
+      ],
+      [
+        "1",
+        "1",
+        "1",
+        "2",
+        "0",
+        "0.2628E+01",
+        "0.1350E+01",
+        "0.0000E+00",
+        "0.0000E+00"
+      ],
+      [
+        "1",
+        "1",
+        "1",
+        "3",
+        "0",
+        "0.4085E-04",
+        "0.1556E-02",
+        "0.0000E+00",
+        "0.0000E+00"
+      ]
+    ],
+    "iterations": 3,
+    "versions": [
+      "2.24"
+    ],
+    "gpu_events": {},
+    "backward_errors": [
+      1.4144791508046166e-16,
+      1.5279187310445974e-16,
+      1.8283241240859697e-16
+    ],
+    "componentwise_errors": [],
+    "route": "CPU repeated",
+    "fallback_markers": 0,
+    "pattern_reuses": 2,
+    "verified_solves": 3,
+    "max_backward_error": 1.8283241240859697e-16,
+    "finished": true,
+    "errors": [],
+    "phases": {
+      "11": 1,
+      "22": 3,
+      "33": 3
+    },
+    "frd": {
+      "1.1.DISP": {
+        "count": 54417,
+        "max_abs": 0.0,
+        "peak": 2.0,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.STRESS": {
+        "count": 108834,
+        "max_abs": 1.0000000000287557e-07,
+        "peak": 907.655,
+        "floor": 1e-10,
+        "relative_to_peak": 1.1017401986754392e-10,
+        "passed": true
+      },
+      "1.1.ERROR": {
+        "count": 18139,
+        "max_abs": 0.0,
+        "peak": 41.2087,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    },
+    "dat": {
+      "1[0] S T E P 1 INCREMENT 1 displacements (vx,vy,vz) for set PROBE and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 1.875217,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "2[0] total force (fx,fy,fz) for set ROOT and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 1.8199999999978286e-11,
+        "peak": 1822.917,
+        "floor": 1e-10,
+        "relative_to_peak": 9.983998174342708e-15,
+        "passed": true
+      }
+    }
+  },
+  {
+    "model": "Flexure",
+    "mode": "cpu",
+    "policy": "off",
+    "entry_sha256": "58c43b9254bdc25499ff3c24fe45605bce911bf1855581ba56ad941090a721b5",
+    "input_sha256": "b01bd7ee89a0f24cccc821ae71845a3e0b1bbc58263355fa9a7d3ca378c0db45",
+    "threads_requested": 16,
+    "seconds": 2.346367,
+    "exit_code": 0,
+    "timed_out": false,
+    "processes": 4,
+    "cpu_seconds": 33.90625,
+    "cpu_user_seconds": 29.171875,
+    "cpu_kernel_seconds": 4.734375,
+    "cpu_mean_cores": 14.4505,
+    "peak_commit_mib": 818.73,
+    "peak_rss_mib": 467.492,
+    "samples": 23,
+    "rss_samples": 23,
+    "period_ms": 100,
+    "gpu": {
+      "source": "NVML",
+      "device": "Tesla V100-SXM2-16GB",
+      "reason": null,
+      "before_pct": 0,
+      "before_mib": 151.125,
+      "utilization_samples": 23,
+      "vram_samples": 23,
+      "peak_pct": 0,
+      "mean_pct": 0.0,
+      "peak_mib": 151.125
+    },
+    "output_sha256": {
+      "frd": "6dd45b2284495e112c3f6628026bbfc40c9c5702f1ba9fbea4e209e38f084c29",
+      "sta": "8020407673415984985fb7732a5f4ccaeb6489be1199f9ad57de73e474ac29d5",
+      "dat": "f2280a82a64b017b31aee2beb752353d5f1e16629d72298f6a4f9dbf65101be2",
+      "cvg": "1c26eeadd5dc4e9cbe3664e5f3de581907da60cee902393b085dff0ef0285e3e"
+    },
+    "log_sha256": "19710966b647bc7ba20ce787db0065f919409730b4897987d34c36edf51a2cb8",
+    "sta": [
+      [
+        "1",
+        "1",
+        "1",
+        "3",
+        "0.100000E+01",
+        "0.100000E+01",
+        "0.100000E+01"
+      ]
+    ],
+    "cvg": [
+      [
+        "1",
+        "1",
+        "1",
+        "1",
+        "0",
+        "0.7162E+03",
+        "0.1000E+03",
+        "0.0000E+00",
+        "0.0000E+00"
+      ],
+      [
+        "1",
+        "1",
+        "1",
+        "2",
+        "0",
+        "0.2628E+01",
+        "0.1350E+01",
+        "0.0000E+00",
+        "0.0000E+00"
+      ],
+      [
+        "1",
+        "1",
+        "1",
+        "3",
+        "0",
+        "0.4085E-04",
+        "0.1556E-02",
+        "0.0000E+00",
+        "0.0000E+00"
+      ]
+    ],
+    "iterations": 3,
+    "versions": [
+      "2.24"
+    ],
+    "gpu_events": {},
+    "backward_errors": [
+      1.200780861834158e-16,
+      1.2631074828010705e-16,
+      1.577180697902582e-16
+    ],
+    "componentwise_errors": [],
+    "route": "CPU checked",
+    "fallback_markers": 0,
+    "pattern_reuses": 0,
+    "verified_solves": 3,
+    "max_backward_error": 1.577180697902582e-16,
+    "finished": true,
+    "errors": [],
+    "phases": {
+      "11": 3,
+      "22": 3,
+      "33": 3
+    },
+    "frd": {
+      "1.1.DISP": {
+        "count": 54417,
+        "max_abs": 0.0,
+        "peak": 2.0,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.STRESS": {
+        "count": 108834,
+        "max_abs": 1.0000000000157452e-08,
+        "peak": 907.655,
+        "floor": 1e-10,
+        "relative_to_peak": 1.101740198661105e-11,
+        "passed": true
+      },
+      "1.1.ERROR": {
+        "count": 18139,
+        "max_abs": 0.0,
+        "peak": 41.2087,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    },
+    "dat": {
+      "1[0] S T E P 1 INCREMENT 1 displacements (vx,vy,vz) for set PROBE and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 1.875217,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "2[0] total force (fx,fy,fz) for set ROOT and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 1.4499999999976737e-11,
+        "peak": 1822.917,
+        "floor": 1e-10,
+        "relative_to_peak": 7.95428425977526e-15,
+        "passed": true
+      }
+    }
+  }
+]

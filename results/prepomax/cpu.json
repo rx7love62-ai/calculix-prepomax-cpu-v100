@@ -1,0 +1,27 @@
+{
+  "case": "auto",
+  "mesh_seconds": 0.5441336999992927,
+  "mesh_status": {
+    "Solid_part-1": ""
+  },
+  "nodes": 2117,
+  "elements": 320,
+  "element_types": {
+    "parabolic_hexa": "C3D20"
+  },
+  "end_faces": [
+    6,
+    5
+  ],
+  "solver": "SolverCPU/CCX_CPU.exe",
+  "job_cpus": 16,
+  "job_status": "OK",
+  "result_nodes": 2117,
+  "result_elements": 320,
+  "min_U1_mm": -0.03999999910593033,
+  "expected_min_U1_mm": -0.04,
+  "min_Mises_MPa": 41.99829864501953,
+  "max_Mises_MPa": 42.00210189819336,
+  "expected_Mises_MPa": 42.0,
+  "settings_unchanged": true
+}

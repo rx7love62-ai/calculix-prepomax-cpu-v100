@@ -1,0 +1,1559 @@
+[
+  {
+    "model": "Flexure",
+    "mode": "stock",
+    "passed": true,
+    "sta_equal": true,
+    "cvg_equal": true,
+    "frd": {
+      "1.1.DISP": {
+        "count": 54417,
+        "max_abs": 9.99999999985252e-12,
+        "peak": 2.0,
+        "floor": 1e-10,
+        "relative_to_peak": 4.99999999992626e-12,
+        "passed": true
+      },
+      "1.1.STRESS": {
+        "count": 108834,
+        "max_abs": 9.999999999593667e-08,
+        "peak": 907.655,
+        "floor": 1e-10,
+        "relative_to_peak": 1.1017401985989905e-10,
+        "passed": true
+      },
+      "1.1.ERROR": {
+        "count": 18139,
+        "max_abs": 0.0,
+        "peak": 41.2087,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    },
+    "dat": {
+      "1[0] S T E P 1 INCREMENT 1 displacements (vx,vy,vz) for set PROBE and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 1.875217,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "2[0] total force (fx,fy,fz) for set ROOT and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 5.1999999999900145e-12,
+        "peak": 1822.917,
+        "floor": 1e-10,
+        "relative_to_peak": 2.8525709069529853e-15,
+        "passed": true
+      }
+    }
+  },
+  {
+    "model": "Flexure",
+    "mode": "cpu",
+    "passed": true,
+    "sta_equal": true,
+    "cvg_equal": true,
+    "frd": {
+      "1.1.DISP": {
+        "count": 54417,
+        "max_abs": 0.0,
+        "peak": 2.0,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.STRESS": {
+        "count": 108834,
+        "max_abs": 1.0000000000287557e-07,
+        "peak": 907.655,
+        "floor": 1e-10,
+        "relative_to_peak": 1.1017401986754392e-10,
+        "passed": true
+      },
+      "1.1.ERROR": {
+        "count": 18139,
+        "max_abs": 0.0,
+        "peak": 41.2087,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    },
+    "dat": {
+      "1[0] S T E P 1 INCREMENT 1 displacements (vx,vy,vz) for set PROBE and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 1.875217,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "2[0] total force (fx,fy,fz) for set ROOT and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 1.2799999999977456e-11,
+        "peak": 1822.917,
+        "floor": 1e-10,
+        "relative_to_peak": 7.0217130017315415e-15,
+        "passed": true
+      }
+    }
+  },
+  {
+    "model": "Flexure",
+    "mode": "v100",
+    "passed": true,
+    "sta_equal": true,
+    "cvg_equal": true,
+    "frd": {
+      "1.1.DISP": {
+        "count": 54417,
+        "max_abs": 9.99999999985252e-12,
+        "peak": 2.0,
+        "floor": 1e-10,
+        "relative_to_peak": 4.99999999992626e-12,
+        "passed": true
+      },
+      "1.1.STRESS": {
+        "count": 108834,
+        "max_abs": 1.0000000000287557e-07,
+        "peak": 907.655,
+        "floor": 1e-10,
+        "relative_to_peak": 1.1017401986754392e-10,
+        "passed": true
+      },
+      "1.1.ERROR": {
+        "count": 18139,
+        "max_abs": 0.0,
+        "peak": 41.2087,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    },
+    "dat": {
+      "1[0] S T E P 1 INCREMENT 1 displacements (vx,vy,vz) for set PROBE and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 1.875217,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "2[0] total force (fx,fy,fz) for set ROOT and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 1.6500000000005475e-11,
+        "peak": 1822.917,
+        "floor": 1e-10,
+        "relative_to_peak": 9.051426916313511e-15,
+        "passed": true
+      }
+    }
+  },
+  {
+    "model": "Plate",
+    "mode": "stock",
+    "passed": true,
+    "sta_equal": true,
+    "cvg_equal": true,
+    "frd": {
+      "1.1.DISP": {
+        "count": 69660,
+        "max_abs": 0.0,
+        "peak": 0.025,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.STRESS": {
+        "count": 139320,
+        "max_abs": 1.0000000000157452e-09,
+        "peak": 49.8355,
+        "floor": 1e-10,
+        "relative_to_peak": 2.006601719689268e-11,
+        "passed": true
+      },
+      "1.1.ERROR": {
+        "count": 23220,
+        "max_abs": 0.0,
+        "peak": 39.1917,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    },
+    "dat": {
+      "1[0] S T E P 1 INCREMENT 1 displacements (vx,vy,vz) for set PROBE and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 0.02393343,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "2[0] total force (fx,fy,fz) for set ROOT and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 6.697000000000168e-13,
+        "peak": 7370.847,
+        "floor": 1e-10,
+        "relative_to_peak": 9.085794346294488e-17,
+        "passed": true
+      }
+    }
+  },
+  {
+    "model": "Plate",
+    "mode": "cpu",
+    "passed": true,
+    "sta_equal": true,
+    "cvg_equal": true,
+    "frd": {
+      "1.1.DISP": {
+        "count": 69660,
+        "max_abs": 0.0,
+        "peak": 0.025,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.STRESS": {
+        "count": 139320,
+        "max_abs": 0.0,
+        "peak": 49.8355,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.ERROR": {
+        "count": 23220,
+        "max_abs": 0.0,
+        "peak": 39.1917,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    },
+    "dat": {
+      "1[0] S T E P 1 INCREMENT 1 displacements (vx,vy,vz) for set PROBE and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 0.02393343,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "2[0] total force (fx,fy,fz) for set ROOT and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 7370.847,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    }
+  },
+  {
+    "model": "Plate",
+    "mode": "v100",
+    "passed": true,
+    "sta_equal": true,
+    "cvg_equal": true,
+    "frd": {
+      "1.1.DISP": {
+        "count": 69660,
+        "max_abs": 0.0,
+        "peak": 0.025,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.STRESS": {
+        "count": 139320,
+        "max_abs": 9.999999999940612e-09,
+        "peak": 49.8355,
+        "floor": 1e-10,
+        "relative_to_peak": 2.0066017196457568e-10,
+        "passed": true
+      },
+      "1.1.ERROR": {
+        "count": 23220,
+        "max_abs": 0.0,
+        "peak": 39.1917,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    },
+    "dat": {
+      "1[0] S T E P 1 INCREMENT 1 displacements (vx,vy,vz) for set PROBE and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 0.02393343,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "2[0] total force (fx,fy,fz) for set ROOT and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 5.1500600000000013e-11,
+        "peak": 7370.847,
+        "floor": 1e-10,
+        "relative_to_peak": 6.987066750944636e-15,
+        "passed": true
+      }
+    }
+  },
+  {
+    "model": "Flange",
+    "mode": "stock",
+    "passed": true,
+    "sta_equal": true,
+    "cvg_equal": true,
+    "frd": {
+      "1.1.DISP": {
+        "count": 1083864,
+        "max_abs": 6.8300000000001524e-18,
+        "peak": 0.0592161,
+        "floor": 1e-10,
+        "relative_to_peak": 1.1534025374856082e-16,
+        "passed": true
+      },
+      "1.1.STRESS": {
+        "count": 2167728,
+        "max_abs": 1.3742000000000003e-12,
+        "peak": 185.293,
+        "floor": 1e-10,
+        "relative_to_peak": 7.416362193930695e-15,
+        "passed": true
+      },
+      "1.1.FORC": {
+        "count": 1083864,
+        "max_abs": 1.796774e-11,
+        "peak": 342.446,
+        "floor": 1e-08,
+        "relative_to_peak": 5.246882720195301e-14,
+        "passed": true
+      },
+      "1.1.ERROR": {
+        "count": 361288,
+        "max_abs": 0.0,
+        "peak": 110.222,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    },
+    "dat": {
+      "1[0] S T E P 1 INCREMENT 1 total force (fx,fy,fz) for set SUPPORT and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 5.115900000000002e-13,
+        "peak": 12000.0,
+        "floor": 1e-10,
+        "relative_to_peak": 4.263250000000002e-17,
+        "passed": true
+      }
+    }
+  },
+  {
+    "model": "Flange",
+    "mode": "cpu",
+    "passed": true,
+    "sta_equal": true,
+    "cvg_equal": true,
+    "frd": {
+      "1.1.DISP": {
+        "count": 1083864,
+        "max_abs": 0.0,
+        "peak": 0.0592161,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.STRESS": {
+        "count": 2167728,
+        "max_abs": 0.0,
+        "peak": 185.293,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.FORC": {
+        "count": 1083864,
+        "max_abs": 0.0,
+        "peak": 342.446,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.ERROR": {
+        "count": 361288,
+        "max_abs": 0.0,
+        "peak": 110.222,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    },
+    "dat": {
+      "1[0] S T E P 1 INCREMENT 1 total force (fx,fy,fz) for set SUPPORT and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 12000.0,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    }
+  },
+  {
+    "model": "Flange",
+    "mode": "v100",
+    "passed": true,
+    "sta_equal": true,
+    "cvg_equal": true,
+    "frd": {
+      "1.1.DISP": {
+        "count": 1083864,
+        "max_abs": 8.0243e-17,
+        "peak": 0.0592161,
+        "floor": 1e-10,
+        "relative_to_peak": 1.3550875522028637e-15,
+        "passed": true
+      },
+      "1.1.STRESS": {
+        "count": 2167728,
+        "max_abs": 9.999999999940612e-09,
+        "peak": 185.293,
+        "floor": 1e-10,
+        "relative_to_peak": 5.396857949269865e-11,
+        "passed": true
+      },
+      "1.1.FORC": {
+        "count": 1083864,
+        "max_abs": 4.22508e-11,
+        "peak": 342.446,
+        "floor": 1e-08,
+        "relative_to_peak": 1.2337945252682173e-13,
+        "passed": true
+      },
+      "1.1.ERROR": {
+        "count": 361288,
+        "max_abs": 0.0,
+        "peak": 110.222,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    },
+    "dat": {
+      "1[0] S T E P 1 INCREMENT 1 total force (fx,fy,fz) for set SUPPORT and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 8.080289999999999e-11,
+        "peak": 12000.0,
+        "floor": 1e-10,
+        "relative_to_peak": 6.733574999999999e-15,
+        "passed": true
+      }
+    }
+  },
+  {
+    "model": "Beam",
+    "mode": "stock",
+    "passed": true,
+    "sta_equal": true,
+    "cvg_equal": true,
+    "frd": {
+      "1.1.DISP": {
+        "count": 967131,
+        "max_abs": 0.0,
+        "peak": 0.341184,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.STRESS": {
+        "count": 1934262,
+        "max_abs": 0.0,
+        "peak": 145.92,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.FORC": {
+        "count": 967131,
+        "max_abs": 0.0,
+        "peak": 65.857,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.ERROR": {
+        "count": 322377,
+        "max_abs": 0.0,
+        "peak": 89.6661,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    },
+    "dat": {
+      "1[0] S T E P 1 INCREMENT 1 total force (fx,fy,fz) for set SUPPORT and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 1749.0,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    }
+  },
+  {
+    "model": "Beam",
+    "mode": "cpu",
+    "passed": true,
+    "sta_equal": true,
+    "cvg_equal": true,
+    "frd": {
+      "1.1.DISP": {
+        "count": 967131,
+        "max_abs": 1.0000000000114084e-07,
+        "peak": 0.341184,
+        "floor": 1e-10,
+        "relative_to_peak": 2.930969799320626e-07,
+        "passed": true
+      },
+      "1.1.STRESS": {
+        "count": 1934262,
+        "max_abs": 1.0000000000509601e-05,
+        "peak": 145.92,
+        "floor": 1e-10,
+        "relative_to_peak": 6.85307017578783e-08,
+        "passed": true
+      },
+      "1.1.FORC": {
+        "count": 967131,
+        "max_abs": 1.868816e-10,
+        "peak": 65.857,
+        "floor": 1e-08,
+        "relative_to_peak": 2.837687717326936e-12,
+        "passed": true
+      },
+      "1.1.ERROR": {
+        "count": 322377,
+        "max_abs": 1.0000000000509601e-05,
+        "peak": 89.6661,
+        "floor": 1e-08,
+        "relative_to_peak": 1.1152486837845743e-07,
+        "passed": true
+      }
+    },
+    "dat": {
+      "1[0] S T E P 1 INCREMENT 1 total force (fx,fy,fz) for set SUPPORT and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 3.2829417e-09,
+        "peak": 1749.0,
+        "floor": 1e-10,
+        "relative_to_peak": 1.8770392795883364e-12,
+        "passed": true
+      }
+    }
+  },
+  {
+    "model": "Beam",
+    "mode": "v100",
+    "passed": true,
+    "sta_equal": true,
+    "cvg_equal": true,
+    "frd": {
+      "1.1.DISP": {
+        "count": 967131,
+        "max_abs": 9.999999999940612e-09,
+        "peak": 0.341184,
+        "floor": 1e-10,
+        "relative_to_peak": 2.9309697992697817e-08,
+        "passed": true
+      },
+      "1.1.STRESS": {
+        "count": 1934262,
+        "max_abs": 1.0000000000509601e-05,
+        "peak": 145.92,
+        "floor": 1e-10,
+        "relative_to_peak": 6.85307017578783e-08,
+        "passed": true
+      },
+      "1.1.FORC": {
+        "count": 967131,
+        "max_abs": 4.88863e-10,
+        "peak": 65.857,
+        "floor": 1e-08,
+        "relative_to_peak": 7.423098531667098e-12,
+        "passed": true
+      },
+      "1.1.ERROR": {
+        "count": 322377,
+        "max_abs": 1.0000000000065512e-05,
+        "peak": 89.6661,
+        "floor": 1e-08,
+        "relative_to_peak": 1.1152486837350472e-07,
+        "passed": true
+      }
+    },
+    "dat": {
+      "1[0] S T E P 1 INCREMENT 1 total force (fx,fy,fz) for set SUPPORT and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 2.786750000000002e-10,
+        "peak": 1749.0,
+        "floor": 1e-10,
+        "relative_to_peak": 1.5933390508862216e-13,
+        "passed": true
+      }
+    }
+  },
+  {
+    "model": "Contact",
+    "mode": "stock",
+    "passed": true,
+    "sta_equal": true,
+    "cvg_equal": true,
+    "frd": {
+      "1.1.DISP": {
+        "count": 303918,
+        "max_abs": 0.0,
+        "peak": 0.000745106,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.STRESS": {
+        "count": 607836,
+        "max_abs": 9.99999999985252e-12,
+        "peak": 7.9579,
+        "floor": 1e-10,
+        "relative_to_peak": 1.2566129255020194e-12,
+        "passed": true
+      },
+      "1.1.TOSTRAIN": {
+        "count": 607836,
+        "max_abs": 9.999999999461765e-20,
+        "peak": 3.02337e-05,
+        "floor": 1e-10,
+        "relative_to_peak": 3.3075673832384936e-15,
+        "passed": true
+      },
+      "1.1.FORC": {
+        "count": 303918,
+        "max_abs": 1.157546e-13,
+        "peak": 1.43573,
+        "floor": 1e-08,
+        "relative_to_peak": 8.062421207330069e-14,
+        "passed": true
+      },
+      "1.1.CONTACT_motion": {
+        "count": 303918,
+        "max_abs": 0.0,
+        "peak": 4.09124e-06,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.CONTACT_traction": {
+        "count": 303918,
+        "max_abs": 0.0,
+        "peak": 4.09124,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.ERROR": {
+        "count": 101306,
+        "max_abs": 0.0,
+        "peak": 31.353,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.2.DISP": {
+        "count": 303918,
+        "max_abs": 0.0,
+        "peak": 0.00149018,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.2.STRESS": {
+        "count": 607836,
+        "max_abs": 0.0,
+        "peak": 15.9145,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.2.TOSTRAIN": {
+        "count": 607836,
+        "max_abs": 1.0000000000602773e-16,
+        "peak": 6.04662e-05,
+        "floor": 1e-10,
+        "relative_to_peak": 1.6538165124652737e-12,
+        "passed": true
+      },
+      "1.2.FORC": {
+        "count": 303918,
+        "max_abs": 2.0566599999999998e-13,
+        "peak": 2.8714,
+        "floor": 1e-08,
+        "relative_to_peak": 7.162568781778922e-14,
+        "passed": true
+      },
+      "1.2.CONTACT_motion": {
+        "count": 303918,
+        "max_abs": 0.0,
+        "peak": 8.21828e-06,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.2.CONTACT_traction": {
+        "count": 303918,
+        "max_abs": 0.0,
+        "peak": 8.21828,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.2.ERROR": {
+        "count": 101306,
+        "max_abs": 0.0,
+        "peak": 31.3535,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    },
+    "dat": {
+      "1[0] S T E P 1 INCREMENT 1 relative contact displacement (slave element+face,normal,tang1,tang2) for all contact elements and time 0.5000000E+00": {
+        "count": 29586,
+        "max_abs": 0.0,
+        "peak": 4.09124e-06,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "2[0] contact stress (slave element+face,press,tang1,tang2) for all contact elements and time 0.5000000E+00": {
+        "count": 29586,
+        "max_abs": 0.0,
+        "peak": 4.09124,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "3[0] total number of contact elements for time 0.5000000E+00": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 9862.0,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "4[0] total force (fx,fy,fz) for set NTOP and time 0.5000000E+00": {
+        "count": 3,
+        "max_abs": 3.42088e-14,
+        "peak": 404.7789,
+        "floor": 1e-10,
+        "relative_to_peak": 8.451231030075925e-17,
+        "passed": true
+      },
+      "5[0] statistics for slave set SSLAV, master set SMAST and time 0.5000000E+00 total surface force (fx,fy,fz) and moment about the origin (mx,my,mz)": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 404.7789,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "5[3] statistics for slave set SSLAV, master set SMAST and time 0.5000000E+00 total surface force (fx,fy,fz) and moment about the origin (mx,my,mz)": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 5809.858,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "6[0] center of gravity and mean normal": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 17.99981,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "6[3] center of gravity and mean normal": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 1.0,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "7[0] moment about the center of gravity(mx,my,mz)": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 505.4119,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "8[0] area, normal force (+ = tension) and shear force (size)": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 176.1682,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "8[1] area, normal force (+ = tension) and shear force (size)": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 404.7789,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "8[2] area, normal force (+ = tension) and shear force (size)": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 1.751721e-14,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "9[0] INCREMENT 2 relative contact displacement (slave element+face,normal,tang1,tang2) for all contact elements and time 0.1000000E+01": {
+        "count": 99000,
+        "max_abs": 0.0,
+        "peak": 8.227975e-06,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "10[0] contact stress (slave element+face,press,tang1,tang2) for all contact elements and time 0.1000000E+01": {
+        "count": 99000,
+        "max_abs": 0.0,
+        "peak": 8.227975,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "11[0] total number of contact elements for time 0.1000000E+01": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 33000.0,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "12[0] total force (fx,fy,fz) for set NTOP and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 809.5917,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "13[0] statistics for slave set SSLAV, master set SMAST and time 0.1000000E+01 total surface force (fx,fy,fz) and moment about the origin (mx,my,mz)": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 809.5917,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "13[3] statistics for slave set SSLAV, master set SMAST and time 0.1000000E+01 total surface force (fx,fy,fz) and moment about the origin (mx,my,mz)": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 11619.51,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "14[0] center of gravity and mean normal": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 17.99962,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "14[3] center of gravity and mean normal": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 1.0,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "15[0] moment about the center of gravity(mx,my,mz)": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 1007.322,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "16[0] area, normal force (+ = tension) and shear force (size)": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 175.8801,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "16[1] area, normal force (+ = tension) and shear force (size)": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 809.5917,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "16[2] area, normal force (+ = tension) and shear force (size)": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 1.809565e-05,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    }
+  },
+  {
+    "model": "Contact",
+    "mode": "cpu",
+    "passed": true,
+    "sta_equal": true,
+    "cvg_equal": true,
+    "frd": {
+      "1.1.DISP": {
+        "count": 303918,
+        "max_abs": 0.0,
+        "peak": 0.000745106,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.STRESS": {
+        "count": 607836,
+        "max_abs": 9.999999999940612e-08,
+        "peak": 7.9579,
+        "floor": 1e-10,
+        "relative_to_peak": 1.2566129255130891e-08,
+        "passed": true
+      },
+      "1.1.TOSTRAIN": {
+        "count": 607836,
+        "max_abs": 1.0000000000085785e-14,
+        "peak": 3.02337e-05,
+        "floor": 1e-10,
+        "relative_to_peak": 3.3075673834448926e-10,
+        "passed": true
+      },
+      "1.1.FORC": {
+        "count": 303918,
+        "max_abs": 8.587569999999999e-10,
+        "peak": 1.43573,
+        "floor": 1e-08,
+        "relative_to_peak": 5.981326572544976e-10,
+        "passed": true
+      },
+      "1.1.CONTACT_motion": {
+        "count": 303918,
+        "max_abs": 0.0,
+        "peak": 4.09124e-06,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.CONTACT_traction": {
+        "count": 303918,
+        "max_abs": 0.0,
+        "peak": 4.09124,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.ERROR": {
+        "count": 101306,
+        "max_abs": 0.0,
+        "peak": 31.353,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.2.DISP": {
+        "count": 303918,
+        "max_abs": 1.0000000000540735e-13,
+        "peak": 0.00149018,
+        "floor": 1e-10,
+        "relative_to_peak": 6.71059871998063e-11,
+        "passed": true
+      },
+      "1.2.STRESS": {
+        "count": 607836,
+        "max_abs": 9.999999999940612e-09,
+        "peak": 15.9145,
+        "floor": 1e-10,
+        "relative_to_peak": 6.283577869201428e-10,
+        "passed": true
+      },
+      "1.2.TOSTRAIN": {
+        "count": 607836,
+        "max_abs": 1.0000000000085785e-14,
+        "peak": 6.04662e-05,
+        "floor": 1e-10,
+        "relative_to_peak": 1.6538165123797733e-10,
+        "passed": true
+      },
+      "1.2.FORC": {
+        "count": 303918,
+        "max_abs": 1.606416e-09,
+        "peak": 2.8714,
+        "floor": 1e-08,
+        "relative_to_peak": 5.594539249146758e-10,
+        "passed": true
+      },
+      "1.2.CONTACT_motion": {
+        "count": 303918,
+        "max_abs": 0.0,
+        "peak": 8.21828e-06,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.2.CONTACT_traction": {
+        "count": 303918,
+        "max_abs": 0.0,
+        "peak": 8.21828,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.2.ERROR": {
+        "count": 101306,
+        "max_abs": 0.0,
+        "peak": 31.3535,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    },
+    "dat": {
+      "1[0] S T E P 1 INCREMENT 1 relative contact displacement (slave element+face,normal,tang1,tang2) for all contact elements and time 0.5000000E+00": {
+        "count": 29586,
+        "max_abs": 0.0,
+        "peak": 4.09124e-06,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "2[0] contact stress (slave element+face,press,tang1,tang2) for all contact elements and time 0.5000000E+00": {
+        "count": 29586,
+        "max_abs": 0.0,
+        "peak": 4.09124,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "3[0] total number of contact elements for time 0.5000000E+00": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 9862.0,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "4[0] total force (fx,fy,fz) for set NTOP and time 0.5000000E+00": {
+        "count": 3,
+        "max_abs": 1.4262202000000002e-13,
+        "peak": 404.7789,
+        "floor": 1e-10,
+        "relative_to_peak": 3.5234549034052913e-16,
+        "passed": true
+      },
+      "5[0] statistics for slave set SSLAV, master set SMAST and time 0.5000000E+00 total surface force (fx,fy,fz) and moment about the origin (mx,my,mz)": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 404.7789,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "5[3] statistics for slave set SSLAV, master set SMAST and time 0.5000000E+00 total surface force (fx,fy,fz) and moment about the origin (mx,my,mz)": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 5809.858,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "6[0] center of gravity and mean normal": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 17.99981,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "6[3] center of gravity and mean normal": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 1.0,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "7[0] moment about the center of gravity(mx,my,mz)": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 505.4119,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "8[0] area, normal force (+ = tension) and shear force (size)": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 176.1682,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "8[1] area, normal force (+ = tension) and shear force (size)": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 404.7789,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "8[2] area, normal force (+ = tension) and shear force (size)": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 1.751721e-14,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "9[0] INCREMENT 2 relative contact displacement (slave element+face,normal,tang1,tang2) for all contact elements and time 0.1000000E+01": {
+        "count": 99000,
+        "max_abs": 1.000000000239362e-12,
+        "peak": 8.227975e-06,
+        "floor": 1e-10,
+        "relative_to_peak": 1.2153658709942141e-07,
+        "passed": true
+      },
+      "10[0] contact stress (slave element+face,press,tang1,tang2) for all contact elements and time 0.1000000E+01": {
+        "count": 99000,
+        "max_abs": 1.000000000139778e-06,
+        "peak": 8.227975,
+        "floor": 1e-10,
+        "relative_to_peak": 1.2153658708731832e-07,
+        "passed": true
+      },
+      "11[0] total number of contact elements for time 0.1000000E+01": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 33000.0,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "12[0] total force (fx,fy,fz) for set NTOP and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 809.5917,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "13[0] statistics for slave set SSLAV, master set SMAST and time 0.1000000E+01 total surface force (fx,fy,fz) and moment about the origin (mx,my,mz)": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 809.5917,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "13[3] statistics for slave set SSLAV, master set SMAST and time 0.1000000E+01 total surface force (fx,fy,fz) and moment about the origin (mx,my,mz)": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 11619.51,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "14[0] center of gravity and mean normal": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 17.99962,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "14[3] center of gravity and mean normal": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 1.0,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "15[0] moment about the center of gravity(mx,my,mz)": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 1007.322,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "16[0] area, normal force (+ = tension) and shear force (size)": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 175.8801,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "16[1] area, normal force (+ = tension) and shear force (size)": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 809.5917,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "16[2] area, normal force (+ = tension) and shear force (size)": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 1.809565e-05,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    }
+  },
+  {
+    "model": "Contact",
+    "mode": "v100",
+    "passed": true,
+    "sta_equal": true,
+    "cvg_equal": true,
+    "frd": {
+      "1.1.DISP": {
+        "count": 303918,
+        "max_abs": 0.0,
+        "peak": 0.000745106,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.STRESS": {
+        "count": 607836,
+        "max_abs": 1.0000000000021927e-10,
+        "peak": 7.9579,
+        "floor": 1e-10,
+        "relative_to_peak": 1.2566129255233072e-11,
+        "passed": true
+      },
+      "1.1.TOSTRAIN": {
+        "count": 607836,
+        "max_abs": 1.0000000000118097e-17,
+        "peak": 3.02337e-05,
+        "floor": 1e-10,
+        "relative_to_peak": 3.30756738345558e-13,
+        "passed": true
+      },
+      "1.1.FORC": {
+        "count": 303918,
+        "max_abs": 1.045839e-13,
+        "peak": 1.43573,
+        "floor": 1e-08,
+        "relative_to_peak": 7.284371016834642e-14,
+        "passed": true
+      },
+      "1.1.CONTACT_motion": {
+        "count": 303918,
+        "max_abs": 0.0,
+        "peak": 4.09124e-06,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.CONTACT_traction": {
+        "count": 303918,
+        "max_abs": 0.0,
+        "peak": 4.09124,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.1.ERROR": {
+        "count": 101306,
+        "max_abs": 0.0,
+        "peak": 31.353,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.2.DISP": {
+        "count": 303918,
+        "max_abs": 0.0,
+        "peak": 0.00149018,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.2.STRESS": {
+        "count": 607836,
+        "max_abs": 9.999999999005488e-12,
+        "peak": 15.9145,
+        "floor": 1e-10,
+        "relative_to_peak": 6.283577868613834e-13,
+        "passed": true
+      },
+      "1.2.TOSTRAIN": {
+        "count": 607836,
+        "max_abs": 1.0000000000723942e-18,
+        "peak": 6.04662e-05,
+        "floor": 1e-10,
+        "relative_to_peak": 1.653816512485313e-14,
+        "passed": true
+      },
+      "1.2.FORC": {
+        "count": 303918,
+        "max_abs": 1.95169e-13,
+        "peak": 2.8714,
+        "floor": 1e-08,
+        "relative_to_peak": 6.796997980079403e-14,
+        "passed": true
+      },
+      "1.2.CONTACT_motion": {
+        "count": 303918,
+        "max_abs": 0.0,
+        "peak": 8.21828e-06,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.2.CONTACT_traction": {
+        "count": 303918,
+        "max_abs": 0.0,
+        "peak": 8.21828,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "1.2.ERROR": {
+        "count": 101306,
+        "max_abs": 0.0,
+        "peak": 31.3535,
+        "floor": 1e-08,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    },
+    "dat": {
+      "1[0] S T E P 1 INCREMENT 1 relative contact displacement (slave element+face,normal,tang1,tang2) for all contact elements and time 0.5000000E+00": {
+        "count": 29586,
+        "max_abs": 0.0,
+        "peak": 4.09124e-06,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "2[0] contact stress (slave element+face,press,tang1,tang2) for all contact elements and time 0.5000000E+00": {
+        "count": 29586,
+        "max_abs": 0.0,
+        "peak": 4.09124,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "3[0] total number of contact elements for time 0.5000000E+00": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 9862.0,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "4[0] total force (fx,fy,fz) for set NTOP and time 0.5000000E+00": {
+        "count": 3,
+        "max_abs": 4.808653e-14,
+        "peak": 404.7789,
+        "floor": 1e-10,
+        "relative_to_peak": 1.1879702721658663e-16,
+        "passed": true
+      },
+      "5[0] statistics for slave set SSLAV, master set SMAST and time 0.5000000E+00 total surface force (fx,fy,fz) and moment about the origin (mx,my,mz)": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 404.7789,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "5[3] statistics for slave set SSLAV, master set SMAST and time 0.5000000E+00 total surface force (fx,fy,fz) and moment about the origin (mx,my,mz)": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 5809.858,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "6[0] center of gravity and mean normal": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 17.99981,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "6[3] center of gravity and mean normal": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 1.0,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "7[0] moment about the center of gravity(mx,my,mz)": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 505.4119,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "8[0] area, normal force (+ = tension) and shear force (size)": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 176.1682,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "8[1] area, normal force (+ = tension) and shear force (size)": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 404.7789,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "8[2] area, normal force (+ = tension) and shear force (size)": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 1.751721e-14,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "9[0] INCREMENT 2 relative contact displacement (slave element+face,normal,tang1,tang2) for all contact elements and time 0.1000000E+01": {
+        "count": 99000,
+        "max_abs": 0.0,
+        "peak": 8.227975e-06,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "10[0] contact stress (slave element+face,press,tang1,tang2) for all contact elements and time 0.1000000E+01": {
+        "count": 99000,
+        "max_abs": 0.0,
+        "peak": 8.227975,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "11[0] total number of contact elements for time 0.1000000E+01": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 33000.0,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "12[0] total force (fx,fy,fz) for set NTOP and time 0.1000000E+01": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 809.5917,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "13[0] statistics for slave set SSLAV, master set SMAST and time 0.1000000E+01 total surface force (fx,fy,fz) and moment about the origin (mx,my,mz)": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 809.5917,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "13[3] statistics for slave set SSLAV, master set SMAST and time 0.1000000E+01 total surface force (fx,fy,fz) and moment about the origin (mx,my,mz)": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 11619.51,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "14[0] center of gravity and mean normal": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 17.99962,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "14[3] center of gravity and mean normal": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 1.0,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "15[0] moment about the center of gravity(mx,my,mz)": {
+        "count": 3,
+        "max_abs": 0.0,
+        "peak": 1007.322,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "16[0] area, normal force (+ = tension) and shear force (size)": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 175.8801,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "16[1] area, normal force (+ = tension) and shear force (size)": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 809.5917,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      },
+      "16[2] area, normal force (+ = tension) and shear force (size)": {
+        "count": 1,
+        "max_abs": 0.0,
+        "peak": 1.809565e-05,
+        "floor": 1e-10,
+        "relative_to_peak": 0.0,
+        "passed": true
+      }
+    }
+  }
+]

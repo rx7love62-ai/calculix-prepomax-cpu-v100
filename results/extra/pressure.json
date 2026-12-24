@@ -1,0 +1,40 @@
+{
+  "fields": {
+    "DISP": {
+      "nodes": 2117,
+      "max_abs_difference_from_stock": 1.3169999999999993e-13
+    },
+    "STRESS": {
+      "nodes": 2117,
+      "max_abs_difference_from_stock": 1.5209905000000002e-11
+    },
+    "TOSTRAIN": {
+      "nodes": 2117,
+      "max_abs_difference_from_stock": 7.242810000000001e-17
+    },
+    "FORC": {
+      "nodes": 2117,
+      "max_abs_difference_from_stock": 2.17228e-10
+    }
+  },
+  "min_u1": -0.04,
+  "min_mises": 41.99829999999837,
+  "max_mises": 42.00210000000212,
+  "same_input_as_stock": false,
+  "only_heading_hash_differs": true,
+  "rejection_checks": {
+    "wrong_side": "interaction_or_surface",
+    "wrong_set": "interaction_or_surface",
+    "not_element": "interaction_or_surface",
+    "bad_pressure": "interaction_or_surface",
+    "orphan_interaction": "interaction_or_surface",
+    "other_face": "interaction_or_surface",
+    "nonlinear": "interaction_or_surface",
+    "forced_ssd": "capacity_or_order",
+    "bad_threads": "thread_range",
+    "unsupported_output": "output_format",
+    "input_include": "native_procedure_or_external_input"
+  },
+  "patch_replayed": true,
+  "core_unchanged": true
+}
