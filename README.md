@@ -2,7 +2,7 @@
 
 ## New · CalculiX 2.24 CPU preview
 
-[**Download the 2.24 source and quick trial (ZIP)**](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/archive/refs/heads/ccx-2.24-precision.zip) · [Instructions and results](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/tree/9f0efd3d89c61af71c6fa18c008a184f0b1b3c2a) · [Changes since the first 2.24 experiment](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/compare/d799588fb91ca86a99630342a288d9b65133cd4f...9f0efd3d89c61af71c6fa18c008a184f0b1b3c2a)
+[**Download the 2.24 source and quick trial (ZIP)**](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/archive/refs/heads/ccx-2.24-precision.zip) · [Instructions and results](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/tree/9f0efd3d89c61af71c6fa18c008a184f0b1b3c2a) · [Check PrePoMax with a beam](PrePoMax-2.24-check.md) · [Changes since the first 2.24 experiment](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/compare/d799588fb91ca86a99630342a288d9b65133cd4f...9f0efd3d89c61af71c6fa18c008a184f0b1b3c2a)
 
 The CPU solver can now skip an expensive mixed-precision attempt on selected bending problems. Median solver time fell by 26% on LongBend and 29% on WideBend, while Beam took 5.5% longer. The comparison toggles the precheck in the same CPU build. [57 numerical comparisons on 34 models](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/tree/9f0efd3d89c61af71c6fa18c008a184f0b1b3c2a/precision) used stock CalculiX 2.24 with PARDISO as the accuracy reference.
 
