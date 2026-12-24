@@ -1,0 +1,3817 @@
+--- a/src/allocation.f
++++ b/src/allocation.f
+@@ -1,3 +1,4 @@
++! Modified 2026-12-24 for the Windows CPU solver variant.
+ !     
+ !     CalculiX - A 3-dimensional finite element program
+ !     Copyright (C) 1998-2026 Guido Dhondt
+@@ -177,7 +178,8 @@
+      &         ipoinp,inp,ipoinpc)
+           if((istat.lt.0).or.(key.eq.1)) exit
+ !     
+-          read(textpart(3)(1:10),'(i10)',iostat=istat) ibounstart
++          call ccx_read_i10(textpart(3)(1:10),
++     &         ibounstart,istat)
+           if(istat.gt.0) then
+             call inputerror(inpc,ipoinpc,iline,
+      &           "*BOUNDARYF%",ier)
+@@ -187,7 +189,8 @@
+           if(textpart(4)(1:1).eq.' ') then
+             ibounend=ibounstart
+           else
+-            read(textpart(4)(1:10),'(i10)',iostat=istat) ibounend
++            call ccx_read_i10(textpart(4)(1:10),
++     &         ibounend,istat)
+             if(istat.gt.0) then
+               call inputerror(inpc,ipoinpc,iline,
+      &             "*BOUNDARYF%",ier)
+@@ -197,7 +200,8 @@
+           ibound=ibounend-ibounstart+1
+           ibound=max(1,ibound)
+ !     
+-          read(textpart(1)(1:10),'(i10)',iostat=istat) l
++          call ccx_read_i10(textpart(1)(1:10),
++     &         l,istat)
+           if(istat.eq.0) then
+             nboun_=nboun_+ibound
+             if(ntrans_.gt.0) then
+@@ -253,7 +257,8 @@
+      &         ipoinp,inp,ipoinpc)
+           if((istat.lt.0).or.(key.eq.1)) exit
+ !     
+-          read(textpart(2)(1:10),'(i10)',iostat=istat) ibounstart
++          call ccx_read_i10(textpart(2)(1:10),
++     &         ibounstart,istat)
+           if(istat.gt.0) then
+             call inputerror(inpc,ipoinpc,iline,
+      &           "*BOUNDARY%",ier)
+@@ -263,7 +268,8 @@
+           if(textpart(3)(1:1).eq.' ') then
+             ibounend=ibounstart
+           else
+-            read(textpart(3)(1:10),'(i10)',iostat=istat) ibounend
++            call ccx_read_i10(textpart(3)(1:10),
++     &         ibounend,istat)
+             if(istat.gt.0) then
+               call inputerror(inpc,ipoinpc,iline,
+      &             "*BOUNDARY%",ier)
+@@ -273,7 +279,8 @@
+           ibound=ibounend-ibounstart+1
+           ibound=max(1,ibound)
+ !     
+-          read(textpart(1)(1:10),'(i10)',iostat=istat) l
++          call ccx_read_i10(textpart(1)(1:10),
++     &         l,istat)
+           if(istat.eq.0) then
+             nboun_=nboun_+ibound
+             if(ntrans_.gt.0) then
+@@ -317,7 +324,8 @@
+      &         ipoinp,inp,ipoinpc)
+           if((istat.lt.0).or.(key.eq.1)) exit
+ !     
+-          read(textpart(1)(1:10),'(i10)',iostat=istat) l
++          call ccx_read_i10(textpart(1)(1:10),
++     &         l,istat)
+           if(istat.eq.0) then
+             nforc_=nforc_+1
+           else
+@@ -341,7 +349,8 @@
+      &         ipoinp,inp,ipoinpc)
+           if((istat.lt.0).or.(key.eq.1)) exit
+ !     
+-          read(textpart(1)(1:10),'(i10)',iostat=istat) l
++          call ccx_read_i10(textpart(1)(1:10),
++     &         l,istat)
+           if(istat.eq.0) then
+             if(ntrans_.eq.0) then
+               nforc_=nforc_+1
+@@ -458,8 +467,8 @@
+           call getnewline(inpc,textpart,istat,n,key,iline,ipol,inl,
+      &         ipoinp,inp,ipoinpc)
+           if((istat.lt.0).or.(key.eq.1)) exit
+-          read(textpart(3)(1:20),'(f20.0)',iostat=istat) 
+-     &         temperature
++          call ccx_read_f20(textpart(3)(1:20),
++     &         temperature,istat)
+           if(istat.gt.0) then
+             call inputerror(inpc,ipoinpc,iline,
+      &           "*CYCLIC HARDENING%",ier)
+@@ -493,7 +502,8 @@
+         ntrans_=ntrans_+1
+         do i=2,n
+           if(textpart(i)(1:2).eq.'N=') then
+-            read(textpart(i)(3:22),'(f20.0)',iostat=istat) xsectors
++            call ccx_read_f20(textpart(i)(3:22),
++     &         xsectors,istat)
+             if(istat.gt.0) then
+               call inputerror(inpc,ipoinpc,iline,
+      &             "*CYCLIC SYMMETRY MODEL%",ier)
+@@ -560,8 +570,8 @@
+      &         "*DASHPOT%",ier)
+           cycle
+         endif
+-        read(textpart(2)(1:20),'(f20.0)',iostat=istat)
+-     &       xfreq
++        call ccx_read_f20(textpart(2)(1:20),
++     &         xfreq,istat)
+         if(istat.gt.0) then
+           call inputerror(inpc,ipoinpc,iline,
+      &         "*DASHPOT%",ier)
+@@ -585,8 +595,8 @@
+             call getnewline(inpc,textpart,istat,n,key,iline,ipol,
+      &           inl,ipoinp,inp,ipoinpc)
+             if((istat.lt.0).or.(key.eq.1)) exit
+-            read(textpart(3)(1:20),'(f20.0)',iostat=istat) 
+-     &           temperature
++            call ccx_read_f20(textpart(3)(1:20),
++     &         temperature,istat)
+             if(istat.gt.0) then
+               call inputerror(inpc,ipoinpc,iline,
+      &             "*DASHPOT%",ier)
+@@ -630,7 +640,8 @@
+           call getnewline(inpc,textpart,istat,n,key,iline,ipol,inl,
+      &         ipoinp,inp,ipoinpc)
+           if((istat.lt.0).or.(key.eq.1)) exit
+-          read(textpart(1)(1:10),'(i10)',iostat=istat) l
++          call ccx_read_i10(textpart(1)(1:10),
++     &         l,istat)
+           if(istat.lt.0) exit
+           nstate_=max(l,nstate_)
+         enddo
+@@ -653,7 +664,8 @@
+      &         ipoinp,inp,ipoinpc)
+           if((istat.lt.0).or.(key.eq.1)) exit
+ !     
+-          read(textpart(1)(1:10),'(i10)',iostat=istat) l
++          call ccx_read_i10(textpart(1)(1:10),
++     &         l,istat)
+           if(istat.eq.0) then
+             memmpc_=memmpc_+3
+           else
+@@ -689,7 +701,8 @@
+      &         ipoinp,inp,ipoinpc)
+           if((istat.lt.0).or.(key.eq.1)) exit
+ !     
+-          read(textpart(1)(1:10),'(i10)',iostat=istat) ibounstart
++          call ccx_read_i10(textpart(1)(1:10),
++     &         ibounstart,istat)
+           if(istat.gt.0) then
+             call inputerror(inpc,ipoinpc,iline,
+      &           "*BOUNDARY%",ier)
+@@ -699,7 +712,8 @@
+           if(textpart(2)(1:1).eq.' ') then
+             ibounend=ibounstart
+           else
+-            read(textpart(2)(1:10),'(i10)',iostat=istat) ibounend
++            call ccx_read_i10(textpart(2)(1:10),
++     &         ibounend,istat)
+             if(istat.gt.0) then
+               call inputerror(inpc,ipoinpc,iline,
+      &             "*BOUNDARY%",ier)
+@@ -766,7 +780,8 @@
+             nbody_=nbody_+1
+             cycle
+           endif
+-          read(textpart(1)(1:10),'(i10)',iostat=istat) l
++          call ccx_read_i10(textpart(1)(1:10),
++     &         l,istat)
+           if(istat.eq.0) then
+             nload_=nload_+1
+             if(massflow) then
+@@ -1170,7 +1185,8 @@
+           call getnewline(inpc,textpart,istat,n,key,iline,ipol,inl,
+      &     ipoinp,inp,ipoinpc)
+           if((istat.lt.0).or.(key.eq.1)) exit
+-          read(textpart(1)(1:10),'(i10)',iostat=istat) i
++          call ccx_read_i10(textpart(1)(1:10),
++     &         i,istat)
+           if(istat.gt.0) then
+             call inputerror(inpc,ipoinpc,iline,
+      &           "*ELEMENT or *ELEMENT OUTPUT%",ier)
+@@ -1276,8 +1292,8 @@
+             if(textpart(3)(1:1).eq.' ')
+      &           textpart(3)='1        '
+             do i=1,3
+-              read(textpart(i)(1:10),'(i10)',iostat=istat) 
+-     &             ialset(i)
++              call ccx_read_i10(textpart(i)(1:10),
++     &         ialset(i),istat)
+               if(istat.gt.0) then
+                 call inputerror(inpc,ipoinpc,iline,
+      &               "*NSET or *ELSET%",ier)
+@@ -1289,8 +1305,8 @@
+             rmeminset(nn)=rmeminset(nn)+3
+           else
+             do i=1,n
+-              read(textpart(i)(1:10),'(i10)',iostat=istat) 
+-     &             ialset(i)
++              call ccx_read_i10(textpart(i)(1:10),
++     &         ialset(i),istat)
+               if(istat.gt.0) then
+                 noelset=textpart(i)(1:80)
+                 noelset(81:81)=' '
+@@ -1326,7 +1342,8 @@
+      &         ipoinp,inp,ipoinpc)
+           if(iremove.eq.1) exit
+           if((istat.lt.0).or.(key.eq.1)) exit 
+-          read(textpart(1)(1:10),'(i10)',iostat=istat) nterm
++          call ccx_read_i10(textpart(1)(1:10),
++     &         nterm,istat)
+           nmpc_=nmpc_+1
+           if(ntrans_.eq.0) then
+ c            nmpc_=nmpc_+1
+@@ -1375,8 +1392,8 @@
+         nconstants=-1
+         do i=2,n
+           if(textpart(i)(1:10).eq.'CONSTANTS=') then
+-            read(textpart(i)(11:20),'(i10)',iostat=istat) 
+-     &           nconstants
++            call ccx_read_i10(textpart(i)(11:20),
++     &         nconstants,istat)
+             if(istat.gt.0) then
+               call inputerror(inpc,ipoinpc,iline,
+      &             "*FLUID SECTION%",ier)
+@@ -1415,8 +1432,8 @@
+           call getnewline(inpc,textpart,istat,n,key,iline,ipol,
+      &         inl,ipoinp,inp,ipoinpc)
+           if((istat.lt.0).or.(key.eq.1)) exit
+-          read(textpart(3)(1:20),'(f20.0)',iostat=istat) 
+-     &         temperature
++          call ccx_read_f20(textpart(3)(1:20),
++     &         temperature,istat)
+           if(istat.gt.0) then
+             call inputerror(inpc,ipoinpc,iline,
+      &           "*GAP CONDUCTANCE%",ier)
+@@ -1595,7 +1612,8 @@
+      &         ipoinp,inp,ipoinpc)
+           if((istat.lt.0).or.(key.eq.1)) exit
+ !     
+-          read(textpart(1)(1:10),'(i10)',iostat=istat) ibounstart
++          call ccx_read_i10(textpart(1)(1:10),
++     &         ibounstart,istat)
+           if(istat.gt.0) then
+             call inputerror(inpc,ipoinpc,iline,
+      &           "*BOUNDARY%",ier)
+@@ -1605,7 +1623,8 @@
+           if(textpart(2)(1:1).eq.' ') then
+             ibounend=ibounstart
+           else
+-            read(textpart(2)(1:10),'(i10)',iostat=istat) ibounend
++            call ccx_read_i10(textpart(2)(1:10),
++     &         ibounend,istat)
+             if(istat.gt.0) then
+               call inputerror(inpc,ipoinpc,iline,
+      &             "*BOUNDARY%",ier)
+@@ -1658,14 +1677,16 @@
+             call getnewline(inpc,textpart,istat,n,key,iline,ipol,
+      &           inl,ipoinp,inp,ipoinpc)
+             if((istat.lt.0).or.(key.eq.1)) exit
+-            read(textpart(1)(1:10),'(i10)',iostat=istat) i
++            call ccx_read_i10(textpart(1)(1:10),
++     &         i,istat)
+             if(istat.gt.0) then
+               call inputerror(inpc,ipoinpc,iline,
+      &             "*MODAL DAMPING%",ier)
+               exit
+             endif
+             nevdamp_ = max(nevdamp_,i)
+-            read(textpart(2)(1:10),'(i10)',iostat=istat) i
++            call ccx_read_i10(textpart(2)(1:10),
++     &         i,istat)
+             if(istat.gt.0) then
+               call inputerror(inpc,ipoinpc,iline,
+      &             "*MODAL DAMPING%",ier)
+@@ -1703,8 +1724,8 @@
+           call getnewline(inpc,textpart,istat,n,key,iline,ipol,inl,
+      &         ipoinp,inp,ipoinpc)
+           if((istat.lt.0).or.(key.eq.1)) exit
+-          read(textpart(3)(1:20),'(f20.0)',iostat=istat) 
+-     &         temperature
++          call ccx_read_f20(textpart(3)(1:20),
++     &         temperature,istat)
+           if(istat.gt.0) then
+             call inputerror(inpc,ipoinpc,iline,
+      &           "*MOHR COULOMB HARDENING%",ier)
+@@ -1741,7 +1762,8 @@
+      &         ipoinp,inp,ipoinpc)
+           if((istat.lt.0).or.(key.eq.1)) exit
+           do i=1,n
+-            read(textpart(i)(1:10),'(i10)',iostat=istat) ialset(i)
++            call ccx_read_i10(textpart(i)(1:10),
++     &         ialset(i),istat)
+             if(mpclabel.eq.'                    ') then
+               mpclabel=textpart(i)(1:20)
+               if((mpclabel(1:8).ne.'STRAIGHT').and.
+@@ -1800,7 +1822,8 @@
+           call getnewline(inpc,textpart,istat,n,key,iline,ipol,inl,
+      &         ipoinp,inp,ipoinpc)
+           if((istat.lt.0).or.(key.eq.1)) exit 
+-          read(textpart(1)(1:10),'(i10)',iostat=istat) nterm
++          call ccx_read_i10(textpart(1)(1:10),
++     &         nterm,istat)
+           if(ntrans_.eq.0) then
+             nmpc_=nmpc_+1
+             memmpc_=memmpc_+nterm
+@@ -1853,7 +1876,8 @@
+         call getnewline(inpc,textpart,istat,n,key,iline,ipol,inl,
+      &       ipoinp,inp,ipoinpc)
+         if((istat.lt.0).or.(key.eq.1)) exit
+-        read(textpart(1)(1:10),'(i10)',iostat=istat) i
++        call ccx_read_i10(textpart(1)(1:10),
++     &         i,istat)
+         if(istat.gt.0) then
+           call inputerror(inpc,ipoinpc,iline,
+      &         "*NODE or *NODE PRINT or *NODE FILE or *NODE OUTPUT%",
+@@ -1904,8 +1928,8 @@
+             call getnewline(inpc,textpart,istat,n,key,iline,ipol,inl,
+      &           ipoinp,inp,ipoinpc)
+             if((istat.lt.0).or.(key.eq.1)) exit
+-            read(textpart(3)(1:20),'(f20.0)',iostat=istat) 
+-     &           temperature
++            call ccx_read_f20(textpart(3)(1:20),
++     &         temperature,istat)
+             if(istat.gt.0) then
+               call inputerror(inpc,ipoinpc,iline,
+      &             "*PLASTIC%",ier)
+@@ -1985,7 +2009,8 @@
+           if((istat.lt.0).or.(key.eq.1)) exit
+           read(textpart(2)(1:5),'(a5)',iostat=istat) llab
+           if((llab.eq.'GRAV ').or.(llab.eq.'CENTR')) exit
+-          read(textpart(1)(1:10),'(i10)',iostat=istat) l
++          call ccx_read_i10(textpart(1)(1:10),
++     &         l,istat)
+           if(istat.eq.0) then
+             nload_=nload_+1
+             nradiate=nradiate+1
+@@ -2017,8 +2042,8 @@
+             irestartread=1
+           endif
+           if(textpart(i)(1:5).eq.'STEP=') then
+-            read(textpart(i)(6:15),'(i10)',iostat=istat) 
+-     &           irestartstep
++            call ccx_read_i10(textpart(i)(6:15),
++     &         irestartstep,istat)
+             if(istat.gt.0) then
+               call inputerror(inpc,ipoinpc,iline,
+      &             "*RESTART%",ier)
+@@ -2052,7 +2077,8 @@
+      &         ipoinp,inp,ipoinpc)
+           if((istat.lt.0).or.(key.eq.1)) exit
+ !     
+-          read(textpart(2)(1:10),'(i10)',iostat=istat) ibounstart
++          call ccx_read_i10(textpart(2)(1:10),
++     &         ibounstart,istat)
+           if(istat.gt.0) then
+             call inputerror(inpc,ipoinpc,iline,
+      &           "*BOUNDARY%",ier)
+@@ -2062,7 +2088,8 @@
+           if(textpart(3)(1:1).eq.' ') then
+             ibounend=ibounstart
+           else
+-            read(textpart(3)(1:10),'(i10)',iostat=istat) ibounend
++            call ccx_read_i10(textpart(3)(1:10),
++     &         ibounend,istat)
+             if(istat.gt.0) then
+               call inputerror(inpc,ipoinpc,iline,
+      &             "*BOUNDARY%",ier)
+@@ -2073,7 +2100,8 @@
+           ibound=max(1,ibound)
+           ibound=min(3,ibound)
+ !     
+-          read(textpart(1)(1:10),'(i10)',iostat=istat) l
++          call ccx_read_i10(textpart(1)(1:10),
++     &         l,istat)
+           if(istat.eq.0) then
+             nboun_=nboun_+ibound
+           else
+@@ -2216,8 +2244,8 @@
+             call getnewline(inpc,textpart,istat,n,key,iline,ipol,
+      &           inl,ipoinp,inp,ipoinpc)
+             if((istat.lt.0).or.(key.eq.1)) exit
+-            read(textpart(3)(1:20),'(f20.0)',iostat=istat) 
+-     &           temperature
++            call ccx_read_f20(textpart(3)(1:20),
++     &         temperature,istat)
+             if(istat.gt.0) then
+               call inputerror(inpc,ipoinpc,iline,
+      &             "*SPRING%",ier)
+@@ -2325,7 +2353,8 @@
+           call getnewline(inpc,textpart,istat,n,key,iline,ipol,inl,
+      &         ipoinp,inp,ipoinpc)
+           if((istat.lt.0).or.(key.eq.1)) exit
+-          read(textpart(1)(1:10),'(i10)',iostat=istat) ialset(1)
++          call ccx_read_i10(textpart(1)(1:10),
++     &         ialset(1),istat)
+           if(istat.gt.0) then
+             noset=textpart(1)(1:80)
+             noset(81:81)=' '
+@@ -2381,7 +2410,8 @@
+           call getnewline(inpc,textpart,istat,n,key,iline,ipol,inl,
+      &         ipoinp,inp,ipoinpc)
+           if((istat.lt.0).or.(key.eq.1)) exit
+-          read(textpart(1)(1:10),'(i10)',iostat=istat) ialset(1)
++          call ccx_read_i10(textpart(1)(1:10),
++     &         ialset(1),istat)
+           if(istat.gt.0) then
+             noset=textpart(1)(1:80)
+             noset(81:81)=' '
+@@ -2422,8 +2452,8 @@
+             call getnewline(inpc,textpart,istat,n,key,iline,
+      &           ipol,inl,ipoinp,inp,ipoinpc)
+             if((istat.lt.0).or.(key.eq.1)) exit
+-            read(textpart(3)(1:20),'(f20.0)',iostat=istat) 
+-     &           temperature
++            call ccx_read_f20(textpart(3)(1:20),
++     &         temperature,istat)
+             if(istat.gt.0) then
+               call inputerror(inpc,ipoinpc,iline,
+      &             "*SURFACE BEHAVIOR%",ier)
+@@ -2560,22 +2590,22 @@
+      &             "*TIME POINTS%",ier)
+               exit
+             else
+-              read(textpart(1)(1:20),'(f20.0)',iostat=istat) 
+-     &             tpmin
++              call ccx_read_f20(textpart(1)(1:20),
++     &         tpmin,istat)
+               if(istat.gt.0) then
+                 call inputerror(inpc,ipoinpc,iline,
+      &               "*TIME POINTS%",ier)
+                 exit
+               endif
+-              read(textpart(2)(1:20),'(f20.0)',iostat=istat) 
+-     &             tpmax
++              call ccx_read_f20(textpart(2)(1:20),
++     &         tpmax,istat)
+               if(istat.gt.0) then
+                 call inputerror(inpc,ipoinpc,iline,
+      &               "*TIME POINTS%",ier)
+                 exit
+               endif
+-              read(textpart(3)(1:20),'(f20.0)',iostat=istat) 
+-     &             tpinc
++              call ccx_read_f20(textpart(3)(1:20),
++     &         tpinc,istat)
+               if(istat.gt.0) then
+                 call inputerror(inpc,ipoinpc,iline,
+      &               "*TIME POINTS%",ier)
+@@ -2636,8 +2666,8 @@
+         ntmatl=0
+         do i=2,n
+           if(textpart(i)(1:10).eq.'CONSTANTS=') then
+-            read(textpart(i)(11:20),'(i10)',iostat=istat) 
+-     &           nconstants
++            call ccx_read_i10(textpart(i)(11:20),
++     &         nconstants,istat)
+             if(istat.gt.0) then
+               call inputerror(inpc,ipoinpc,iline,
+      &             "*USER MATERIAL%",ier)
+@@ -2662,8 +2692,8 @@
+         nconstants=0
+         do i=2,n
+           if(textpart(i)(1:10).eq.'CONSTANTS=') then
+-            read(textpart(i)(11:20),'(i10)',iostat=istat) 
+-     &           nconstants
++            call ccx_read_i10(textpart(i)(11:20),
++     &         nconstants,istat)
+             if(istat.gt.0) then
+               call inputerror(inpc,ipoinpc,iline,
+      &             "*USER SECTION%",ier)
+--- a/src/cascade.c
++++ b/src/cascade.c
+@@ -1,3 +1,5 @@
++/* Modified 2026-12-24 for the Windows CPU solver variant. */
++#include "ccx_phase_profile.h"
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -36,6 +38,8 @@
+ 	     ITG *ilmpc, ITG *ikboun, ITG *ilboun, ITG *mpcend,
+ 	     char *labmpc, ITG *nk, ITG *memmpc_, ITG *icascade, ITG *maxlenmpc,
+ 	     ITG *callfrommain, ITG *iperturb, ITG *ithermal){
++  CCX_PROFILE_SCOPE("cascade_mpc");
++
+ 
+   /*   detects cascaded mpc's and decascades them; checks multiple
+        occurrence of the same dependent DOF's in different mpc/spc's
+--- a/src/ccx_2.24.c
++++ b/src/ccx_2.24.c
+@@ -1,3 +1,5 @@
++/* Modified 2026-12-24 for the Windows CPU solver variant. */
++#include "ccx_phase_profile.h"
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                     */
+ 
+@@ -25,6 +27,7 @@
+ #include <string.h>
+ #include <locale.h>
+ #include "CalculiX.h"
++#include "ccx_structure_cache.h"
+ 
+ #ifdef CALCULIX_MPI
+ ITG myid = 0,nproc = 0;
+@@ -34,6 +37,7 @@
+ 
+ int main(int argc,char *argv[])
+ {
++  struct ccx_structure_cache structure_cache = {0};
+   
+   FILE *f1;
+     
+@@ -196,7 +200,8 @@
+   NNEW(rmeminset,ITG,nset_);
+   NNEW(iuel,ITG,4*nuel_);
+ 
+-  FORTRAN(allocation,(&nload_,&nforc_,&nboun_,&nk_,&ne_,&nmpc_,&nset_,&nalset_,
++  { CCX_PROFILE_SCOPE("allocation");
++FORTRAN(allocation,(&nload_,&nforc_,&nboun_,&nk_,&ne_,&nmpc_,&nset_,&nalset_,
+ 		      &nmat_,&ntmat_,&npmat_,&norien_,&nam_,&nprint_,mi,
+ 		      &ntrans_,set,meminset,rmeminset,&ncs_,&namtot_,&ncmat_,
+ 		      &memmpc_,&ne1d,&ne2d,&nflow,jobnamec,irstrt,ithermal,
+@@ -206,6 +211,7 @@
+ 		      &nobject_,iuel,&iprestr,&nstam,&ndamp,&nef,&nbounold,
+ 		      &nforcold,&nloadold,&nbodyold,&mpcend,irobustdesign,
+ 		      &nfc_,&ndc_,&maxsectors_,&ndmat_));
++  }
+ 
+   SFREE(meminset);SFREE(rmeminset);mt=mi[1]+1;
+   NNEW(heading,char,66*nheading_);
+@@ -622,7 +628,8 @@
+ 
+     /* reading the input file */
+ 
+-    FORTRAN(calinput,(co,&nk,kon,ipkon,lakon,&nkon,&ne,nodeboun,ndirboun,xboun,
++    { CCX_PROFILE_SCOPE("calinput");
++FORTRAN(calinput,(co,&nk,kon,ipkon,lakon,&nkon,&ne,nodeboun,ndirboun,xboun,
+ 		      &nboun,ipompc,nodempc,coefmpc,&nmpc,&nmpc_,nodeforc,
+ 		      ndirforc,xforc,&nforc,&nforc_,nelemload,sideload,xload,
+ 		      &nload,&nload_,&nprint,prlab,prset,&mpcfree,&nboun_,mei,
+@@ -652,6 +659,7 @@
+ 		      irobustdesign,irandomtype,randomval,&nfc,&nfc_,coeffc,
+ 		      ikdc,&ndc,&ndc_,edc,coini,&ndmat_,ndmcon,dmcon,dam,
+ 		      &irefineloop,&interfaceload));
++  }
+     
+     SFREE(idefforc);SFREE(idefload);SFREE(idefbody);
+ 
+@@ -1189,12 +1197,33 @@
+ 	      &callfrommain,iperturb,ithermal);
+     }
+ 
++    struct ccx_sc_input structure_input = {
++      .key = {
++        [SC_NK]=nk,[SC_NE]=ne,[SC_NKON]=nkon,[SC_NBOUN]=nboun,[SC_MT]=mt,
++        [SC_MI0]=mi[0],[SC_MI1]=mi[1],[SC_MI2]=mi[2],
++        [SC_NMETHOD]=nmethod,[SC_IPERTURB0]=iperturb[0],[SC_IPERTURB1]=iperturb[1],
++        [SC_ITHERMAL0]=ithermal[0],[SC_ITHERMAL1]=ithermal[1],
++        [SC_NMPC]=nmpc,[SC_ICASCADE]=icascade,[SC_IIT]=iit,[SC_NETWORK]=network,
++        [SC_MCS]=mcs,[SC_MORTAR]=mortar,[SC_NTIE]=ntie,[SC_NSLAVS]=nslavs,
++        [SC_IFACECOUNT]=ifacecount,[SC_ICONTACT]=icontact,[SC_NTRANS]=ntrans,
++        [SC_NE1D]=ne1d,[SC_NE2D]=ne2d,[SC_NFLOW]=nflow,[SC_NEF]=nef,
++        [SC_IPLAS]=iplas,[SC_NSTATE]=nstate_,[SC_NUEL]=nuel_,
++        [SC_IREFINE]=irefineloop,[SC_REFINEMENT_REQUESTED]=(strcmp1(&filab[4089],"RM")==0),
++        [SC_RESTART0]=irstrt[0],[SC_RESTART1]=irstrt[1],
++        [SC_NPROP]=nprop,[SC_ISENS]=isens,[SC_NOBJECT]=nobject,
++        [SC_IPRESTR]=iprestr,[SC_ISOLVER]=isolver,[SC_IEXPL]=iexpl
++      },
++      .ipkon=ipkon,.kon=kon,.lakon=lakon,.nodeboun=nodeboun,
++      .ndirboun=ndirboun,.typeboun=typeboun,.ikboun=ikboun,.ilboun=ilboun
++    };
++    if(!ccx_sc_try(&structure_cache,&structure_input,istep,
++                  &nactdof,&icol,&jq,&irow,neq,nzs)) {
+     /* determining the matrix structure: changes if SPC's have changed */
+   
+     if((icascade==0)&&(nmethod<8)) printf(" Determining the structure of the matrix:\n");
+   
+     NNEW(nactdof,ITG,mt*nk);  
+-    NNEW(mast1,ITG,nzs[1]);
++    mast1=NULL;
+     NNEW(irow,ITG,1);
+   
+     if((mcs==0)||(cs[1]<0)){
+@@ -1220,6 +1249,7 @@
+       NNEW(ipointer,ITG,8*nk);
+       
+       if(nmethod==13){nmethodl=2;}else{nmethodl=nmethod;}
++      NNEW(mast1,ITG,nzs[1]);
+       mastructcs(&nk,kon,ipkon,lakon,&ne,nodeboun,ndirboun,&nboun,
+ 		 ipompc,nodempc,&nmpc,nactdof,icol,jq,&mast1,&irow,&isolver,
+ 		 neq,ikmpc,ilmpc,ipointer,nzs,&nmethodl,
+@@ -1228,6 +1258,9 @@
+   
+     SFREE(ipointer);SFREE(mast1);
+     if((icascade==0)&&(nmethod<8))RENEW(irow,ITG,nzs[2]);
++      ccx_sc_store(&structure_cache,&structure_input,istep,
++                   nactdof,icol,jq,irow,neq,nzs);
++    }
+ 
+     /* nmethod=1:  static analysis   */
+     /* nmethod=2:  frequency analysis  */
+@@ -1725,7 +1758,8 @@
+ 	NNEW(rmeminset,ITG,nset_);
+ 	NNEW(iuel,ITG,4*nuel_);
+ 
+-	FORTRAN(allocation,(&nload_,&nforc_,&nboun_,&nk_,&ne_,&nmpc_,&nset_,
++	{ CCX_PROFILE_SCOPE("allocation");
++FORTRAN(allocation,(&nload_,&nforc_,&nboun_,&nk_,&ne_,&nmpc_,&nset_,
+ 			    &nalset_,&nmat_,&ntmat_,&npmat_,&norien_,&nam_,
+ 			    &nprint_,mi,&ntrans_,set,meminset,rmeminset,&ncs_,
+ 			    &namtot_,&ncmat_,&memmpc_,&ne1d,&ne2d,&nflow,
+@@ -1736,6 +1770,7 @@
+ 			    &nobject_,iuel,&iprestr,&nstam,&ndamp,&nef,
+ 			    &nbounold,&nforcold,&nloadold,&nbodyold,&mpcend,
+ 			    irobustdesign,&nfc_,&ndc_,&maxsectors_,&ndmat_));
++  }
+ 
+ 	SFREE(meminset);SFREE(rmeminset);mt=mi[1]+1;
+ 	NNEW(heading,char,66*nheading_);
+@@ -1920,6 +1955,8 @@
+ 	  
+   }
+ 
++  ccx_sc_destroy(&structure_cache);
++
+   FORTRAN(closefile,());
+ 
+   strcpy2(fneig,jobnamec,132);
+--- a/src/ccx_2.24step.c
++++ b/src/ccx_2.24step.c
+@@ -1,3 +1,5 @@
++/* Modified 2026-12-24 for the Windows CPU solver variant. */
++#include "ccx_phase_profile.h"
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -339,7 +341,8 @@
+     NNEW(rmeminset,ITG,nset_);
+     NNEW(iuel,ITG,4*nuel_);
+ 
+-    FORTRAN(allocation,(&nload_,&nforc_,&nboun_,&nk_,&ne_,&nmpc_,&nset_,&nalset_,
++    { CCX_PROFILE_SCOPE("allocation");
++FORTRAN(allocation,(&nload_,&nforc_,&nboun_,&nk_,&ne_,&nmpc_,&nset_,&nalset_,
+ 			&nmat_,&ntmat_,&npmat_,&norien_,&nam_,&nprint_,mi,
+ 			&ntrans_,set,meminset,rmeminset,&ncs_,&namtot_,&ncmat_,
+ 			&memmpc_,&ne1d,&ne2d,&nflow,jobnamec,irstrt,ithermal,
+@@ -349,6 +352,7 @@
+ 			&nobject_,iuel,&iprestr,&nstam,&ndamp,&nef,&nbounold,
+ 			&nforcold,&nloadold,&nbodyold,&mpcend,irobustdesign,
+ 			&nfc_,&ndc_,&maxsectors_,&ndmat_));
++  }
+     
+     SFREE(meminset);SFREE(rmeminset);mt=mi[1]+1;
+     NNEW(heading,char,66*nheading_);
+@@ -782,7 +786,8 @@
+ 
+ 
+       if(istep==0)mortar=-1;
+-      FORTRAN(calinput,(co,nk,kon,ipkon,lakon,&nkon,ne,nodeboun,ndirboun,xboun,
++      { CCX_PROFILE_SCOPE("calinput");
++FORTRAN(calinput,(co,nk,kon,ipkon,lakon,&nkon,ne,nodeboun,ndirboun,xboun,
+ 			nboun,ipompc,nodempc,coefmpc,&nmpc,&nmpc_,nodeforc,
+ 			ndirforc,xforc,&nforc,&nforc_,nelemload,sideload,xload,
+ 			nload,&nload_,&nprint,prlab,prset,&mpcfree,&nboun_,mei,
+@@ -817,6 +822,7 @@
+ 			irobustdesign,irandomtype,randomval,&nfc,&nfc_,coeffc,
+ 			ikdc,&ndc,&ndc_,edc,coini,&ndmat_,ndmcon,dmcon,dam,
+ 			&irefineloop,&interfaceload));
++  }
+ 
+ 
+       // start change DLR
+@@ -1853,6 +1859,7 @@
+       NNEW(rmeminset,ITG,nset_);
+       NNEW(iuel,ITG,4*nuel_);
+ 
++      { CCX_PROFILE_SCOPE("allocation");
+       FORTRAN(allocation,(&nload_,&nforc_,&nboun_,&nk_,&ne_,&nmpc_,&nset_,
+ 			  &nalset_,&nmat_,&ntmat_,&npmat_,&norien_,&nam_,
+ 			  &nprint_,mi,&ntrans_,set,meminset,rmeminset,&ncs_,
+@@ -1864,6 +1871,7 @@
+ 			  &nobject_,iuel,&iprestr,&nstam,&ndamp,&nef,
+ 			  &nbounold,&nforcold,&nloadold,&nbodyold,&mpcend,
+ 			  irobustdesign,&nfc_,&ndc_,&maxsectors_,&ndmat_));
++      }
+ 
+       SFREE(meminset);SFREE(rmeminset);mt=mi[1]+1;
+       NNEW(heading,char,66*nheading_);
+--- a/src/checkconvergence.c
++++ b/src/checkconvergence.c
+@@ -1,3 +1,4 @@
++/* Modified 2026-12-24 for the Windows CPU solver variant. */
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -18,6 +19,7 @@
+ #include <stdio.h>
+ #include <math.h>
+ #include <stdlib.h>
++#include <string.h>
+ #include "CalculiX.h"
+ #ifdef SPOOLES 
+ #include "spooles.h"
+@@ -200,6 +202,16 @@
+       *kscale=1;
+       iconvergence=0;
+       printf(" Restoring the elastic contact stifnesses to their original values \n\n");
++	    {
++		const char *soft_start=getenv("CCX_CONTACT_SOFT_START");
++		if(soft_start && strcmp(soft_start,"1")==0){
++		    fprintf(stderr,"[CCX-contact-soft-start] event=restored"
++			    " kscale=1 step=%" ITGFORMAT " increment=%"
++			    ITGFORMAT " iteration=%" ITGFORMAT
++			    " convergence_cancelled=1\n",*istep,*iinc,*iit);
++		    fflush(stderr);
++		}
++	    }
+     }
+   }
+ 
+@@ -327,6 +339,23 @@
+   /* increment convergence reached */
+ 	
+   if((iconvergence==1)&&(idivergence==0)){
++
++	{
++	    const char *soft_start=getenv("CCX_CONTACT_SOFT_START");
++	    if(soft_start && strcmp(soft_start,"1")==0){
++		if(*kscale!=1){
++		    fprintf(stderr,"*ERROR [CCX-contact-soft-start]"
++			    " refusing convergence before original stiffness is restored\n");
++		    fflush(stderr);
++		    exit(16);
++		}
++		fprintf(stderr,"[CCX-contact-soft-start] event=accepted_original"
++			" kscale=1 step=%" ITGFORMAT " increment=%"
++			ITGFORMAT " iteration=%" ITGFORMAT "\n",
++			*istep,*iinc,*iit);
++		fflush(stderr);
++	    }
++	}
+ 
+     FORTRAN(writesta,(istep,iinc,icutb,iit,ttime,time,dtime));
+     if(*uncoupled){
+--- a/src/cloads.f
++++ b/src/cloads.f
+@@ -1,3 +1,4 @@
++! Modified 2026-12-24 for the Windows CPU solver variant.
+ !     
+ !     CalculiX - A 3-dimensional finite element program
+ !     Copyright (C) 1998-2026 Guido Dhondt
+@@ -130,15 +131,16 @@
+           endif
+           namta(1,nam)=namtot
+           namta(2,nam)=namtot
+-          read(textpart(i)(11:30),'(f20.0)',iostat=istat) 
+-     &         amta(1,namtot)
++          call ccx_read_f20(textpart(i)(11:30),
++     &         amta(1,namtot),istat)
+           if(istat.gt.0) then
+             call inputerror(inpc,ipoinpc,iline,
+      &           "*CLOAD%",ier)
+             return
+           endif
+         elseif(textpart(i)(1:9).eq.'LOADCASE=') then
+-          read(textpart(i)(10:19),'(i10)',iostat=istat) lc
++          call ccx_read_i10(textpart(i)(10:19),
++     &         lc,istat)
+           if(istat.gt.0) then
+             call inputerror(inpc,ipoinpc,iline,
+      &           "*CLOAD%",ier)
+@@ -153,7 +155,8 @@
+             return
+           endif
+         elseif(textpart(i)(1:7).eq.'SECTOR=') then
+-          read(textpart(i)(8:17),'(i10)',iostat=istat) isector
++          call ccx_read_i10(textpart(i)(8:17),
++     &         isector,istat)
+           if(istat.gt.0) then
+             call inputerror(inpc,ipoinpc,iline,
+      &           "*CLOAD%",ier)
+@@ -178,14 +181,16 @@
+         elseif(textpart(i)(1:8).eq.'SUBMODEL') then
+           submodel=.true.
+         elseif(textpart(i)(1:5).eq.'STEP=') then
+-          read(textpart(i)(6:15),'(i10)',iostat=istat) iglobstep
++          call ccx_read_i10(textpart(i)(6:15),
++     &         iglobstep,istat)
+           if(istat.gt.0) then
+             call inputerror(inpc,ipoinpc,iline,
+      &           "*CLOAD%",ier)
+             return
+           endif
+         elseif(textpart(i)(1:8).eq.'DATASET=') then
+-          read(textpart(i)(9:18),'(i10)',iostat=istat) iglobstep
++          call ccx_read_i10(textpart(i)(9:18),
++     &         iglobstep,istat)
+           if(istat.gt.0) then
+             call inputerror(inpc,ipoinpc,iline,
+      &           "*CLOAD%",ier)
+@@ -198,7 +203,8 @@
+           iglobstep=-iglobstep
+         elseif(textpart(i)(1:7).eq.'OMEGA0=') then
+           green=.true.
+-          read(textpart(i)(8:27),'(f20.0)',iostat=istat) omega0
++          call ccx_read_f20(textpart(i)(8:27),
++     &         omega0,istat)
+           if(istat.gt.0) then
+             call inputerror(inpc,ipoinpc,iline,
+      &           "*CLOAD%",ier)
+@@ -248,7 +254,8 @@
+      &       ipoinp,inp,ipoinpc)
+         if((istat.lt.0).or.(key.eq.1)) return
+ !     
+-        read(textpart(2)(1:10),'(i10)',iostat=istat) iforcdir
++        call ccx_read_i10(textpart(2)(1:10),
++     &         iforcdir,istat)
+         if(istat.gt.0) then
+           call inputerror(inpc,ipoinpc,iline,
+      &         "*CLOAD%",ier)
+@@ -271,7 +278,8 @@
+         elseif(textpart(3)(1:1).eq.' ') then
+           forcval=0.d0
+         else
+-          read(textpart(3)(1:20),'(f20.0)',iostat=istat) forcval
++          call ccx_read_f20(textpart(3)(1:20),
++     &         forcval,istat)
+           if(istat.gt.0) then
+             call inputerror(inpc,ipoinpc,iline,
+      &           "*CLOAD%",ier)
+@@ -285,7 +293,8 @@
+         if(user) forcval=1.2357111317d0
+         if(submodel) forcval=1.9232931374d0
+ !     
+-        read(textpart(1)(1:10),'(i10)',iostat=istat) l
++        call ccx_read_i10(textpart(1)(1:10),
++     &         l,istat)
+         if(istat.eq.0) then
+           if((l.lt.1).or.(l.gt.nk)) then
+             write(*,*) '*ERROR reading *CLOAD: node ',l
+--- a/src/contact.c
++++ b/src/contact.c
+@@ -1,3 +1,5 @@
++/* Modified 2026-12-24 for the Windows CPU solver variant. */
++#include "ccx_phase_profile.h"
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                     */
+ 
+@@ -38,6 +40,8 @@
+              double *xstateini,double *xstate,ITG *nstate_,ITG *icutb,
+              ITG *ialeatoric,char *jobnamef,double *alea,double *auw,
+ 	     ITG *jqw,ITG *iroww,ITG *nzsw){
++  CCX_PROFILE_SCOPE("contact_search");
++
+ 
+     ITG i,ntrimax,*nx=NULL,*ny=NULL,*nz=NULL,im;
+     
+--- a/src/e_c3d.f
++++ b/src/e_c3d.f
+@@ -1,3 +1,4 @@
++! Modified 2026-12-24 for the Windows CPU solver variant.
+ !     
+ !     CalculiX - A 3-dimensional finite element program
+ !     Copyright (C) 1998-2026 Guido Dhondt
+@@ -53,6 +54,9 @@
+       implicit none
+ !     
+       integer mass,stiffness,buckling,rhsi,coriolis
++      integer gpu_ke,ccx_element_ke_mode,gpu_shape_flag
++      logical gpu_rhs_only
++      external ccx_element_ke_mode
+ !     
+       logical interfaceload,faceident
+ !     
+@@ -130,6 +134,15 @@
+       tvar(2)=ttime+time
+ !     
+       summass=0.d0
++      gpu_ke=ccx_element_ke_mode(nelem)
++!     Mode 2 has passed host material and GPU status guards.
++!     Keep every legacy load callback and surface-load path.
++      gpu_rhs_only=(gpu_ke.eq.2).and.(lakonl.eq.'C3D10   ')
++     &     .and.(ithermal(1).eq.0).and.(nmethod.eq.1)
++     &     .and.(stiffness.eq.1).and.(mass.eq.0)
++     &     .and.(buckling.eq.0).and.(coriolis.eq.0)
++     &     .and.(mortartrafoflag.eq.0).and.(iexpl.le.1)
++     &     .and.(nload.eq.0)
+ !     
+       indexe=ipkon(nelem)
+ c     Bernhardi start
+@@ -667,7 +680,9 @@
+         elseif(nope.eq.8) then
+           call shape8h(xi,et,ze,xl,xsj,shp,iflag)
+         elseif(nope.eq.10) then
+-          call shape10tet(xi,et,ze,xl,xsj,shp,iflag)
++          gpu_shape_flag=iflag
++          if(gpu_rhs_only) gpu_shape_flag=2
++          call shape10tet(xi,et,ze,xl,xsj,shp,gpu_shape_flag)
+         elseif(nope.eq.4) then
+           call shape4tet(xi,et,ze,xl,xsj,shp,iflag)
+         elseif(nope.eq.15) then
+@@ -724,6 +739,10 @@
+           nmethod=0
+         endif
+ !     
++        if(gpu_rhs_only) then
++!     Same athermal density as materialdata_me with istiff=1.
++          rho=rhcon(1,1,imat)
++        else
+         if(((iperturb(1).eq.1).or.(iperturb(2).eq.1)).and.
+      &       (stiffness.eq.1).and.(buckling.eq.0)) then
+ !     
+@@ -829,6 +848,7 @@
+ !     
+ !     initialisation for the body forces
+ !     
++        endif
+         om=omx*rho
+         if(rhsi.eq.1) then
+           if(nbody.ne.0) then
+@@ -854,6 +874,11 @@
+ !     incorporating the jacobian determinant in the shape
+ !     functions
+ !     
++        if(gpu_rhs_only) then
++          do i1=1,nope
++            shpj(4,i1)=shp(4,i1)*xsj
++          enddo
++        else
+         xsjj=dsqrt(xsj)
+ !     
+ c     mortar start
+@@ -873,7 +898,8 @@
+             shpj(4,i1)=shp(4,i1)*xsj
+           enddo
+         endif
+-!     
++!        
++        endif
+         if(lakonl(4:5).eq.'8I') then
+           do i1=1,nope
+             shpjmass(4,i1)=shpmass(4,i1)*xsjmass
+@@ -883,8 +909,9 @@
+ !     determination of the stiffness, and/or mass and/or
+ !     buckling matrix
+ !     
+-        if((stiffness.eq.1).or.(mass.eq.1).or.(buckling.eq.1).or.
+-     &       (coriolis.eq.1)) then
++        if((gpu_ke.ne.2).and.((stiffness.eq.1).or.
++     &       (mass.eq.1).or.(buckling.eq.1).or.
++     &       (coriolis.eq.1))) then
+ !     
+           if(((iperturb(1).ne.1).and.(iperturb(2).ne.1)).or.
+      &         (buckling.eq.1)) then
+@@ -1304,6 +1331,9 @@
+ !     
+       enddo
+ !     
++!     Compare/insert volume Ke before surface/follower load terms.
++      if(gpu_ke.ne.0) call ccx_element_ke_finish(nelem,s,gpu_ke)
++!
+       if((buckling.eq.0).and.(nload.ne.0)) then
+ !     
+ !     distributed loads
+--- a/src/elements.f
++++ b/src/elements.f
+@@ -1,3 +1,4 @@
++! Modified 2026-12-24 for the Windows CPU solver variant.
+ !     
+ !     CalculiX - A 3-dimensional finite element program
+ !     Copyright (C) 1998-2026 Guido Dhondt
+@@ -286,7 +287,8 @@
+       endif
+ !     
+       elseif(textpart(i)(1:7).eq.'PARENT=') then
+-        read(textpart(i)(8:17),'(i10)',iostat=istat) iparent
++        call ccx_read_i10(textpart(i)(8:17),
++     &         iparent,istat)
+         if(istat.gt.0) then
+           call inputerror(inpc,ipoinpc,iline,
+      &         "*ELEMENT%",ier)
+@@ -445,7 +447,8 @@
+           endif
+           return
+         endif
+-        read(textpart(1)(1:10),'(i10)',iostat=istat) i
++        call ccx_read_i10(textpart(1)(1:10),
++     &         i,istat)
+         if(istat.gt.0) then
+           call inputerror(inpc,ipoinpc,iline,
+      &         "*ELEMENT%",ier)
+@@ -479,7 +482,8 @@
+         nkon=nkon+nopeexp
+ !     
+         do j=2,min(n,nope+1)
+-          read(textpart(j)(1:10),'(i10)',iostat=istat) node
++          call ccx_read_i10(textpart(j)(1:10),
++     &         node,istat)
+           if(istat.gt.0) then
+             call inputerror(inpc,ipoinpc,iline,
+      &           "*ELEMENT%",ier)
+@@ -515,8 +519,8 @@
+             endif
+             if(nteller+n.gt.nope) n=nope-nteller
+             do j=1,n
+-              read(textpart(j)(1:10),'(i10)',iostat=istat) 
+-     &             node
++              call ccx_read_i10(textpart(j)(1:10),
++     &         node,istat)
+               if(istat.gt.0) then
+                 call inputerror(inpc,ipoinpc,iline,
+      &               "*ELEMENT%",ier)
+--- a/src/frd.c
++++ b/src/frd.c
+@@ -1,3 +1,5 @@
++/* Modified 2026-12-24 for the Windows CPU solver variant. */
++#include "ccx_phase_profile.h"
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -20,6 +22,8 @@
+ #include <stdio.h>
+ #include <string.h>
+ #include "CalculiX.h"
++#include "../gpu_error_host.h"
++#include "../frd_fast_writer.h"
+ 
+ #define min(a,b) ((a) <= (b) ? (a) : (b))
+ #define max(a,b) ((a) >= (b) ? (a) : (b))
+@@ -41,6 +45,8 @@
+          double *cdn,ITG *mortar,double *cdnr,double *cdni,ITG *nmat,
+          ITG *ielprop,double *prop,double *sti,double *damn,double **errnp,
+ 	 double *accold){
++  CCX_PROFILE_SCOPE("frd_output");
++
+ 
+   /* stores the results in frd format
+ 
+@@ -222,6 +228,13 @@
+ 
+     /* storing the coordinates themselves */
+ 
++    int fast_coords=0;
++    if(strcmp1(output,"asc")==0) {
++      const ITG coord_fields[3]={1,1,1},coord_components[3]={0,1,2},coord_strides[2]={3,0};
++      fast_coords=ccx_frd_fast_select(f1,*nk,inum,m1,m3,
++          *nmethod==0 || ioutall==1,0,3,coord_fields,coord_components,coord_strides,co,co);
++    }
++    if(!fast_coords) {
+     if(*nmethod!=0){
+       for(i=0;i<*nk;i++){
+ 	if((inum[i]==0)&&(ioutall!=1)) continue;
+@@ -249,11 +262,13 @@
+       }
+     }
+ 
++    }
++
+     /* nkcoords is the number of nodes at the time when 
+        the nodal coordinates are stored in the frd file */
+ 
+     nkcoords=*nk;
+-    if(strcmp1(output,"asc")==0)fprintf(f1,"%3s\n",m3);
++    if(!fast_coords && strcmp1(output,"asc")==0)fprintf(f1,"%3s\n",m3);
+ 
+     /* determining the number of elements */
+ 
+@@ -316,7 +331,9 @@
+       fprintf(f1,"%5s%1s                  %12" ITGFORMAT "%38" ITGFORMAT "\n",p3,c,nelout,two);
+     }
+     nemax=*ne0;
+-
++    int fast_topology=strcmp1(output,"asc")==0 &&
++        ccx_frd_fast_tet_topology(f1,*ne0,mi[2],ipkon,kon,ielmat,lakon);
++    if(!fast_topology)
+     for(i=0;i<*ne0;i++){
+       if(ipkon[i]<=-1){
+ 
+@@ -1981,9 +1998,12 @@
+       NNEW(errn,double,6**nk);
+   
+       nterms=6;
++      { CCX_PROFILE_SCOPE("frd_error_estimator");
++      if(!ccx_gpu_error_try(*nk,*ne,mi,ipkon,kon,lakon,stx,errn,filab[1048]))
+       FORTRAN(errorestimator,(stx,errn,ipkon,kon,lakon,nk,ne,
+ 			      mi,ielmat,&nterms,inum,co,v,&filab[1048],
+ 			      ielprop,prop));
++      }
+   
+       iselect=1;
+   
+--- a/src/frdselect.c
++++ b/src/frdselect.c
+@@ -1,3 +1,4 @@
++/* Modified 2026-12-24 for the Windows CPU solver variant. */
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -15,11 +16,13 @@
+ /*     along with this program; if not, write to the Free Software       */
+ /*     Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.         */
+ 
++#include "ccx_phase_profile.h"
+ #include <stdlib.h>
+ #include <math.h>
+ #include <stdio.h>
+ #include <string.h>
+ #include "CalculiX.h"
++#include "../frd_fast_writer.h"
+ 
+ #define min(a,b) ((a) <= (b) ? (a) : (b))
+ #define max(a,b) ((a) >= (b) ? (a) : (b))
+@@ -28,6 +31,7 @@
+      char *m1,ITG *istartset,ITG *iendset,ITG *ialset,ITG *ngraph,ITG *ncomp,
+      ITG *ifield,ITG *icomp,ITG *nfield,ITG *iselect,char *m2,FILE *f1,
+      char *output, char*m3){
++  CCX_PROFILE_SCOPE("frd_field_write");
+ 
+   /* storing scalars, components of vectors and tensors without additional
+      transformations */
+@@ -48,6 +52,9 @@
+   float fl;
+ 
+   if(strcmp1(&output[3],"a")==0) ioutall=1;
++  if((*iset==0)&&(strcmp1(output,"asc")==0)&&
++     ccx_frd_fast_select(f1,*nkcoords,inum,m1,m3,ioutall,*iselect,*ncomp,
++                        ifield,icomp,nfield,field1,field2)) return;
+   
+   if(*iset==0){
+     for(i=0;i<*nkcoords;i++){
+--- a/src/frdvector.c
++++ b/src/frdvector.c
+@@ -1,3 +1,4 @@
++/* Modified 2026-12-24 for the Windows CPU solver variant. */
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -20,6 +21,7 @@
+ #include <stdio.h>
+ #include <string.h>
+ #include "CalculiX.h"
++#include "../frd_fast_writer.h"
+ 
+ void frdvector(double *v,ITG *iset,ITG *ntrans,char * filabl,ITG *nkcoords,
+                ITG *inum,char *m1,ITG *inotr,double *trab,double *co,
+@@ -35,6 +37,13 @@
+   float fl;
+   
+   double a[9],db;
++
++  if((*iset==0)&&(mi[1]==3)&&(strcmp1(output,"asc")==0)&&
++     ((*ntrans==0)||(strcmp1(&filabl[5],"G")==0))){
++    const ITG fields[3]={1,1,1},components[3]={1,2,3},strides[2]={4,0};
++    if(ccx_frd_fast_select(f1,*nkcoords,inum,m1,m3,*ioutall,1,3,
++                          fields,components,strides,v,v)) return;
++  }
+ 
+   if(*iset==0){
+     if((*ntrans==0)||(strcmp1(&filabl[5],"G")==0)){
+--- a/src/gencontelem_f2f.f
++++ b/src/gencontelem_f2f.f
+@@ -1,3 +1,4 @@
++! Modified 2026-12-24 for the Windows CPU solver variant.
+ !     
+ !     CalculiX - A 3-dimensional finite element program
+ !     Copyright (C) 1998-2026 Guido Dhondt
+@@ -87,13 +88,18 @@
+ !     
+ !     flag for shape functions
+ !     
+-      data iflag /2/
+       data indexel /0/
+ !     
+       save indexel
+ !     
+       include "gauss.f"
+ !     
++!     Subsequent iterations use the stored area and master normal.
++!     Only shape values are consumed; skip unused derivatives.
++!     Assign on every entry: never retain a flag from a prior call.
++      iflag=2
++      if(iit.gt.0) iflag=1
++!
+       if((iinc.eq.1).and.(iit.le.0)) call random_seed()
+ !     
+ !     opening a file to store the contact spring elements
+@@ -178,6 +184,8 @@
+           call dsort(x,nx,n,kflag)
+           call dsort(y,ny,n,kflag)
+           call dsort(z,nz,n,kflag)
++          call ccx_near_capture_begin_group(i,n,xo,yo,zo,x,y,z,
++     &         nx,ny,nz)
+         endif
+ !     
+ !     loop over all slave faces
+@@ -792,6 +800,7 @@
+           write(*,*)'      number of previous contact elements:',iprev
+           write(*,*)'      number of actual contact elements:',iact
+         enddo                   ! iloop
++        if(iit.le.0) call ccx_near_capture_end_group()
+         tietol(4,i)=0.d0
+       enddo                     ! ntie
+ !     
+--- a/src/getnewline.f
++++ b/src/getnewline.f
+@@ -1,3 +1,4 @@
++! Modified 2026-12-24 for the Windows CPU solver variant.
+ !
+ !     CalculiX - A 3-dimensional finite element program
+ !              Copyright (C) 1998-2026 Guido Dhondt
+@@ -28,7 +29,7 @@
+       character*1320 text
+ !
+       integer istat,n,key,iline,ipol,inl,ipoinp(2,*),inp(3,*),
+-     &  ipoinpc(0:*),i,j,nentries
++     &  ipoinpc(0:*),i,j,nentries,ccx_split_record
+ !
+       parameter(nentries=19)
+ !
+@@ -54,6 +55,20 @@
+       else
+          iline=iline+1
+       endif
++!     Direct bounded parsing avoids the temporary line copy. The C
++!     helper preflights scope before writing output; legacy handles errors.
++      i=ipoinpc(iline-1)+1
++      j=ipoinpc(iline)-ipoinpc(iline-1)
++      if(ccx_split_record(inpc(i),j,textpart,n).eq.1) then
++         istat=0
++         key=0
++         if(j.ge.2) then
++            if((inpc(i).eq.'*').and.(inpc(i+1).ne.'*')) key=1
++         elseif(j.eq.1) then
++            if(inpc(i).eq.'*') key=1
++         endif
++         return
++      endif
+       j=0
+       do i=ipoinpc(iline-1)+1,ipoinpc(iline)
+          j=j+1
+--- a/src/insert.c
++++ b/src/insert.c
+@@ -1,3 +1,4 @@
++/* Modified 2026-12-24 for the Windows CPU solver variant. */
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -16,6 +17,8 @@
+ /*     Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.         */
+ 
+ #include <stdlib.h>
++#include <limits.h>
++#include <stdint.h>
+ #include <math.h>
+ #include <stdio.h>
+ #include <string.h>
+@@ -55,7 +58,15 @@
+   }
+ 
+   if(*ifree>=*nzs_){
+-      *nzs_=(ITG)(1.1**nzs_);
++      /* Geometric growth in the fallback builder, including small sizes. */
++      const uint64_t maxidx=sizeof(ITG)==4 ? INT_MAX : INT64_MAX;
++      if(*ifree<0 || (uint64_t)*ifree>=maxidx || (uint64_t)*ifree>=SIZE_MAX/sizeof(ITG)){
++          fprintf(stderr,"*ERROR matrix representation exhausted\n");exit(16);
++      }
++      uint64_t size=(uint64_t)*ifree+(*ifree>=2 ? *ifree/2 : 1);
++      if(size>maxidx)size=maxidx;
++      if(size>SIZE_MAX/sizeof(ITG))size=SIZE_MAX/sizeof(ITG);
++      *nzs_=(ITG)size;
+       RENEW(mast1,ITG,*nzs_);
+       RENEW(next,ITG,*nzs_);
+   }
+--- a/src/mafillsm.f
++++ b/src/mafillsm.f
+@@ -1,3 +1,4 @@
++! Modified 2026-12-24 for the Windows CPU solver variant.
+ !     
+ !     CalculiX - A 3-dimensional finite element program
+ !     Copyright (C) 1998-2026 Guido Dhondt
+@@ -41,6 +42,8 @@
+       implicit none
+ !     
+       integer mass(2),stiffness,buckling,rhsi,stiffonly(2),coriolis
++      integer gpu_global,ccx_element_global_mode
++      external ccx_element_global_mode
+ !     
+       character*8 lakon(*)
+       character*20 sideload(*)
+@@ -80,6 +83,7 @@
+      &     pslavsurf(3,*),pmastsurf(6,*),smscale(*),aut(*),val,
+      &     aute(96)
+ !     
++      gpu_global=ccx_element_global_mode()
+       kflag=2
+       i0=0
+       icalccg=0
+@@ -332,6 +336,8 @@
+             cycle
+           endif
+ !     
++          call ccx_local_tag(i,nope,ndof,s,kon(indexe+1),
++     &         lakon(i))
+           do jj=1,ndof*nope
+ !     
+             j=(jj-1)/ndof+1
+@@ -340,6 +346,7 @@
+             node1=kon(indexe+j)
+             jdof1=nactdof(k,node1)
+ !     
++            if(gpu_global.eq.0) then
+             do ll=jj,ndof*nope
+ !     
+               l=(ll-1)/ndof+1
+@@ -587,6 +594,7 @@
+                 endif
+               endif
+             enddo
++            endif
+ !     
+             if(rhsi.eq.1) then
+ !     
+--- a/src/mafillsmas.f
++++ b/src/mafillsmas.f
+@@ -1,3 +1,4 @@
++! Modified 2026-12-24 for the Windows CPU solver variant.
+ !     
+ !     CalculiX - A 3-dimensional finite element program
+ !     Copyright (C) 1998-2026 Guido Dhondt
+@@ -61,7 +62,8 @@
+      &     nplicon(0:ntmat_,*),nplkcon(0:ntmat_,*),npmat_,ist1,ist2,
+      &     mortar,ielprop(*),kscale,iponoeln(*),inoeln(2,*),network,
+      &     neam,nebm,neat,nebt,ikmpc(*),nset,islavquadel(1),irowt1(1),
+-     &     jqt1(1),mortartrafoflag,mscalmethod,imastload(2,*)
++     &     jqt1(1),mortartrafoflag,mscalmethod,imastload(2,*),
++     &     contactdof(60),contactndof,contactdone,contactbatch
+ !     
+       real*8 co(3,*),xboun(*),coefmpc(*),xforc(*),xload(2,*),p1(3),
+      &     p2(3),ad(*),au(*),bodyf(3),bb(*),xloadold(2,*),value,
+@@ -78,6 +80,7 @@
+      &     om,dtime,ttime,time,pslavsurf(3,*),pmastsurf(6,*),
+      &     aut1(1)
+ !     
++      call ccx_contact_batch_enabled(contactbatch)
+       i0=0
+       mortartrafoflag=0
+ !     
+@@ -105,8 +108,15 @@
+           if(ipkon(i).lt.0) cycle
+           if(lakon(i)(1:2).ne.'ES') cycle
+           indexe=ipkon(i)
+-          read(lakon(i)(8:8),'(i1)') nope
+-          nope=nope+1
++!         F2F contact gets its count from kon below. Avoid an unused
++!         formatted internal READ in every parallel spring evaluation.
++!         Retain the legacy READ for other paths and malformed digits,
++!         preserving its original input validation/error behavior.
++          if((mortar.ne.1).or.(lakon(i)(7:7).ne.'C').or.
++     &       (lakon(i)(8:8).lt.'0').or.(lakon(i)(8:8).gt.'9')) then
++            read(lakon(i)(8:8),'(i1)') nope
++            nope=nope+1
++          endif
+ !     
+ !     local contact spring number
+ !     
+@@ -116,6 +126,15 @@
+             cycle
+           endif
+ !     
++          if(contactbatch.ne.0) then
++            contactndof=3*nope
++            do jj=1,contactndof
++              j=(jj-1)/3+1
++              k=jj-3*(j-1)
++              contactdof(jj)=nactdof(k,kon(indexe+j))
++            enddo
++            call ccx_contact_batch_element(contactdof,contactndof)
++          endif
+           call e_c3d(co,kon,lakon(i),p1,p2,om,bodyf,nbody,s,sm,ff,i,
+      &         nmethod,elcon,nelcon,rhcon,nrhcon,alcon,nalcon,
+      &         alzero,ielmat,ielorien,norien,orab,ntmat_,
+@@ -132,7 +151,31 @@
+      &         smscale(1),mscalmethod,
+      &         set,nset,islavquadel,aut1,irowt1,jqt1,
+      &         mortartrafoflag,imastload,pmastload)
+-!     
++          call ccx_local_tag(i,nope,3,s,kon(indexe+1),
++     &         lakon(i))
++!
++      if(contactbatch.ne.0) then
++        call ccx_contact_batch_finish(contactdone,contactbatch)
++        if(contactdone.eq.1) cycle
++      endif
++!
++!     Face contact without MPC expansion: rebuild sparse slots from the
++!     current element DOFs and current matrix structure on every call.
++!     The helper writes only after validating all slots. Its addition
++!     order and repeated-DOF diagonal factors match the original below.
++!
++          if((mortar.eq.1).and.(3*nope.le.60)) then
++            contactndof=3*nope
++            do jj=1,contactndof
++              j=(jj-1)/3+1
++              k=jj-3*(j-1)
++              contactdof(jj)=nactdof(k,kon(indexe+j))
++            enddo
++            call ccx_contact_scatter(s,ad,au,jq,irow,nzs(3),
++     &           contactdof,contactndof,neq,contactdone)
++            if(contactdone.eq.1) cycle
++          endif
++!
+           do jj=1,3*nope
+ !     
+             j=(jj-1)/3+1
+--- a/src/mafillsmasmain.c
++++ b/src/mafillsmasmain.c
+@@ -1,3 +1,7 @@
++/* Modified 2026-12-24 for the Windows CPU solver variant. */
++extern void ccx_local_begin(int,int,int);
++extern void ccx_local_end(void);
++#include "ccx_phase_profile.h"
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -21,6 +25,143 @@
+ #include <stdlib.h>
+ #include <pthread.h>
+ #include "CalculiX.h"
++#include "ccx_cpu_reduction_block.h"
++/* Static elasticity only. Each thread receives a compact copy of all the
++   full columns incident to any active DOF of any element in that thread's
++   range. Row order, local stiffness, boundary exclusions and Fortran kernels
++   are unchanged. Rebuild for each call including changing contact sets. */
++#include <stdint.h>
++#include <string.h>
++#include <limits.h>
++#include <fenv.h>
++#include "ccx_memtrace.h"
++typedef struct { ITG *jq,*rows,nzs[3]; double *au; } WorkerColumns;
++static WorkerColumns workers_map[32];
++static int use_columns;
++static void *pack_try(size_t count,size_t stride,const char *name,int clear) {
++  if(!count)count=1;
++  if(count>SIZE_MAX/stride)return NULL;
++  void *p=clear?calloc(count,stride):malloc(count*stride);
++  if(ccxm_get_flags()&CCXM_TRACE)ccxm_event(clear?CCXM_CALLOC:CCXM_MALLOC,0,p,count*stride,__FILE__,__LINE__,name,0);
++  return p;
++}
++static void pack_release(void) {
++  for(int i=0;i<32;i++){
++    WorkerColumns *p=workers_map+i;
++    if(p->jq){SFREE(p->jq);}
++    if(p->rows){SFREE(p->rows);}
++    if(p->au){SFREE(p->au);}
++  }
++  memset(workers_map,0,sizeof(workers_map));use_columns=0;
++}
++static int pack_build(int contact,int nk,int ne,int neq,int nz,int planes,const int *start,
++ const int *end,const int *ipkon,const int *kon,const char *lakon,
++ const int *act,const int *jq,const int *rows) {
++  const char *opt=getenv("CCX_CPU_PACK");
++  if(!opt||(!strcmp(opt,"0"))||(strcmp(opt,"1")&&strcmp(opt,contact?"contact":"solid"))||
++    neq<1||nz<=0||nz>=INT_MAX/2||planes<2||planes>32||!jq||!rows||jq[0]!=1||
++    jq[neq]!=nz+1||nk<=0||nk>=INT_MAX/4||fegetround()!=FE_TONEAREST)return 0;
++  CCX_PROFILE_SCOPE("cpu_assembly_pack");
++  if(use_columns)abort();
++  size_t full=(size_t)planes*nz*(contact?16:8),total=(size_t)planes*(neq+1)*sizeof(ITG);
++  if(total>full/3 || total>1024ull*1024*1024)return 0;
++  for(int j=0;j<neq;j++)if(jq[j]<1||jq[j+1]<jq[j]||jq[j+1]>nz+1)return 0;
++  for(int p=0;p<planes;p++){
++    if(start[p]<0||end[p]>=ne||end[p]<start[p])goto fail;
++    workers_map[p].jq=pack_try((size_t)neq+1,4,"pack.jq",1);
++    if(!workers_map[p].jq)goto fail;
++  }
++  int bad=0;
++  #pragma omp parallel for schedule(static) num_threads(planes) reduction(|:bad)
++  for(int p=0;p<planes;p++){
++    WorkerColumns *w=workers_map+p;
++    int *idx=w->jq;
++    for(int e=start[p];e<=end[p];e++){
++      int offset=ipkon[e];if(offset<0)continue;
++      const char *t=lakon+(size_t)e*8;
++      int count=0;
++      if(!contact && !memcmp(t,"C3D8    ",8))count=8;
++      else if(!contact && !memcmp(t,"C3D10   ",8))count=10;
++      else if(contact&&offset>0&&!memcmp(t,"ESPRNGC",7))count=kon[offset-1];
++      if(count<=0||count>20||offset>INT_MAX-count){bad=1;break;}
++      for(int j=0;j<count;j++){
++        int v=kon[offset+j];if(v<1||v>nk){bad=1;break;}
++        for(int k=1;k<=3;k++){
++          int d=act[(v-1)*4+k];
++          if(d>neq){bad=1;break;}
++          if(d>0)idx[d-1]=1;
++        }
++      }
++      if(bad)break;
++    }
++    int length=0;
++    for(int j=0;j<neq;j++){
++      int active=idx[j];idx[j]=1+length;
++      if(active)length+=jq[j+1]-jq[j];
++    }
++    idx[neq]=1+length;
++    w->nzs[0]=w->nzs[1]=w->nzs[2]=length;
++  }
++  if(bad)goto fail;
++  for(int p=0;p<planes;p++)total+=(size_t)workers_map[p].nzs[2]*(contact?20:12);
++  if(total>full*3/4)goto fail;
++  for(int p=0;p<planes;p++){
++    WorkerColumns *w=workers_map+p;
++    w->rows=pack_try(w->nzs[2],sizeof(int),"pack.rows",0);
++    w->au=pack_try((size_t)w->nzs[2]*(contact?2:1),sizeof(double),"pack.au",1);
++    if(!w->rows||!w->au)goto fail;
++  }
++  #pragma omp parallel for schedule(static) num_threads(planes)
++  for(int p=0;p<planes;p++){
++    WorkerColumns *w=workers_map+p;
++    for(int j=0;j<neq;j++){
++      int off=w->jq[j]-1,len=w->jq[j+1]-w->jq[j];
++      if(len)memcpy(w->rows+off,rows+(jq[j]-1),(size_t)len*sizeof(int));
++    }
++  }
++  fprintf(stderr,"[CCX-CPU-pack] contact=%d workers=%d full_bytes=%llu packed_bytes=%llu\n",
++          contact,planes,(unsigned long long)full,(unsigned long long)total);
++  use_columns=1;return 1;
++fail:
++  pack_release();return 0;
++}
++/* Add the original +0 at missing positions, including signed zeros.
++   No inter-thread sum reordering or atomics. One output column per loop. */
++static void pack_sum(double *dst,int contact,const int *jq,int neq,int nz,int planes,int threads) {
++  #pragma omp parallel for schedule(static) num_threads(threads)
++  for(int j=0;j<neq;j++){
++    int len=jq[j+1]-jq[j];if(!len)continue;
++    for(int side=0;side<=contact;side++){
++      double *a=dst+(jq[j]-1)+(size_t)side*nz;
++      if(!contact)memset(a,0,(size_t)len*sizeof(double));
++      int zero=0;
++      for(int p=0;p<planes;p++){
++        const WorkerColumns *w=workers_map+p;
++        if(w->jq[j+1]==w->jq[j]){
++          if(!zero && (p||contact)) {
++            #pragma omp simd
++            for(int k=0;k<len;k++)a[k]=a[k]+0.0;
++          }
++          zero=1;continue;
++        }
++        zero=0;
++        const double *v=w->au+(w->jq[j]-1)+(size_t)side*w->nzs[2];
++        if(!p&&!contact)memcpy(a,v,(size_t)len*sizeof(double));
++        else {
++          #pragma omp simd
++          for(int k=0;k<len;k++)a[k]=a[k]+v[k];
++        }
++      }
++    }
++  }
++  pack_release();
++}
++
++#include "ccx_contact_sparse_reduce.h"
++#include "ccx_contact_reduce_bench.h"
++#include "ccx_contact_csr_capture.h"
++#include "ccx_contact_scratch_pool.h"
++#include "../contact_batch_host.h"
+ 
+ static char *lakon1,*sideload1,*matname1,*tieset1,*set1;
+ 
+@@ -71,8 +212,23 @@
+ 		double *clearini,ITG *ielprop,double *prop,ITG *ne0,
+ 		ITG *kscale,ITG *iponoeln,ITG *inoeln,ITG *network,
+ 		char *set,ITG *nset,ITG *imastload,double *pmastload){
++  CCX_PROFILE_SCOPE("assembly_asymmetric");
++
+ 
+   ITG i,j,isiz,nec;
++  CCXContactMask support={0};
++  int sparse_enabled=0,scratch_retained=0,scratch_reused=0;
++  const char *sparse_mode=getenv("CCX_CONTACT_SPARSE_REDUCE");
++  double support_seconds=ccx_cr_wall();
++  if(sparse_mode && strcmp(sparse_mode,"0")!=0 && strcmp(sparse_mode,"1")!=0 && strcmp(sparse_mode,"verify")!=0) exit(86);
++  if(sparse_mode && strcmp(sparse_mode,"0")!=0 && *nmpc==0 && ithermal[0]==0 &&
++     *nmethod==1 && *nasym==1 && *stiffness==1 && mass[0]==0 && mass[1]==0 &&
++     *buckling==0 && *coriolis==0 && mi[1]==3 && *network==0) {
++    sparse_enabled=ccx_contact_mask_build(&support,*nk,*ne,*ne0,ipkon,kon,lakon,
++       nactdof,mi[1]+1,neq[1],jq,nzs[1],nzs[2],*mortar);
++  }
++  support_seconds=ccx_cr_wall()-support_seconds;
++
+       
+   /* variables for multithreading procedure */
+     
+@@ -175,8 +331,21 @@
+ 
+   /* allocating fields for mass and stiffness matrix */
+ 
+-  NNEW(ad1,double,num_cpus*neq[1]);
+-  NNEW(au1,double,(long long)num_cpus*(nzs[2]+nzs[1]));
++  { CCX_PROFILE_SCOPE("contact_scratch_prepare");
++  if(sparse_enabled && *mortar==1 && ithermal[1]==0 && nzs[1]==nzs[2] && neq[0]==neq[1] &&
++     strcmp(sparse_mode,"verify") && (!getenv("CCX_CONTACT_GPU_BATCH")||!strcmp(getenv("CCX_CONTACT_GPU_BATCH"),"0")))
++    pack_build(1,*nk,*ne,neq[1],nzs[2],num_cpus,neaparm,nebparm,ipkon,kon,lakon,nactdof,jq,irow);
++  if(sparse_enabled && !use_columns) scratch_retained=ccx_contact_scratch_acquire(&support,(size_t)neq[1],
++      (size_t)nzs[2]+nzs[1],num_cpus,ccx_reduction_threads(num_cpus),&ad1,&au1,&scratch_reused);
++  else ccx_contact_scratch_clear();
++  if(!scratch_retained){
++    NNEW(ad1,double,num_cpus*neq[1]);
++    au1=NULL;
++    if(!use_columns){NNEW(au1,double,(long long)num_cpus*(nzs[2]+nzs[1]));}
++  }
++  if(scratch_retained) fprintf(stderr,"[CCX-contact-scratch] retained=1 reused=%d bytes=%llu\n",
++    scratch_reused,(unsigned long long)((size_t)num_cpus*((size_t)neq[1]+nzs[2]+nzs[1])*sizeof(double)));
++  }
+ 
+   /* allocating memory for nmethod; if the Jacobian determinant
+      in any of the elements is nonpositive, nmethod is set to
+@@ -220,33 +389,90 @@
+     
+   printf(" Using up to %" ITGFORMAT " cpu(s) for the asymmetric stiffness/mass contributions.\n\n", num_cpus);
+     
++  {CCX_PROFILE_SCOPE("contact_gpu_collect_prepare");
++  ccx_contact_batch_prepare(!use_columns && sparse_enabled && *mortar==1 && *nasym==1,
++    *nk,*ne,*ne0,ipkon,kon,lakon,neq[1],nzs[1],nzs[2],jq,irow,num_cpus,
++    neaparm,nebparm,support.diagonal,support.nd,support.offdiagonal,support.nu,ad1,au1);
++  }
+   /* create threads and wait */
+     
++  ccx_local_begin(1,(int)*ne,(int)*stiffness);
+   NNEW(ithread,ITG,num_cpus);
+   for(i=0; i<num_cpus; i++)  {
+     ithread[i]=i;
+     pthread_create(&tid[i], NULL, (void *)mafillsmasmt, (void *)&ithread[i]);
+   }
+   for(i=0; i<num_cpus; i++)  pthread_join(tid[i], NULL);
++  ccx_local_end();
++  ccx_contact_batch_flush();
+     
+   SFREE(ithread);SFREE(neaparm);SFREE(nebparm);
+   SFREE(neapart);SFREE(nebpart);
+     
++  if(sparse_enabled && !use_columns) {
++    ccx_cr_benchmark(ad,ad1,(size_t)neq[1],au,au1,(size_t)nzs[2]+nzs[1],
++       num_cpus,ccx_reduction_threads(num_cpus),&support);
++    if(strcmp(sparse_mode,"verify")==0) {
++      size_t nd=(size_t)neq[1],nu=(size_t)nzs[2]+nzs[1];
++      double *d=malloc(nd*sizeof(double)),*u=malloc(nu*sizeof(double));
++      if(!d||!u||!ccx_contact_mask_source_valid(ad1,nd,num_cpus,support.diagonal)||
++         !ccx_contact_mask_source_valid(au1,nu,num_cpus,support.offdiagonal)) exit(86);
++      memcpy(d,ad,nd*sizeof(double));memcpy(u,au,nu*sizeof(double));
++      ccx_cr_legacy(d,ad1,nd,num_cpus,ccx_reduction_threads(num_cpus));
++      ccx_cr_legacy(u,au1,nu,num_cpus,ccx_reduction_threads(num_cpus));
++      ccx_contact_reduce(ad,ad1,nd,num_cpus,ccx_reduction_threads(num_cpus),support.diagonal);
++      ccx_contact_reduce(au,au1,nu,num_cpus,ccx_reduction_threads(num_cpus),support.offdiagonal);
++      if(memcmp(ad,d,nd*sizeof(double))||memcmp(au,u,nu*sizeof(double))) exit(86);
++      free(d);free(u);
++      fprintf(stderr,"[CCX-contact-reduce] verified_all_bytes=1 source_support=1\n");
++      /* Already applied, skip both production reductions below. */
++      sparse_enabled=2;
++    }
++    fprintf(stderr,"[CCX-contact-reduce] sparse=1 mask_seconds=%.9g d_blocks=%llu/%llu u_blocks=%llu/%llu\n",
++      support_seconds,(unsigned long long)support.marked_d,(unsigned long long)support.nd,
++      (unsigned long long)support.marked_u,(unsigned long long)support.nu);
++  }
++
+   /* copying and accumulating the stiffnes matrices */
+     
++
++  /* CCX_REDUCE_BEGIN reduce_asymmetric_diagonal */
++  { CCX_PROFILE_SCOPE("reduce_asymmetric_diagonal");
++  if(sparse_enabled==1) ccx_contact_reduce(ad,ad1,(size_t)neq[1],num_cpus,
++      ccx_reduction_threads(num_cpus),support.diagonal);
++  if(!sparse_enabled && !ccx_cpu_reduce_blocked(ad,ad1,(size_t)neq[1],num_cpus,1,
++                            ccx_reduction_threads(num_cpus),
++                            ccx_reduction_parallel((long long)neq[1]))){
++  #pragma omp parallel for schedule(static) num_threads(ccx_reduction_threads(num_cpus)) private(j) if(ccx_reduction_parallel((long long)(neq[1])))
+   for(i=0;i<neq[1];i++){
+     for(j=0;j<num_cpus;j++){
+       ad[i]+=ad1[i+j*neq[1]];
+     }
+   }
+-  SFREE(ad1);
+-
++  }
++  if(!scratch_retained){SFREE(ad1);}else ad1=NULL;
++  }
++  /* CCX_REDUCE_END reduce_asymmetric_diagonal */
++
++
++  /* CCX_REDUCE_BEGIN reduce_asymmetric_offdiagonal */
++  { CCX_PROFILE_SCOPE("reduce_asymmetric_offdiagonal");
++  if(use_columns)pack_sum(au,1,jq,neq[1],nzs[2],num_cpus,ccx_reduction_threads(num_cpus));
++  else if(sparse_enabled==1) ccx_contact_reduce(au,au1,(size_t)nzs[2]+nzs[1],num_cpus,
++      ccx_reduction_threads(num_cpus),support.offdiagonal);
++  if(!sparse_enabled && !ccx_cpu_reduce_blocked(au,au1,(size_t)nzs[2]+(size_t)nzs[1],num_cpus,1,
++                            ccx_reduction_threads(num_cpus),
++                            ccx_reduction_parallel((long long)nzs[2]+nzs[1]))){
++  #pragma omp parallel for schedule(static) num_threads(ccx_reduction_threads(num_cpus)) private(j) if(ccx_reduction_parallel((long long)((nzs[2]+nzs[1]))))
+   for(i=0;i<(nzs[2]+nzs[1]);i++){
+     for(j=0;j<num_cpus;j++){
+       au[i]+=au1[i+(long long)j*(nzs[2]+nzs[1])];
+     }
+   }
+-  SFREE(au1);
++  }
++  if(!scratch_retained){SFREE(au1);}else au1=NULL;
++  }
++  /* CCX_REDUCE_END reduce_asymmetric_offdiagonal */
+ 
+   for(j=0;j<num_cpus;j++){
+     if(nmethod1[j]==0){
+@@ -255,6 +481,14 @@
+     }
+   }
+   SFREE(nmethod1);
++  ccx_contact_mask_free(&support);
++  ccx_contact_csr_capture(ad,au,neq[1],icol,irow,jq,nzs[1],nzs[2]);
++  const char *stop=getenv("CCX_CONTACT_PREFIX_STOP");
++  if(stop && strcmp(stop,"after_first_asymmetric")==0) {
++    fprintf(stderr,"[CCX-contact-prefix] stopped_after_first_asymmetric solves=0 benchmark_only=1\n");
++    fflush(NULL);exit(0);
++  }
++
+   
+   return;
+ 
+@@ -265,6 +499,7 @@
+ void *mafillsmasmt(ITG *i){
+ 
+   ITG indexad,neam,nebm,neat,nebt;
++  ccx_contact_batch_worker_begin(*i);
+   long long indexau;
+ 
+   indexad=0;
+@@ -279,16 +514,21 @@
+   neat=neapart[*i]+1;
+   nebt=nebpart[*i]+1;
+ 
++  WorkerColumns *mapping=workers_map;
++  if(use_columns)mapping+=*i;
++  double *local_u=use_columns?mapping->au:&au1[indexau];
++  ITG *local_jq=use_columns?mapping->jq:jq1,*local_row=use_columns?mapping->rows:irow1;
++  ITG *local_nzs=use_columns?mapping->nzs:nzs1;
+   FORTRAN(mafillsmas,(co1,nk1,kon1,ipkon1,lakon1,ne1,nodeboun1,ndirboun1,
+ 		      xboun1,nboun1,ipompc1,nodempc1,coefmpc1,nmpc1,
+ 		      nodeforc1,ndirforc1,xforc1,nforc1,nelemload1,sideload1,
+ 		      xload1,nload1,xbody1,ipobody1,nbody1,cgr1,
+-		      &ad1[indexad],&au1[indexau],bb1,nactdof1,icol1,jq1,
+-		      irow1,neq1,nzl1,&nmethod1[*i],ikmpc1,ilmpc1,ikboun1,
++		      &ad1[indexad],local_u,bb1,nactdof1,icol1,local_jq,
++		      local_row,neq1,nzl1,&nmethod1[*i],ikmpc1,ilmpc1,ikboun1,
+ 		      ilboun1,elcon1,nelcon1,rhcon1,nrhcon1,alcon1,nalcon1,
+ 		      alzero1,ielmat1,ielorien1,norien1,orab1,ntmat1_,t01,
+ 		      t11,ithermal1,prestr1,iprestr1,vold1,iperturb1,sti1,
+-		      nzs1,stx1,adb1,aub1,iexpl1,plicon1,nplicon1,plkcon1,
++		      local_nzs,stx1,adb1,aub1,iexpl1,plicon1,nplicon1,plkcon1,
+ 		      nplkcon1,xstiff1,npmat1_,dtime1,matname1,mi1,ncmat1_,
+ 		      mass1,stiffness1,buckling1,rhsi1,intscheme1,physcon1,
+ 		      shcon1,nshcon1,cocon1,ncocon1,ttime1,time1,istep1,
+--- a/src/mafillsmmain.c
++++ b/src/mafillsmmain.c
+@@ -1,3 +1,7 @@
++/* Modified 2026-12-24 for the Windows CPU solver variant. */
++extern void ccx_local_begin(int,int,int);
++extern void ccx_local_end(void);
++#include "ccx_phase_profile.h"
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -21,6 +25,140 @@
+ #include <stdlib.h>
+ #include <pthread.h>
+ #include "CalculiX.h"
++#include "ccx_cpu_reduction_block.h"
++/* Static elasticity only. Each thread receives a compact copy of all the
++   full columns incident to any active DOF of any element in that thread's
++   range. Row order, local stiffness, boundary exclusions and Fortran kernels
++   are unchanged. Rebuild for each call including changing contact sets. */
++#include <stdint.h>
++#include <string.h>
++#include <limits.h>
++#include <fenv.h>
++#include "ccx_memtrace.h"
++typedef struct { ITG *jq,*rows,nzs[3]; double *au; } WorkerColumns;
++static WorkerColumns workers_map[32];
++static int use_columns;
++static void *pack_try(size_t count,size_t stride,const char *name,int clear) {
++  if(!count)count=1;
++  if(count>SIZE_MAX/stride)return NULL;
++  void *p=clear?calloc(count,stride):malloc(count*stride);
++  if(ccxm_get_flags()&CCXM_TRACE)ccxm_event(clear?CCXM_CALLOC:CCXM_MALLOC,0,p,count*stride,__FILE__,__LINE__,name,0);
++  return p;
++}
++static void pack_release(void) {
++  for(int i=0;i<32;i++){
++    WorkerColumns *p=workers_map+i;
++    if(p->jq){SFREE(p->jq);}
++    if(p->rows){SFREE(p->rows);}
++    if(p->au){SFREE(p->au);}
++  }
++  memset(workers_map,0,sizeof(workers_map));use_columns=0;
++}
++static int pack_build(int contact,int nk,int ne,int neq,int nz,int planes,const int *start,
++ const int *end,const int *ipkon,const int *kon,const char *lakon,
++ const int *act,const int *jq,const int *rows) {
++  const char *opt=getenv("CCX_CPU_PACK");
++  if(!opt||(!strcmp(opt,"0"))||(strcmp(opt,"1")&&strcmp(opt,contact?"contact":"solid"))||
++    neq<1||nz<=0||nz>=INT_MAX/2||planes<2||planes>32||!jq||!rows||jq[0]!=1||
++    jq[neq]!=nz+1||nk<=0||nk>=INT_MAX/4||fegetround()!=FE_TONEAREST)return 0;
++  CCX_PROFILE_SCOPE("cpu_assembly_pack");
++  if(use_columns)abort();
++  size_t full=(size_t)planes*nz*(contact?16:8),total=(size_t)planes*(neq+1)*sizeof(ITG);
++  if(total>full/3 || total>1024ull*1024*1024)return 0;
++  for(int j=0;j<neq;j++)if(jq[j]<1||jq[j+1]<jq[j]||jq[j+1]>nz+1)return 0;
++  for(int p=0;p<planes;p++){
++    if(start[p]<0||end[p]>=ne||end[p]<start[p])goto fail;
++    workers_map[p].jq=pack_try((size_t)neq+1,4,"pack.jq",1);
++    if(!workers_map[p].jq)goto fail;
++  }
++  int bad=0;
++  #pragma omp parallel for schedule(static) num_threads(planes) reduction(|:bad)
++  for(int p=0;p<planes;p++){
++    WorkerColumns *w=workers_map+p;
++    int *idx=w->jq;
++    for(int e=start[p];e<=end[p];e++){
++      int offset=ipkon[e];if(offset<0)continue;
++      const char *t=lakon+(size_t)e*8;
++      int count=0;
++      if(!contact && !memcmp(t,"C3D8    ",8))count=8;
++      else if(!contact && !memcmp(t,"C3D10   ",8))count=10;
++      else if(contact&&offset>0&&!memcmp(t,"ESPRNGC",7))count=kon[offset-1];
++      if(count<=0||count>20||offset>INT_MAX-count){bad=1;break;}
++      for(int j=0;j<count;j++){
++        int v=kon[offset+j];if(v<1||v>nk){bad=1;break;}
++        for(int k=1;k<=3;k++){
++          int d=act[(v-1)*4+k];
++          if(d>neq){bad=1;break;}
++          if(d>0)idx[d-1]=1;
++        }
++      }
++      if(bad)break;
++    }
++    int length=0;
++    for(int j=0;j<neq;j++){
++      int active=idx[j];idx[j]=1+length;
++      if(active)length+=jq[j+1]-jq[j];
++    }
++    idx[neq]=1+length;
++    w->nzs[0]=w->nzs[1]=w->nzs[2]=length;
++  }
++  if(bad)goto fail;
++  for(int p=0;p<planes;p++)total+=(size_t)workers_map[p].nzs[2]*(contact?20:12);
++  if(total>full*3/4)goto fail;
++  for(int p=0;p<planes;p++){
++    WorkerColumns *w=workers_map+p;
++    w->rows=pack_try(w->nzs[2],sizeof(int),"pack.rows",0);
++    w->au=pack_try((size_t)w->nzs[2]*(contact?2:1),sizeof(double),"pack.au",1);
++    if(!w->rows||!w->au)goto fail;
++  }
++  #pragma omp parallel for schedule(static) num_threads(planes)
++  for(int p=0;p<planes;p++){
++    WorkerColumns *w=workers_map+p;
++    for(int j=0;j<neq;j++){
++      int off=w->jq[j]-1,len=w->jq[j+1]-w->jq[j];
++      if(len)memcpy(w->rows+off,rows+(jq[j]-1),(size_t)len*sizeof(int));
++    }
++  }
++  fprintf(stderr,"[CCX-CPU-pack] contact=%d workers=%d full_bytes=%llu packed_bytes=%llu\n",
++          contact,planes,(unsigned long long)full,(unsigned long long)total);
++  use_columns=1;return 1;
++fail:
++  pack_release();return 0;
++}
++/* Add the original +0 at missing positions, including signed zeros.
++   No inter-thread sum reordering or atomics. One output column per loop. */
++static void pack_sum(double *dst,int contact,const int *jq,int neq,int nz,int planes,int threads) {
++  #pragma omp parallel for schedule(static) num_threads(threads)
++  for(int j=0;j<neq;j++){
++    int len=jq[j+1]-jq[j];if(!len)continue;
++    for(int side=0;side<=contact;side++){
++      double *a=dst+(jq[j]-1)+(size_t)side*nz;
++      if(!contact)memset(a,0,(size_t)len*sizeof(double));
++      int zero=0;
++      for(int p=0;p<planes;p++){
++        const WorkerColumns *w=workers_map+p;
++        if(w->jq[j+1]==w->jq[j]){
++          if(!zero && (p||contact)) {
++            #pragma omp simd
++            for(int k=0;k<len;k++)a[k]=a[k]+0.0;
++          }
++          zero=1;continue;
++        }
++        zero=0;
++        const double *v=w->au+(w->jq[j]-1)+(size_t)side*w->nzs[2];
++        if(!p&&!contact)memcpy(a,v,(size_t)len*sizeof(double));
++        else {
++          #pragma omp simd
++          for(int k=0;k<len;k++)a[k]=a[k]+v[k];
++        }
++      }
++    }
++  }
++  pack_release();
++}
++
++#include "../ccx_element_host.h"
++typedef char ccx_element_itg32[(sizeof(ITG)==4)?1:-1];
+ 
+ static char *lakon1,*sideload1,*matname1,*tieset1,*set1;
+ 
+@@ -45,6 +183,11 @@
+   *xstateini1,*xstate1,*thicke1,*doubleglob1,*pslavsurf1,*pmastsurf1,
+   *clearini1,*prop1,*fnext1=NULL,*smscale1,*aut1,*pmastload1;
+ 
++#include "local_bulk.h"
++extern void ccx_local_unchanged(int);
++extern void ccx_native_global_mesh(int nk,int ne0,int neq,const int *ipkon,
++                                   const int *kon,const char *lakon,
++                                   const int *nactdof,const double *co);
+ void mafillsmmain(double *co,ITG *nk,ITG *kon,ITG *ipkon,char *lakon,
+ 		  ITG *ne,ITG *nodeboun,ITG *ndirboun,double *xboun, 
+ 		  ITG *nboun,ITG *ipompc,ITG *nodempc,double *coefmpc, 
+@@ -82,17 +225,32 @@
+ 		  double *smscale,ITG *mscalmethod,char *set,ITG *nset,
+ 		  ITG *islavquadel,double *aut,ITG *irowt,ITG *jqt,
+ 		  ITG *mortartrafoflag,ITG *imastload,double *pmastload){
++  CCX_PROFILE_SCOPE("assembly_symmetric");
++
+ 
+   /* mafillsmmain = main program for MAtrix FILLing of the Stiffnes
+      Matrix */
+   
+   ITG i,j,mt=mi[1]+1;
++  int gpu_global_ready=0;
+       
+   /* variables for multithreading procedure */
+     
+   ITG sys_cpus,*ithread=NULL;
+   char *env,*envloc,*envsys;
+     
++  /* Publish the pre-contact mesh before either assembly path, or clear stale data. */
++  const char *global_mode=getenv("CCX_CPU_GLOBAL");
++  if(global_mode && (!strcmp(global_mode,"on") || !strcmp(global_mode,"test"))){
++    if(*nmethod==1 && *stiffness==1 && !ithermal[0] && !ithermal[1] && mi[1]==3 &&
++       !*nmpc && !*mortartrafoflag && neq[0]==neq[1] && neq[1]==neq[2] &&
++       *ne0>0 && *ne0<=*ne){
++      ccx_native_global_mesh(*nk,*ne0,neq[1],ipkon,kon,lakon,nactdof,co);
++    }else{
++      ccx_native_global_mesh(0,0,0,NULL,NULL,NULL,NULL,NULL);
++    }
++  }
++
+   num_cpus = 0;
+   sys_cpus=0;
+ 
+@@ -144,12 +302,32 @@
+   if(*ne<num_cpus) num_cpus=*ne;
+     
+   pthread_t tid[num_cpus];
++  int bulk=0;
++  const char *local=getenv("CCX_LOCAL_BULK");
++  if(local && !strcmp(local,"1") && *mortar==1 && *ne0>num_cpus &&
++     *ne>=*ne0 && *ne-*ne0<=8192 && *nmethod==1 && *stiffness==1 &&
++     !mass[0] && !mass[1] && !*buckling && !*coriolis && !*mortartrafoflag &&
++     !ithermal[0] && !ithermal[1] && !*nmpc && !*iprestr && !*nload && !*nbody &&
++     !*network && !*norien && !*ntrans && *iexpl<=1 && iperturb[0]!=1 && !iperturb[1] &&
++     neq[0]==neq[1] && neq[1]==neq[2] && nzs[1]==nzs[2]){
++     bulk=local_solid(*nk,*ne0,neq[1],nzs[2],mi,ipkon,kon,lakon,nactdof,co,ielmat,nelcon,
++                 xstiff,icol,jq,irow,ad,au,*nasym,iperturb[0],*intscheme,num_cpus,*istep);
++  }
++  if(local && !strcmp(local,"1"))fprintf(stderr,"[CCX-LOCAL-BULK] restored=%d solids=%d contacts=%d bytes=%llu flags=%d,%d,%d,%d,%d,%d,%d,%d\n",
++    bulk,*ne0,*ne-*ne0,(unsigned long long)bulk_copy.total,iperturb[0],iperturb[1],mi[0],mi[2],*mortar,ithermal[0],ithermal[1],*nmethod);
++  if(bulk==1){
++    *nzl=0;for(i=neq[1];i>=1;i--)if(icol[i-1]>0){*nzl=i;break;}
++    if(*rhsi==1)memset(fext,0,sizeof(double)*neq[1]);
++    ccx_local_begin(0,(int)*ne,(int)*stiffness);
++    ccx_local_unchanged(*ne0);
++    goto current_contacts;
++  }
+     
+   /* determining the element bounds in each thread */
+     
+   NNEW(neapar,ITG,num_cpus);
+   NNEW(nebpar,ITG,num_cpus);
+-  if((*nasym==0)||(*ithermal>1)){
++  if(!bulk && ((*nasym==0)||(*ithermal>1))){
+ 
+     /* symmetric mechanical calculations or
+        thermal/thermomechanical calculations:
+@@ -177,10 +355,34 @@
+     }
+   }
+ 
++  {
++    struct ccx_assembly_inputs ga = {
++      .element_limit=(*nasym==0)?*ne:*ne0,
++      .neq=neq[1],.nz=nzs[2],.nload=*nload,.nasym=*nasym,
++      .threads=num_cpus,.nactdof=nactdof,.jq=jq,.irow=irow,
++      .nea=neapar,.neb=nebpar,.ad=ad,.au=au
++    };
++    struct ccx_element_inputs a = {
++      .ne=*ne,.ne0=*ne0,.nk=*nk,.nmethod=*nmethod,.stiffness=*stiffness,
++      .mass0=mass[0],.mass1=mass[1],.buckling=*buckling,.coriolis=*coriolis,
++      .mortartrafo=*mortartrafoflag,.ithermal=ithermal[0],.iprestr=*iprestr,
++      .norien=*norien,.iexpl=*iexpl,.mi0=mi[0],.mi1=mi[1],.mi2=mi[2],
++      .iperturb0=iperturb[0],.iperturb1=iperturb[1],.kon=kon,.ipkon=ipkon,
++      .ielmat=ielmat,.ielorien=ielorien,.nelcon=nelcon,.lakon=lakon,
++      .co=co,.vold=vold,.sti=sti,.xstiff=xstiff,.assembly=&ga
++    };
++    ccx_element_prepare(&a);
++    gpu_global_ready=ccx_element_global_active();
++  }
+   /* allocating fields for mass and stiffness matrix */
+ 
+-  NNEW(ad1,double,num_cpus*neq[1]);
+-  NNEW(au1,double,(long long)num_cpus*nzs[2]);
++  NNEW(ad1,double,gpu_global_ready?1:(long long)num_cpus*neq[1]);
++  if(!gpu_global_ready && !*nmpc && ithermal[0]==0 && ithermal[1]==0 && *nmethod==1 &&
++     *stiffness==1 && !mass[0] && !mass[1] && !*buckling && !*coriolis && mi[1]==3 &&
++     !*network && !*mortartrafoflag && neq[0]==neq[1] && nzs[1]==nzs[2])
++    pack_build(0,*nk,*ne,neq[1],nzs[2],num_cpus,neapar,nebpar,ipkon,kon,lakon,nactdof,jq,irow);
++  au1=NULL;
++  if(!use_columns){ NNEW(au1,double,gpu_global_ready?1:(long long)num_cpus*nzs[2]); }
+ 
+   if(*rhsi==1){
+     NNEW(fext1,double,num_cpus*neq[1]);
+@@ -238,6 +440,7 @@
+   islavquadel1=islavquadel;aut1=aut;irowt1=irowt;jqt1=jqt;
+   mortartrafoflag1=mortartrafoflag;imastload1=imastload;pmastload1=pmastload; 
+ 
++
+   /* calculating the stiffness/mass */
+ 
+   /* the following message is suppressed for explicit (massless) dynamic
+@@ -249,6 +452,7 @@
+     
+   /* create threads and wait */
+     
++  ccx_local_begin(0,(int)*ne,(int)*stiffness);
+   NNEW(ithread,ITG,num_cpus);
+   for(i=0; i<num_cpus; i++)  {
+     ithread[i]=i;
+@@ -256,16 +460,27 @@
+   }
+   for(i=0; i<num_cpus; i++)
+     pthread_join(tid[i], NULL);
++  if(!bulk)ccx_local_end();
++
++  ccx_element_complete();
+     
+   SFREE(ithread);SFREE(neapar);SFREE(nebpar);
+ 
+   /* copying and accumulating the stiffnes and/or mass matrix 
+      for buckling the matrices have to be added*/
+ 
++
++  if(!gpu_global_ready) {
++  /* CCX_REDUCE_BEGIN reduce_symmetric_diagonal */
++  { CCX_PROFILE_SCOPE("reduce_symmetric_diagonal");
++  if(!ccx_cpu_reduce_blocked(ad,ad1,(size_t)neq[1],num_cpus,*buckling==1,
++                            ccx_reduction_threads(num_cpus),
++                            ccx_reduction_parallel((long long)neq[1]))){
+   if(*buckling!=1){
+ 
+     /* no buckling */
+ 
++    #pragma omp parallel for schedule(static) num_threads(ccx_reduction_threads(num_cpus)) private(j) if(ccx_reduction_parallel((long long)(neq[1])))
+     for(i=0;i<neq[1];i++){
+       ad[i]=ad1[i];
+     }
+@@ -273,22 +488,35 @@
+ 
+     /* buckling */
+ 
++    #pragma omp parallel for schedule(static) num_threads(ccx_reduction_threads(num_cpus)) private(j) if(ccx_reduction_parallel((long long)(neq[1])))
+     for(i=0;i<neq[1];i++){
+       ad[i]+=ad1[i];
+     }
+   }
+ 
++  #pragma omp parallel for schedule(static) num_threads(ccx_reduction_threads(num_cpus)) private(j) if(ccx_reduction_parallel((long long)(neq[1])))
+   for(i=0;i<neq[1];i++){
+     for(j=1;j<num_cpus;j++){
+       ad[i]+=ad1[i+j*neq[1]];
+     }
+   }
++  }
+   SFREE(ad1);
+-    
++  }
++  /* CCX_REDUCE_END reduce_symmetric_diagonal */
++    
++
++  /* CCX_REDUCE_BEGIN reduce_symmetric_offdiagonal */
++  { CCX_PROFILE_SCOPE("reduce_symmetric_offdiagonal");
++  if(use_columns)pack_sum(au,0,jq,neq[1],nzs[2],num_cpus,ccx_reduction_threads(num_cpus));
++  else if(!ccx_cpu_reduce_blocked(au,au1,(size_t)nzs[2],num_cpus,*buckling==1,
++                            ccx_reduction_threads(num_cpus),
++                            ccx_reduction_parallel((long long)nzs[2]))){
+   if(*buckling!=1){
+ 
+     /* no buckling */
+ 
++    #pragma omp parallel for schedule(static) num_threads(ccx_reduction_threads(num_cpus)) private(j) if(ccx_reduction_parallel((long long)(nzs[2])))
+     for(i=0;i<nzs[2];i++){
+       au[i]=au1[i];
+     }
+@@ -296,22 +524,34 @@
+ 
+     /* buckling */
+ 
++    #pragma omp parallel for schedule(static) num_threads(ccx_reduction_threads(num_cpus)) private(j) if(ccx_reduction_parallel((long long)(nzs[2])))
+     for(i=0;i<nzs[2];i++){
+       au[i]+=au1[i];
+     }
+   }
+ 
++  #pragma omp parallel for schedule(static) num_threads(ccx_reduction_threads(num_cpus)) private(j) if(ccx_reduction_parallel((long long)(nzs[2])))
+   for(i=0;i<nzs[2];i++){
+     for(j=1;j<num_cpus;j++){
+       au[i]+=au1[i+(long long)j*nzs[2]];
+     }
+   }
++  }
+   SFREE(au1);
++  }
++  /* CCX_REDUCE_END reduce_symmetric_offdiagonal */
++  } else { SFREE(ad1); SFREE(au1); }
++
+ 
+   if(*rhsi==1){
++
++  /* CCX_REDUCE_BEGIN reduce_external_force */
++  { CCX_PROFILE_SCOPE("reduce_external_force");
++    #pragma omp parallel for schedule(static) num_threads(ccx_reduction_threads(num_cpus)) private(j) if(ccx_reduction_parallel((long long)(neq[1])))
+     for(i=0;i<neq[1];i++){
+       fext[i]=fext1[i];
+     }
++    #pragma omp parallel for schedule(static) num_threads(ccx_reduction_threads(num_cpus)) private(j) if(ccx_reduction_parallel((long long)(neq[1])))
+     for(i=0;i<neq[1];i++){
+       for(j=1;j<num_cpus;j++){
+ 	fext[i]+=fext1[i+j*neq[1]];
+@@ -319,6 +559,8 @@
+     }
+     SFREE(fext1);
+   }
++  /* CCX_REDUCE_END reduce_external_force */
++  }
+ 
+   /* the heat capacity matrix and mass matrix must be treated
+      separately, since the mass matrix is no recalculated
+@@ -390,6 +632,30 @@
+     }
+   }
+   SFREE(nmethod1);
++  if(bulk<0 && *nmethod==1)save_solid(ad,au,neq[1],nzs[2]);
++current_contacts:
++  if(bulk){
++    if(*nmethod==1 && !*nasym && *ne>*ne0){
++      ITG nea=*ne0+1,neb=*ne;
++      FORTRAN(mafillsm,(co,nk,kon,ipkon,lakon,ne,nodeboun,ndirboun,xboun,
++          nboun,ipompc,nodempc,coefmpc,nmpc,nodeforc,ndirforc,xforc,nforc,
++          nelemload,sideload,xload,nload,xbody,ipobody,nbody,cgr,ad,
++          au,fext,nactdof,icol,jq,irow,neq,nzl,nmethod,
++          ikmpc,ilmpc,ikboun,ilboun,elcon,nelcon,rhcon,nrhcon,alcon,
++          nalcon,alzero,ielmat,ielorien,norien,orab,ntmat_,t0,t1,
++          ithermal,prestr,iprestr,vold,iperturb,sti,nzs,stx,adb,
++          aub,iexpl,plicon,nplicon,plkcon,nplkcon,xstiff,npmat_,dtime,
++          matname,mi,ncmat_,mass,stiffness,buckling,rhsi,intscheme,physcon,
++          shcon,nshcon,cocon,ncocon,ttime,time,istep,iinc,coriolis,
++          ibody,xloadold,reltime,veold,springarea,nstate_,xstateini,xstate,thicke,
++          integerglob,doubleglob,tieset,istartset,iendset,ialset,ntie,nasym,pslavsurf,
++          pmastsurf,mortar,clearini,ielprop,prop,ne0,fnext,&nea,&neb,
++          kscale,iponoeln,inoeln,network,smscale,mscalmethod,set,nset,islavquadel,
++          aut,irowt,jqt,mortartrafoflag,imastload,pmastload));
++    }
++    ccx_local_end();
++  }
++
+ 
+   /* taking point forces into account in fext */
+ 
+@@ -417,6 +683,9 @@
+ 
+   indexad=*i*neq1[1];
+   indexau=(long long)*i*nzs1[2];
++  /* Only the unchanged RHS loop runs in global-device assembly mode. */
++  if(ccx_element_global_active()){indexad=0;indexau=0;}
++
+     
+   if(*rhsi1==1){
+     indexfext=*i*neq1[1];
+@@ -435,12 +704,16 @@
+   nea=neapar[*i]+1;
+   neb=nebpar[*i]+1;
+ 
++  WorkerColumns *mapping=workers_map;
++  if(use_columns)mapping+=*i;
++  double *local_u=use_columns?mapping->au:&au1[indexau];
++  ITG *local_jq=use_columns?mapping->jq:jq1,*local_row=use_columns?mapping->rows:irow1;
+   FORTRAN(mafillsm,(co1,nk1,kon1,ipkon1,lakon1,ne1,nodeboun1,ndirboun1,
+ 		    xboun1,nboun1,
+ 		    ipompc1,nodempc1,coefmpc1,nmpc1,nodeforc1,ndirforc1,xforc1,
+ 		    nforc1,nelemload1,sideload1,xload1,nload1,xbody1,ipobody1,
+-		    nbody1,cgr1,&ad1[indexad],&au1[indexau],&fext1[indexfext],
+-		    nactdof1,icol1,jq1,irow1,neq1,nzl1,&nmethod1[*i],
++		    nbody1,cgr1,&ad1[indexad],local_u,&fext1[indexfext],
++		    nactdof1,icol1,local_jq,local_row,neq1,nzl1,&nmethod1[*i],
+ 		    ikmpc1,ilmpc1,ikboun1,ilboun1,elcon1,nelcon1,rhcon1,
+ 		    nrhcon1,alcon1,nalcon1,alzero1,ielmat1,
+ 		    ielorien1,norien1,orab1,ntmat1_,
+--- a/src/mastruct.c
++++ b/src/mastruct.c
+@@ -1,3 +1,5 @@
++/* Modified 2026-12-24 for the Windows CPU solver variant. */
++#include "ccx_phase_profile.h"
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -21,12 +23,122 @@
+ #include <string.h>
+ #include <pthread.h>
+ #include "CalculiX.h"
++#include "gpu_symbolic_host.h"
++/* CPU-only symbolic construction. Complete translational cliques only.
++ * Build one adjacency per NODE in two sweeps. Expand sorted unique neighbors
++ * straight into the final one-based lower triangle, never a list of DOF pairs. */
++static int ngcmp(const void*a,const void*b){return (*(const int*)a>*(const int*)b)-(*(const int*)a<*(const int*)b);}
++static int cpu_graph(int nk,int ne,const int *ipkon,const int *kon,const char *lakon,const int *act,
++ int *icol,int *jq,int **irow,int *neq,int *nzs,int nmethod,const int *thermal,const int *perturb,int nmpc,int network,int mortar,const int *mi,int iexpl,int iit,int cascade) {
++ const char*enabled=getenv("CCX_CPU_GRAPH");
++ if((enabled&&strcmp(enabled,"1"))||sizeof(ITG)!=4||nk<=0||ne<=0||nk>=INT_MAX/4||mi[1]!=3||
++ nmethod!=1||thermal[0]!=0||thermal[1]!=0||nmpc||network||iexpl>1||cascade||
++ neq[0]!=neq[1]||neq[1]!=neq[2]||neq[1]<=0||(mortar!=-2&&mortar!=1))return 0;
++ CCX_PROFILE_SCOPE("cpu_graph");
++ (void)perturb;(void)iit;
++ int n=neq[1],id=0,ok=0,*start=NULL,*ends=NULL,*list=NULL,*out=NULL,*cols=NULL,*ptr=NULL;
++ size_t bytes=0;
++ int nth=getenv("CCX_REDUCTION_THREADS")?atoi(getenv("CCX_REDUCTION_THREADS")):1;if(nth<1||nth>32)nth=1;
++ for(int i=0;i<nk;i++)for(int j=1;j<=3;j++)if(act[4*i+j]>0&&act[4*i+j]!=++id)return 0;
++ if(id!=n)return 0;
++ MEMORYSTATUSEX ms={0};ms.dwLength=sizeof(ms);
++ if(!GlobalMemoryStatusEx(&ms))return 0;
++ uint64_t cap=(ms.ullAvailPhys<ms.ullAvailPageFile?ms.ullAvailPhys:ms.ullAvailPageFile)/3;
++ if(cap>UINT64_C(2)*1024*1024*1024)cap=UINT64_C(2)*1024*1024*1024;
++ bytes=sizeof(int)*(2ull*nk+1+2ull*n+1);if(bytes>cap)return 0;
++ start=calloc((size_t)nk+1,sizeof(int));ends=calloc(nk,sizeof(int));if(!start||!ends)goto done;
++ for(int pass=0;pass<2;pass++){
++  int prev=-1,lastcount=0;
++  for(int e=0;e<ne;e++){
++   int offset=ipkon[e];if(offset<0)continue;
++   const char*tag=lakon+(size_t)e*8;
++   int count=0;
++   if(!memcmp(tag,"C3D8    ",8))count=8;
++   else if(!memcmp(tag,"C3D10   ",8))count=10;
++   else if(mortar==1&&!memcmp(tag,"ESPRNGC",7)&&offset>0){
++    count=kon[offset-1];if(count<1||count>20)goto done;
++    if(prev>=0&&lastcount==count&&!memcmp(kon+offset,kon+prev,(size_t)count*4))continue;
++    prev=offset;lastcount=count;
++   }else goto done;
++   if(offset>INT_MAX-count)goto done;
++   int nodes[20];
++   for(int i=0;i<count;i++){
++    int x=kon[offset+i];if(x<1||x>nk)goto done;
++    nodes[i]=x-1;
++   }
++   for(int i=0;i<count;i++)for(int j=i+1;j<count;j++){
++    int u=nodes[i],v=nodes[j];if(u==v)continue;
++    if(u>v){int x=u;u=v;v=x;}
++    if(!pass){if(start[u+1]>=INT_MAX-1)goto done;start[u+1]++;}
++    else {if(ends[u]>=start[u+1])goto done;list[ends[u]++]=v;}
++   }
++  }
++  if(!pass){
++   for(int i=0;i<nk;i++){if(start[i+1]>=INT_MAX-start[i])goto done;start[i+1]+=start[i];ends[i]=start[i];}
++   bytes+=(size_t)start[nk]*sizeof(int);if(bytes>cap||!start[nk])goto done;
++   list=malloc((size_t)start[nk]*sizeof(int));if(!list)goto done;
++  }
++ }
++ cols=calloc(n,sizeof(int));ptr=malloc(((size_t)n+1)*sizeof(int));if(!cols||!ptr)goto done;
++ int bad=0;
++ #pragma omp parallel for schedule(static) num_threads(nth) reduction(|:bad)
++ for(int i=0;i<nk;i++){
++  int b=start[i],end=ends[i];
++  if(end!=start[i+1]||end-b>INT_MAX/3-1){bad=1;continue;}
++  if(end-b>64)qsort(list+b,end-b,sizeof(int),ngcmp);
++  else for(int j=b+1;j<end;j++){
++   int x=list[j],k=j;while(k>b&&list[k-1]>x){list[k]=list[k-1];k--;}list[k]=x;
++  }
++  int last=-1,pos=b,cnt=0;
++  for(int j=b;j<end;j++){
++   int v=list[j];if(v==last)continue;
++   list[pos++]=v;last=v;
++   for(int k=1;k<=3;k++)cnt+=act[4*v+k]>0;
++  }
++  ends[i]=pos;
++  for(int j=3;j>=1;j--){int eq=act[4*i+j];if(eq>0)cols[eq-1]=cnt++;}
++ }
++ if(bad)goto done;
++ ptr[0]=1;for(int i=0;i<n;i++){if(cols[i]>INT_MAX-ptr[i])goto done;ptr[i+1]=ptr[i]+cols[i];}
++ int total=ptr[n]-1;
++ bytes+=(size_t)total*4;if(bytes>cap||total<=0)goto done;
++ int verify=getenv("CCX_SYMBOLIC_VERIFY")&&!strcmp(getenv("CCX_SYMBOLIC_VERIFY"),"1");
++ if(verify)out=malloc((size_t)total*sizeof(int));else { MNEW(out,int,total); }if(!out)goto done;
++ #pragma omp parallel for schedule(static) num_threads(nth) reduction(|:bad)
++ for(int i=0;i<nk;i++){
++  for(int j=1;j<=3;j++){
++   int eq=act[4*i+j];if(eq<=0)continue;
++   int pos=ptr[eq-1]-1;
++   for(int k=j+1;k<=3;k++){int t=act[4*i+k];if(t>0)out[pos++]=t;}
++   for(int t=start[i];t<ends[i];t++){
++    int v=list[t];for(int k=1;k<=3;k++){int q=act[4*v+k];if(q>0)out[pos++]=q;}
++   }
++   if(pos!=ptr[eq]-1)bad=1;
++  }
++ }
++ if(bad){if(!verify){SFREE(out);out=NULL;}goto done;}
++ fprintf(stderr,"[CCX-CPU-graph] nodes=%d neq=%d nz=%d workers=%d work_and_output_bytes=%llu\n",nk,n,total,nth,(unsigned long long)bytes);
++ if(verify){
++  if(ccx_symbolic_expected.jq)ExitProcess(224);
++  ccx_symbolic_expected=(ccx_symbolic_output){ptr,cols,out,total,bytes};
++  ccx_symbolic_expected_neq=n;ptr=cols=out=NULL;
++ }else{
++  memcpy(icol,cols,(size_t)n*sizeof(int));memcpy(jq,ptr,((size_t)n+1)*sizeof(int));
++  SFREE(*irow);*irow=out;out=NULL;nzs[0]=nzs[1]=nzs[2]=total;
++  printf(" CPU node adjacency, equations %d lower entries %d\n",n,total);ok=1;
++ }
++done:
++ free(start);free(ends);free(list);free(cols);free(ptr);free(out);return ok;
++}
++
+ 
+ #define min(a,b) ((a) <= (b) ? (a) : (b))
+ #define max(a,b) ((a) >= (b) ? (a) : (b))
+ 
+ static ITG *neq1,*irow1,*mast11,*jq1,kflag1,num_cpus;
+ 
++#include "local_graph.h"
++int local_contact_scope[4];
+ void mastruct(ITG *nk, ITG *kon, ITG *ipkon, char *lakon, ITG *ne,
+ 	      ITG *nodeboun, ITG *ndirboun, ITG *nboun, ITG *ipompc,
+ 	      ITG *nodempc, ITG *nmpc, ITG *nactdof, ITG *icol,
+@@ -36,6 +148,8 @@
+               ITG *iperturb, ITG *mi, ITG *mortar, char *typeboun,
+               char *labmpc, ITG *iit, ITG *icascade,ITG *network,
+               ITG *iexpl,ITG *ielmat,char *matname){
++  CCX_PROFILE_SCOPE("matrix_structure");
++
+ 
+   /* determines the structure of the thermo-mechanical matrices;
+      (i.e. the location of the nonzeros */
+@@ -324,8 +438,25 @@
+   
+   /* determining the subdiagonal nonzeros in the stiffness/mass matrix */
+ 
++  int local_graph=0;
++  if(local_contact_scope[0] && *mortar==1 && !*nmpc && !*icascade && *nmethod==1 &&
++     !*network && !ithermal[0] && !ithermal[1] && mi[1]==3 && *iexpl<=1){
++    local_graph=graph_check(*nk,*ne,local_contact_scope[1],local_contact_scope[2],local_contact_scope[3],
++      *nboun,ipkon,kon,lakon,nactdof,nodeboun,ndirboun,typeboun,neq,nzs,icol,jq,&irow,
++      0,*isolver,iperturb[0],iperturb[1],mi[2]);
++    if(local_graph==1){*irowp=irow;*mast1p=mast1;return;}
++  }
++  if(cpu_graph(*nk,*ne,ipkon,kon,lakon,nactdof,icol,jq,&irow,
++      neq,nzs,*nmethod,ithermal,iperturb,*nmpc,*network,*mortar,mi,*iexpl,*iit,*icascade)){
++    if(local_graph<0)graph_save(neq,nzs,icol,jq,irow);
++    *irowp=irow;
++    *mast1p=mast1;
++    return;
++  }
++
+   ifree=0;
+   nzs_=nzs[1];
++  if(!mast1){NNEW(mast1,ITG,nzs_);}
+   NNEW(next,ITG,nzs_);
+ 
+   /* determining the position of each nonzero matrix element in
+@@ -940,6 +1071,8 @@
+ 
+   SFREE(next);
+ 
++  ccx_gpu_symbolic_verify(icol,jq,irow,neq,nzs);
++  if(local_graph<0)graph_save(neq,nzs,icol,jq,irow);
+   *mast1p=mast1;
+   *irowp=irow;
+ 
+--- a/src/nodes.f
++++ b/src/nodes.f
+@@ -1,3 +1,4 @@
++! Modified 2026-12-24 for the Windows CPU solver variant.
+ !     
+ !     CalculiX - A 3-dimensional finite element program
+ !     Copyright (C) 1998-2026 Guido Dhondt
+@@ -128,7 +129,8 @@
+         call getnewline(inpc,textpart,istat,n,key,iline,ipol,inl,
+      &       ipoinp,inp,ipoinpc)
+         if((istat.lt.0).or.(key.eq.1)) return
+-        read(textpart(1)(1:10),'(i10)',iostat=istat) i
++        call ccx_read_i10(textpart(1)(1:10),
++     &         i,istat)
+         if(istat.gt.0) then
+           call inputerror(inpc,ipoinpc,iline,
+      &         "*NODE%",ier)
+@@ -143,7 +145,8 @@
+         elseif(n.eq.1) then
+           co(1,i)=0.d0
+         else
+-          read(textpart(2)(1:20),'(f20.0)',iostat=istat) co(1,i)
++          call ccx_read_f20(textpart(2)(1:20),
++     &         co(1,i),istat)
+           if(istat.gt.0) then
+             call inputerror(inpc,ipoinpc,iline,
+      &           "*NODE%",ier)
+@@ -160,7 +163,8 @@
+         if(n.le.2) then
+           co(2,i)=0.d0
+         else
+-          read(textpart(3)(1:20),'(f20.0)',iostat=istat) co(2,i)
++          call ccx_read_f20(textpart(3)(1:20),
++     &         co(2,i),istat)
+           if(istat.gt.0) then
+             call inputerror(inpc,ipoinpc,iline,
+      &           "*NODE%",ier)
+@@ -177,7 +181,8 @@
+         if(n.le.3) then
+           co(3,i)=0.d0
+         else
+-          read(textpart(4)(1:20),'(f20.0)',iostat=istat) co(3,i)
++          call ccx_read_f20(textpart(4)(1:20),
++     &         co(3,i),istat)
+           if(istat.gt.0) then
+             call inputerror(inpc,ipoinpc,iline,
+      &           "*NODE%",ier)
+--- a/src/nonlingeo.c
++++ b/src/nonlingeo.c
+@@ -1,3 +1,4 @@
++/* Modified 2026-12-24 for the Windows CPU solver variant. */
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -20,6 +21,7 @@
+ #include <math.h>
+ #include <stdlib.h>
+ #include "CalculiX.h"
++#include "../contact_capture.h"
+ #include "mortar.h"
+ #ifdef SPOOLES
+ #include "spooles.h"
+@@ -274,6 +276,119 @@
+ 
+   delcon=ctrl[53];alea=ctrl[54];
+ 
++  /* Experimental continuation for an initially unloaded mechanical step.
++     The existing checkconvergence path must restore kscale=1 before acceptance.
++     Final-field equivalence is an external acceptance check, not an assumption. */
++  {
++    const char *soft_start=getenv("CCX_CONTACT_SOFT_START");
++    if(soft_start && strcmp(soft_start,"0")!=0){
++      ITG soft_ties=0;
++      const char *unsupported=NULL;
++      if(strcmp(soft_start,"1")!=0){
++        unsupported="CCX_CONTACT_SOFT_START must be 0 or 1";
++      }else if((*istep!=1)||(*ttime!=0.)||(*nmethod!=1)||
++               (*mortar!=1)||(*ithermal>=2)||(*ithermal<0)||
++               (*iprestr!=0)||(*nintpoint!=0)||(mi[0]<1)||
++               (mi[1]<3)||(*nstate_<0)||(*ne<0)||(*nk<0)){
++        unsupported="requires first mechanical static face-contact step without prior contact/prestress history";
++      }else if((*ncmat_<3)||(*ntmat_<1)||(*nmat<1)||
++               !isfinite(ctrl[55])||(ctrl[55]<100.)||
++               (ctrl[55]>=101.)){
++        unsupported="requires existing kscalemax=100 and valid contact material dimensions";
++      }
++      if(!unsupported){
++        size_t soft_node;
++        ITG soft_dof;
++        for(soft_node=0;soft_node<(size_t)*nk && !unsupported;soft_node++){
++          for(soft_dof=1;soft_dof<=mi[1];soft_dof++){
++            if(vold[(size_t)mt*soft_node+soft_dof]!=0.){
++              unsupported="initial mechanical state is nonzero or nonfinite";
++              break;
++            }
++          }
++        }
++      }
++      if(!unsupported && *nstate_>0){
++        size_t soft_states=(size_t)*nstate_,soft_state;
++        if(soft_states>((size_t)-1)/(size_t)mi[0]){
++          unsupported="initial state size overflow";
++        }else{
++          soft_states*=(size_t)mi[0];
++          if(*ne>0 && soft_states>((size_t)-1)/(size_t)*ne){
++            unsupported="initial state size overflow";
++          }else{
++            soft_states*=(size_t)*ne;
++            if(soft_states && !xstate){
++              unsupported="initial material state is unavailable";
++            }else{
++              for(soft_state=0;soft_state<soft_states;soft_state++){
++                if(xstate[soft_state]!=0.){
++                  unsupported="initial material history is nonzero or nonfinite";
++                  break;
++                }
++              }
++            }
++          }
++        }
++      }
++      if(!unsupported){
++        ITG soft_tie;
++        for(soft_tie=0;soft_tie<*ntie;soft_tie++){
++          double material_tag,contact_type;
++          size_t material_offset;
++          ITG soft_material;
++          if(tieset[(size_t)soft_tie*243+80]!='C') continue;
++          material_tag=tietol[(size_t)soft_tie*4+1];
++          if(!isfinite(material_tag)||(material_tag<1.)||
++             (material_tag>=(double)*nmat+1.)){
++            unsupported="invalid active contact material";
++            break;
++          }
++          soft_material=(ITG)material_tag;
++          material_offset=((size_t)*ncmat_+1)*(size_t)*ntmat_*
++                          (size_t)(soft_material-1);
++          contact_type=elcon[material_offset+3];
++          if(!isfinite(contact_type)||(contact_type<2.)||
++             (contact_type>=3.)||
++             !isfinite(elcon[material_offset+2])||
++             (elcon[material_offset+2]<=0.)||
++             (nelcon[2*(soft_material-1)+1]!=1)){
++            unsupported="all active ties must use one-temperature linear penalty contact";
++            break;
++          }
++          if((*ncmat_>=7)&&
++             (!isfinite(elcon[material_offset+6])||
++              !isfinite(elcon[material_offset+7])||
++              (elcon[material_offset+6]<0.)||
++              (elcon[material_offset+7]<0.))){
++            unsupported="unsupported friction parameters";
++            break;
++          }
++          if((*ncmat_>=8)&&
++             (!isfinite(elcon[material_offset+8])||
++              (elcon[material_offset+8]!=0.))){
++            unsupported="contact damping is outside the experimental scope";
++            break;
++          }
++          soft_ties++;
++        }
++        if(!unsupported && soft_ties==0)
++          unsupported="no active linear face-contact ties";
++      }
++      if(unsupported){
++        fprintf(stderr,"*ERROR [CCX-contact-soft-start] %s\n",unsupported);
++        fflush(stderr);
++        exit(16);
++      }
++      kscale=100;
++      fprintf(stderr,"[CCX-contact-soft-start] event=begin kscale=%"
++              ITGFORMAT " active_ties=%" ITGFORMAT
++              " experimental=1 original_stiffness_required=1\n",
++              kscale,soft_ties);
++      fflush(stderr);
++    }
++  }
++
+   tinc=&timepar[0];
+   tper=&timepar[1];
+   tmin=&timepar[2];
+@@ -1844,6 +1959,7 @@
+ 	  /* determine the location of the slave integration
+ 	     points */
+ 
++	  ccx_contact_capture_dimensions(*nk,*ne,*nkon,*ifacecount);
+ 	  precontact(&ncont,ntie,tieset,nset,set,istartset,
+                      iendset,ialset,itietri,lakon,ipkon,kon,koncont,ne,
+                      cg,straight,co,vold,istep,&iinc,&iit,itiefac,
+--- a/src/pardiso.c
++++ b/src/pardiso.c
+@@ -1,3 +1,5 @@
++/* Modified 2026-12-24 for the Windows CPU solver variant. */
++#include "ccx_phase_profile.h"
+ /*     CalculiX - A 3-dimensional finite element program                   */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -22,6 +24,18 @@
+ #include <stdlib.h>
+ #include "CalculiX.h"
+ #include "pardiso.h"
++#include "ccx_csr_linear.h"
++#include "ccx_csr_cached.h"
++#include "ccx_csr_symmetric_cache.h"
++static CCXSymmetricCSRCache symmetric_csr_cache={0};
++static int symmetric_csr_cache_active=0;
++static CCXNativeCSRCache native_csr_cache = {0};
++static int native_csr_cache_active = 0, native_csr_exit_registered = 0;
++static void native_csr_cache_at_exit(void) {
++    ccx_native_csr_cache_clear(&native_csr_cache);
++    ccx_sym_clear(&symmetric_csr_cache);
++}
++
+ 
+ /* next line is for the simultaneous use of PARDISO and PaStiX */
+ 
+@@ -33,11 +47,29 @@
+ /* double dparm[64];  not used */
+ ITG mthread_mkl=0;
+ char envMKL[32];
++static unsigned int ccx_short_benchmark_factors = 0;
+ 
+ void pardiso_factor(double *ad, double *au, double *adb, double *aub, 
+ 		    double *sigma,ITG *icol, ITG *irow, 
+ 		    ITG *neq, ITG *nzs, ITG *symmetryflag, ITG *inputformat,
+ 		    ITG *jq, ITG *nzs3){
++  /* Explicit benchmark-only limit; ordinary analyses have no imposed limit. */
++  const char *bench_limit=getenv("CCX_BENCH_MAX_FACTORS");
++  if(bench_limit && *bench_limit) {
++    char *end=NULL;
++    long limit=strtol(bench_limit,&end,10);
++    if(!end || *end || limit<1 || limit>30) {
++      fprintf(stderr,"[CCX-benchmark] invalid maximum factor count\n");
++      exit(223);
++    }
++    if(ccx_short_benchmark_factors >= (unsigned int)limit) {
++      fprintf(stderr,"[CCX-benchmark] requested limit reached before next factorization: %ld\n",limit);
++      exit(223);
++    }
++    ++ccx_short_benchmark_factors;
++  }
++  CCX_PROFILE_SCOPE("pardiso_prepare_and_factor");
++
+ 
+   char *env;
+   /*  char env1[32]; */
+@@ -53,8 +85,16 @@
+     printf(" Factoring the system of equations using the unsymmetric pardiso solver\n");
+   }
+ 
+-  iparm[0]=0;
+-  iparm[1]=3;
++  /* Keep the installed LP64 guard contract (one-based CSR, FP64,
++     distinct RHS and solution). Never pass MKL output fields into a new analysis. */
++  memset(iparm,0,sizeof(iparm));
++  iparm[0]=1;
++  iparm[1]=2;
++  iparm[7]=2;
++  iparm[9]=(*symmetryflag==0)?8:13;
++  iparm[10]=iparm[12]=(*symmetryflag!=0);
++  iparm[17]=iparm[18]=-1;
++  iparm[20]=1;
+   /* set MKL_NUM_THREADS to min(CCX_NPROC_EQUATION_SOLVER,OMP_NUM_THREADS)
+      must be done once  */
+   if (mthread_mkl == 0) {
+@@ -81,6 +121,26 @@
+ 
+   for(i=0;i<64;i++){pt[i]=0;}
+ 
++  CCXPhaseScope csr_scope = ccx_phase_enter("pardiso_csr_prepare");
++  const char *csr_route = "other_format";
++  const char *native_cache_env = getenv("CCX_NATIVE_CSR_CACHE");
++  int native_cache_enabled = native_cache_env && !strcmp(native_cache_env, "1")
++      && *symmetryflag != 0 && *inputformat == 1;
++  const char *sym_cache_env=getenv("CCX_SYMMETRIC_CSR_CACHE");
++  int sym_cache_enabled=sym_cache_env && !strcmp(sym_cache_env,"1") &&
++      *symmetryflag==0 && *sigma==0.;
++  native_csr_cache_active = 0;
++  symmetric_csr_cache_active = 0;
++  if ((native_cache_enabled || sym_cache_enabled) && !native_csr_exit_registered) {
++    if (atexit(native_csr_cache_at_exit) == 0) native_csr_exit_registered = 1;
++    else {native_cache_enabled=0;sym_cache_enabled=0;}
++  }
++  if (!native_cache_enabled) ccx_native_csr_cache_clear(&native_csr_cache);
++  if (!sym_cache_enabled) ccx_sym_clear(&symmetric_csr_cache);
++
++  static unsigned long long csr_linear_calls = 0, csr_fallback_calls = 0;
++
++
+   if(*symmetryflag==0){
+ 
+     /* symmetric matrix; the subdiagonal entries are stored
+@@ -89,6 +149,14 @@
+ 
+     mtype=-2;
+       
++    int sym_reused=0;
++    if(sym_cache_enabled && ccx_sym_cached(&symmetric_csr_cache,*neq,*nzs,
++            icol,irow,ad,au,&pointers,&icolpardiso,&aupardiso,&sym_reused)) {
++      symmetric_csr_cache_active=1;
++      csr_route=sym_reused==2 ? "symmetric_exact_values_reused" :
++                sym_reused==1 ? "symmetric_exact_pattern_reused" : "symmetric_cached_built";
++      fprintf(stderr,"[CCX-symmetric-csr] reuse=%d n=%d nz=%d\n",sym_reused,(int)*neq,(int)*nzs);
++    } else {
+     ndim=*neq+*nzs;
+       
+     NNEW(pointers,ITG,*neq+1);
+@@ -121,6 +189,7 @@
+ 	icolpardiso[k]=i+1;
+ 	aupardiso[k]=ad[i]-*sigma*adb[i];
+       }
++    }
+     }
+   }else{
+ 
+@@ -199,6 +268,30 @@
+       SFREE(irowpardiso);
+ 
+     }else if(*inputformat==1){
++      int native_cache_reused = 0;
++      int linear_status = native_cache_enabled ?
++          ccx_native_csr_cached(&native_csr_cache, *neq, *nzs, *nzs3,
++              icol, irow, jq, ad, au, &pointers, &icolpardiso, &aupardiso,
++              &native_cache_reused) :
++          ccx_csr_linear(*neq, *nzs, *nzs3,
++              icol, irow, jq, ad, au, &pointers, &icolpardiso, &aupardiso);
++      native_csr_cache_active = linear_status == 1 &&
++          pointers == native_csr_cache.rowptr;
++      if (native_cache_enabled && linear_status == -1) {
++        fprintf(stderr, "[CCX-native-csr-cache] FATAL: CSR allocation failed; no legacy retry.\n");
++        fflush(stderr);
++        exit(EXIT_FAILURE);
++      }
++      mtype = 1;
++      if (linear_status == 1) {
++        csr_route = native_csr_cache_active ?
++            (native_cache_reused ? "native_exact_pattern_reused" : "native_exact_pattern_built") :
++            "linear";
++        ++csr_linear_calls;
++      } else {
++        csr_route = linear_status == -1 ? "legacy_allocation" : "legacy_structure";
++        ++csr_fallback_calls;
++
+ 	  
+       /* lower triangular matrix is stored column by column in
+ 	 au, followed by the upper triangular matrix row by row;
+@@ -294,10 +387,16 @@
+ 	pointers[i+1]=l;
+       }
+       pointers[0]=1;
++      }
+     }
+   }
+ 
+ /* next line is for the simulateous use of PARDISO and PaStiX */
++
++  ccx_phase_leave(&csr_scope);
++  fprintf(stderr, "[CCX-csr-conversion] route=%s linear_calls=%llu fallback_calls=%llu neq=%d nzs=%d\n",
++          csr_route, csr_linear_calls, csr_fallback_calls, *neq, *nzs);
++  fflush(stderr);
+ 
+   mkl_domain_set_num_threads(mthread_mkl,MKL_DOMAIN_PARDISO);
+   
+@@ -310,6 +409,8 @@
+ 
+ void pardiso_solve(double *b, ITG *neq,ITG *symmetryflag,ITG *inputformat,
+ 		   ITG *nrhs){
++  CCX_PROFILE_SCOPE("pardiso_solve");
++
+ 
+   ITG maxfct=1,mnum=1,phase=33,*perm=NULL,mtype,
+     msglvl=0,i,error=0;
+@@ -330,7 +431,7 @@
+       mtype=1;
+     }
+   }
+-  iparm[1]=3;
++  /* Ordering was selected during phase 11. Preserve it for phase 33. */
+   
+   /* pardiso_factor has been called before, MKL_NUM_THREADS=mthread_mkl is set*/
+ 
+@@ -349,6 +450,8 @@
+ }
+ 
+ void pardiso_cleanup(ITG *neq,ITG *symmetryflag,ITG *inputformat){
++  CCX_PROFILE_SCOPE("pardiso_cleanup");
++
+ 
+   ITG maxfct=1,mnum=1,phase=-1,*perm=NULL,nrhs=1,mtype,
+     msglvl=0,error=0;
+@@ -368,9 +471,17 @@
+ 		   pointers,icolpardiso,perm,&nrhs,iparm,&msglvl,
+                    b,x,&error));
+ 
+-  SFREE(icolpardiso);
+-  SFREE(aupardiso);
+-  SFREE(pointers);
++  if (native_csr_cache_active || symmetric_csr_cache_active) {
++    /* Bridge phase -1 has completed. Cache owns these buffers; global
++     * aliases must be detached before the next factor call / cache clear. */
++    icolpardiso = NULL; aupardiso = NULL; pointers = NULL;
++    native_csr_cache_active = 0;
++    symmetric_csr_cache_active = 0;
++  } else {
++    SFREE(icolpardiso);
++    SFREE(aupardiso);
++    SFREE(pointers);
++  }
+ 
+   return;
+ }
+--- a/src/precontact.c
++++ b/src/precontact.c
+@@ -1,3 +1,5 @@
++/* Modified 2026-12-24 for the Windows CPU solver variant. */
++#include "ccx_phase_profile.h"
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                     */
+ 
+@@ -20,89 +22,188 @@
+ #include <stdlib.h>
+ #include <time.h>
+ #include "CalculiX.h"
++#include "../contact_capture.h"
++#include "../contact_parallel.h"
++#include "../near_capture.h"
++
++
++#include <stdint.h>
++#include <string.h>
++
++/* Capacity is private to this call; the caller receives the same final
++ * requested allocation length as the legacy code. No numerical values,
++ * face ordering, or Fortran integration-point counters are changed. */
++typedef struct {
++    size_t capacity, last_requested, peak_capacity;
++    size_t face_requests, realloc_calls, pointer_moves;
++    int reserve_enabled;
++    CCXPhaseAccumulator timing;
++} CCXContactStorage;
++
++static void contact_storage_error(const char *message) {
++    fprintf(stderr, "[CCX-contact-storage] %s\n", message);
++    fflush(stderr);
++    exit(16);
++}
++
++static size_t contact_required_capacity(ITG nintpoint, ITG ntri) {
++    const size_t max_items = SIZE_MAX / sizeof(double);
++    size_t points, triangles;
++    if (nintpoint < 0 || ntri < 0)
++        contact_storage_error("Negative contact integration count");
++    points = (size_t)nintpoint;
++    triangles = (size_t)ntri;
++    if (points > max_items / 3 || triangles > (max_items / 3 - points) / 66)
++        contact_storage_error("Contact allocation size overflow");
++    /* Exactly the original required bound, evaluated without signed overflow. */
++    return 3 * (points + triangles * 66);
++}
++
++static double *contact_resize(double *buffer, size_t requested, CCXContactStorage *storage) {
++    CCXPhaseScope sample = ccx_phase_enter("contact_pslavsurf_realloc");
++    const uintptr_t previous_address = (uintptr_t)buffer;
++    double *next;
++    if (requested > SIZE_MAX / sizeof(double))
++        contact_storage_error("Contact allocation byte size overflow");
++    next = (double *)u_realloc(buffer, requested * sizeof(double),
++                               __FILE__, __LINE__, "pslavsurf");
++    if (requested != 0 && next == NULL)
++        contact_storage_error("Contact allocation failed");
++    ++storage->realloc_calls;
++    if ((uintptr_t)next != previous_address) ++storage->pointer_moves;
++    storage->capacity = requested;
++    if (requested > storage->peak_capacity) storage->peak_capacity = requested;
++    ccx_phase_accumulate(&storage->timing, &sample);
++    return next;
++}
++
++static double *contact_reserve(double *buffer, size_t required, CCXContactStorage *storage) {
++    size_t target, extra;
++    const size_t max_items = SIZE_MAX / sizeof(double);
++    const size_t max_extra = (64u * 1024u * 1024u) / sizeof(double);
++    ++storage->face_requests;
++    storage->last_requested = required;
++    if (!storage->reserve_enabled || required == 0)
++        return contact_resize(buffer, required, storage);
++    if (required <= storage->capacity) return buffer;
++    extra = storage->capacity / 2;
++    if (extra > max_extra) extra = max_extra;
++    target = storage->capacity > max_items - extra ? max_items : storage->capacity + extra;
++    if (target < required) target = required;
++    return contact_resize(buffer, target, storage);
++}
+ 
+ void precontact(ITG *ncont, ITG *ntie, char *tieset, ITG *nset, char *set,
+-		ITG *istartset, ITG *iendset, ITG *ialset, ITG *itietri,
+-		char *lakon, ITG *ipkon, ITG *kon, ITG *koncont, ITG *ne,
+-		double *cg, double *straight, double *co,double *vold,
+-		ITG *istep,ITG *iinc,ITG *iit,ITG *itiefac,
+-		ITG *islavsurf, ITG *islavnode, ITG *imastnode,
+-		ITG *nslavnode, ITG *nmastnode,ITG *imastop,ITG *mi,
+-		ITG *ipe, ITG *ime,double *tietol,
+-		ITG *nintpoint,double **pslavsurfp,double *xmastnor,double *cs,
+-		ITG *mcs,ITG *ics,double *clearini,ITG *nslavs){
++        ITG *istartset, ITG *iendset, ITG *ialset, ITG *itietri,
++        char *lakon, ITG *ipkon, ITG *kon, ITG *koncont, ITG *ne,
++        double *cg, double *straight, double *co,double *vold,
++        ITG *istep,ITG *iinc,ITG *iit,ITG *itiefac,
++        ITG *islavsurf, ITG *islavnode, ITG *imastnode,
++        ITG *nslavnode, ITG *nmastnode,ITG *imastop,ITG *mi,
++	ITG *ipe, ITG *ime,double *tietol,
++	ITG *nintpoint,double **pslavsurfp,double *xmastnor,double *cs,
++	ITG *mcs,ITG *ics,double *clearini,ITG *nslavs){
++  CCX_PROFILE_SCOPE("contact_setup");
++
+ 
+   /* authors: S. Rakotonanahary, S. Sitzmann and J. Hokkanen */
+ 
+-  ITG i,j,ntrimax,*nx=NULL,*ny=NULL,*nz=NULL,im,
+-    l,nstart,kflag,ntri,ii;
+-    
+-  double *xo=NULL,*yo=NULL,*zo=NULL,*x=NULL,*y=NULL,*z=NULL,
+-    *pslavsurf=NULL,*clearslavnode=NULL;
+-    
+-  pslavsurf=*pslavsurfp;
+-    
+-  /* update the location of the center of gravity of 
+-     the master triangles and the coefficients of their
+-     bounding planes */
+-    
+-  DMEMSET(xmastnor,0,3*nmastnode[*ntie],0.);
+-    
+-  FORTRAN(updatecontpen,(koncont,ncont,co,vold,
+-			 cg,straight,mi,imastnode,nmastnode,xmastnor,
+-			 ntie,tieset,nset,set,istartset,
+-			 iendset,ialset,ipkon,lakon,kon,cs,mcs,ics));
+-    
+-  /* determining the size of the auxiliary fields 
+-     (needed for the master triangle search for any
+-     given location on the slave faces */	
+-    
+-  ntrimax=0;	
+-  for(i=0;i<*ntie;i++){	    
+-    if(itietri[2*i+1]-itietri[2*i]+1>ntrimax)		
+-      ntrimax=itietri[2*i+1]-itietri[2*i]+1;  	
+-  }
+-    
+-  /* only at the start of a new step */
+-    
+-  if ((*istep==1)&&(*iinc==1)&&(*iit<=0)){	    
+-    NNEW(xo,double,ntrimax);	    
+-    NNEW(yo,double,ntrimax);	    
+-    NNEW(zo,double,ntrimax);	    
+-    NNEW(x,double,ntrimax);	    
+-    NNEW(y,double,ntrimax);	    
+-    NNEW(z,double,ntrimax);	   
+-    NNEW(nx,ITG,ntrimax);	   
+-    NNEW(ny,ITG,ntrimax);	    
++    ITG i,j,ntrimax,*nx=NULL,*ny=NULL,*nz=NULL,im,
++        l,nstart,kflag,ntri,ii;
++    
++    double *xo=NULL,*yo=NULL,*zo=NULL,*x=NULL,*y=NULL,*z=NULL,
++        *pslavsurf=NULL,*clearslavnode=NULL;
++    
++
++    CCXContactStorage storage = {0};
++    CCXPhaseAccumulator sort_timing = {"contact_master_sort_groups"};
++    CCXPhaseAccumulator integration_timing = {"contact_slave_integration"};
++    const char *reserve_mode = getenv("CCX_CONTACT_RESERVE");
++    storage.timing.name = "contact_pslavsurf_realloc";
++    storage.last_requested = 198;
++    storage.reserve_enabled = 1;
++    if (reserve_mode) {
++        if (strcmp(reserve_mode, "0") == 0) storage.reserve_enabled = 0;
++        else if (strcmp(reserve_mode, "1") != 0)
++            contact_storage_error("CCX_CONTACT_RESERVE must be 0 or 1");
++    }
++    pslavsurf=*pslavsurfp;
++    
++    /* update the location of the center of gravity of 
++       the master triangles and the coefficients of their
++       bounding planes */
++    
++    DMEMSET(xmastnor,0,3*nmastnode[*ntie],0.);
++    
++    { CCX_PROFILE_SCOPE("contact_update_geometry");
++FORTRAN(updatecontpen,(koncont,ncont,co,vold,
++			   cg,straight,mi,imastnode,nmastnode,xmastnor,
++			   ntie,tieset,nset,set,istartset,
++			   iendset,ialset,ipkon,lakon,kon,cs,mcs,ics));
++    }
++    
++    /* determining the size of the auxiliary fields 
++       (needed for the master triangle search for any
++	   given location on the slave faces */	
++    
++    ntrimax=0;	
++    for(i=0;i<*ntie;i++){	    
++	if(itietri[2*i+1]-itietri[2*i]+1>ntrimax)		
++	    ntrimax=itietri[2*i+1]-itietri[2*i]+1;  	
++    }
++    
++    /* only at the start of a new step */
++    
++    if ((*istep==1)&&(*iinc==1)&&(*iit<=0)){	    
++	NNEW(xo,double,ntrimax);	    
++	NNEW(yo,double,ntrimax);	    
++	NNEW(zo,double,ntrimax);	    
++	NNEW(x,double,ntrimax);	    
++	NNEW(y,double,ntrimax);	    
++	NNEW(z,double,ntrimax);	   
++	NNEW(nx,ITG,ntrimax);	   
++	NNEW(ny,ITG,ntrimax);	    
++	NNEW(nz,ITG,ntrimax);
++
++    NNEW(clearslavnode,double,3**nslavs);
++	    
++	{ CCX_PROFILE_SCOPE("contact_adjust_nodes");
++FORTRAN(adjustcontactnodes,(tieset,ntie,itietri,cg,straight,
++		co,vold,xo,yo,zo,x,y,z,nx,ny,nz,istep,iinc,iit,
++		mi,imastop,nslavnode,islavnode,set,nset,istartset,
++		iendset,ialset,tietol,clearini,clearslavnode,itiefac,
++                ipkon,kon,lakon,islavsurf));
++    }
++	    
++	SFREE(clearslavnode);
++	SFREE(xo);SFREE(yo);SFREE(zo);SFREE(x);SFREE(y);SFREE(z);SFREE(nx);	    
++	SFREE(ny);SFREE(nz);	    
++    }
++    
++    ccx_contact_capture_input(*ntie,*ncont,mi,tieset,itietri,itiefac,
++        ipkon,kon,lakon,koncont,co,vold,cg,straight,islavsurf,imastop,ipe,ime);
++    if (ccx_contact_parallel_integrate(*ntie,*ncont,mi,tieset,itietri,itiefac,
++        ipkon,kon,lakon,koncont,co,vold,cg,straight,islavsurf,imastop,ipe,ime,
++        nintpoint,&pslavsurf)) {
++        ccx_contact_capture_expected(*nintpoint,islavsurf,pslavsurf);
++        *pslavsurfp=pslavsurf;
++        return;
++    }
++
++    NNEW(xo,double,ntrimax);	
++    NNEW(yo,double,ntrimax);	
++    NNEW(zo,double,ntrimax);	
++    NNEW(x,double,ntrimax);	
++    NNEW(y,double,ntrimax);	
++    NNEW(z,double,ntrimax);	
++    NNEW(nx,ITG,ntrimax);	
++    NNEW(ny,ITG,ntrimax);	
+     NNEW(nz,ITG,ntrimax);
+-
+-    NNEW(clearslavnode,double,3**nslavs);
+-	    
+-    FORTRAN(adjustcontactnodes,(tieset,ntie,itietri,cg,straight,
+-				co,vold,xo,yo,zo,x,y,z,nx,ny,nz,istep,iinc,iit,
+-				mi,imastop,nslavnode,islavnode,set,nset,istartset,
+-				iendset,ialset,tietol,clearini,clearslavnode,itiefac,
+-				ipkon,kon,lakon,islavsurf));
+-	    
+-    SFREE(clearslavnode);
+-    SFREE(xo);SFREE(yo);SFREE(zo);SFREE(x);SFREE(y);SFREE(z);SFREE(nx);	    
+-    SFREE(ny);SFREE(nz);	    
+-  }
+-    
+-  NNEW(xo,double,ntrimax);	
+-  NNEW(yo,double,ntrimax);	
+-  NNEW(zo,double,ntrimax);	
+-  NNEW(x,double,ntrimax);	
+-  NNEW(y,double,ntrimax);	
+-  NNEW(z,double,ntrimax);	
+-  NNEW(nx,ITG,ntrimax);	
+-  NNEW(ny,ITG,ntrimax);	
+-  NNEW(nz,ITG,ntrimax);
+     
+   /* Calculating the location of the matched slave/master
+      integration points */
+     
+-  RENEW(pslavsurf,double,198);
++    pslavsurf = contact_resize(pslavsurf, 198, &storage);
+     
+   /* pointer of islavsurf into field pslavsurf and
+      pmastsurf */
+@@ -116,44 +217,75 @@
+ 	
+     /* only active contact ties are treated */
+ 	
+-    if(tieset[i*(81*3)+80]=='C'){		
+-      nstart=itietri[2*i]-1;		
+-      ntri=itietri[2*i+1]-nstart;		
+-      for(j=0;j<ntri;j++){		    
+-	xo[j]=cg[(nstart+j)*3];		    
+-	x[j]=xo[j];		   
+-	nx[j]=j+1;		    
+-	yo[j]=cg[(nstart+j)*3+1];		    
+-	y[j]=yo[j];		    
+-	ny[j]=j+1;		    
+-	zo[j]=cg[(nstart+j)*3+2];		    
+-	z[j]=zo[j];		    
+-	nz[j]=j+1;		
+-      }
+-      kflag=2;		
+-      FORTRAN(dsort,(x,nx,&ntri,&kflag));		
+-      FORTRAN(dsort,(y,ny,&ntri,&kflag));		
+-      FORTRAN(dsort,(z,nz,&ntri,&kflag));	
+-	    
+-      /* loop over all slave faces belonging to the tie */
+-	    
+-      for(l=itiefac[2*i];l<=itiefac[2*i+1];l++){
+-	RENEW(pslavsurf,double,3*(*nintpoint+ntri*66));		    
+-	FORTRAN(slavintpoints,(ntie,itietri,ipkon,kon,
+-			       lakon,straight,nintpoint,koncont,co,vold,
+-			       xo,yo,zo,x,y,z,nx,ny,nz,islavsurf,imastop,
+-			       mi,ncont,ipe,ime,pslavsurf,&ii,&l,&ntri));
+-      }
++	if(tieset[i*(81*3)+80]=='C'){		
++	    nstart=itietri[2*i]-1;		
++	    ntri=itietri[2*i+1]-nstart;		
++	    for(j=0;j<ntri;j++){		    
++		xo[j]=cg[(nstart+j)*3];		    
++		x[j]=xo[j];		   
++		nx[j]=j+1;		    
++		yo[j]=cg[(nstart+j)*3+1];		    
++		y[j]=yo[j];		    
++		ny[j]=j+1;		    
++		zo[j]=cg[(nstart+j)*3+2];		    
++		z[j]=zo[j];		    
++		nz[j]=j+1;		
++	    }
++	    kflag=2;		
++	    { CCXPhaseScope sample = ccx_phase_enter("contact_master_sort_groups");
++FORTRAN(dsort,(x,nx,&ntri,&kflag));		
++	    FORTRAN(dsort,(y,ny,&ntri,&kflag));		
++	    FORTRAN(dsort,(z,nz,&ntri,&kflag));
++            ccx_phase_accumulate(&sort_timing, &sample);
++            }	
++	    
++        ccx_near_capture_begin_group(ii,ntri,xo,yo,zo,x,y,z,nx,ny,nz);
++	    /* loop over all slave faces belonging to the tie */
++	    
++	    for(l=itiefac[2*i];l<=itiefac[2*i+1];l++){
++		pslavsurf = contact_reserve(pslavsurf, contact_required_capacity(*nintpoint, ntri), &storage);		    
++		{ CCXPhaseScope sample = ccx_phase_enter("contact_slave_integration");
++FORTRAN(slavintpoints,(ntie,itietri,ipkon,kon,
++			lakon,straight,nintpoint,koncont,co,vold,
++                        xo,yo,zo,x,y,z,nx,ny,nz,islavsurf,imastop,
++	        	mi,ncont,ipe,ime,pslavsurf,&ii,&l,&ntri));
++                ccx_phase_accumulate(&integration_timing, &sample);
++            }
++            if (*nintpoint < 0 || (size_t)*nintpoint > storage.capacity / 3 ||
++                (size_t)*nintpoint > storage.last_requested / 3)
++                contact_storage_error("Integration count exceeds original allocation bound");
++	    }	    
++        ccx_near_capture_end_group();
+     }else if(tieset[i*(81*3)+80]=='-'){
+       for(l=itiefac[2*i];l<=itiefac[2*i+1];l++){
+-	islavsurf[2*l+1]=islavsurf[2*l-1];
++        islavsurf[2*l+1]=islavsurf[2*l-1];
+       }
+-    }	
+-  }
+-  SFREE(xo);SFREE(yo);SFREE(zo);SFREE(x);SFREE(y);SFREE(z);SFREE(nx);	    
+-  SFREE(ny);SFREE(nz);
+-    
+-  *pslavsurfp=pslavsurf;
+-    
+-  return;
+-}
++	}	
++    }
++    SFREE(xo);SFREE(yo);SFREE(zo);SFREE(x);SFREE(y);SFREE(z);SFREE(nx);	    
++    SFREE(ny);SFREE(nz);
++    
++
++    /* Restore precisely the allocation length requested by the final legacy
++     * face call. Keep the initialized prefix and its logical length intact. */
++    if (storage.reserve_enabled && storage.capacity != storage.last_requested) {
++        if (*nintpoint < 0 || (size_t)*nintpoint > storage.last_requested / 3)
++            contact_storage_error("Final integration count exceeds legacy allocation bound");
++        pslavsurf = contact_resize(pslavsurf, storage.last_requested, &storage);
++    }
++    ccx_phase_emit_accumulator(&sort_timing);
++    ccx_phase_emit_accumulator(&integration_timing);
++    ccx_phase_emit_accumulator(&storage.timing);
++    fprintf(stderr, "[CCX-contact-storage] mode=%s face_requests=%llu realloc_calls=%llu pointer_moves=%llu peak_bytes=%llu final_bytes=%llu logical_points=%d\n",
++            storage.reserve_enabled ? "reserve" : "legacy",
++            (unsigned long long)storage.face_requests,
++            (unsigned long long)storage.realloc_calls,
++            (unsigned long long)storage.pointer_moves,
++            (unsigned long long)(storage.peak_capacity * sizeof(double)),
++            (unsigned long long)(storage.capacity * sizeof(double)), *nintpoint);
++    fflush(stderr);
++    ccx_contact_capture_expected(*nintpoint,islavsurf,pslavsurf);
++    *pslavsurfp=pslavsurf;
++    
++    return;
++}
+--- a/src/readinput.c
++++ b/src/readinput.c
+@@ -1,3 +1,5 @@
++/* Modified 2026-12-24 for the Windows CPU solver variant. */
++#include "ccx_phase_profile.h"
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -25,6 +27,8 @@
+ void readinput(char *jobnamec,char **inpcp,ITG *nline,ITG *nset,
+ 	       ITG *ipoinp,ITG **inpp,ITG **ipoinpcp,ITG *ithermal,
+                ITG *nuel,ITG *inp_size){
++  CCX_PROFILE_SCOPE("readinput");
++
+ 
+   /*   reads and stores the input deck in inpcp; determines the
+        number of sets  */
+--- a/src/remastruct.c
++++ b/src/remastruct.c
+@@ -1,3 +1,5 @@
++/* Modified 2026-12-24 for the Windows CPU solver variant. */
++#include "ccx_phase_profile.h"
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -36,6 +38,8 @@
+ 		ITG *network,ITG *itiefac,ITG *ne0,ITG *nkon0,ITG *nintpoint,
+ 		ITG *islavsurf,double *pmastsurf,char*tieset,ITG *ntie,
+ 		ITG *num_cpus,ITG *ielmat,char *matname){
++  CCX_PROFILE_SCOPE("matrix_restructure");
++
+ 
+   /* reconstructs the nonzero locations in the stiffness and mass
+      matrix after a change in MPC's */
+@@ -73,7 +77,7 @@
+   if(*iexpl<=1) printf(" Determining the structure of the matrix:\n\n");
+  
+   if(nzs[1]<10) nzs[1]=10;   
+-  NNEW(mast1,ITG,nzs[1]);
++  mast1=NULL;
+   NNEW(ipointer,ITG,mt**nk);
+ 
+   if(*mortar==1){
+@@ -97,12 +101,19 @@
+ 
+     //   printf(" Maximal possible contact elements = %d\n\n",netot-*ne0);
+     
++    extern int local_contact_scope[4];
++    const char *local_flag=getenv("CCX_LOCAL_GRAPH");
++    if(local_flag && !strcmp(local_flag,"1")){
++      local_contact_scope[0]=1;local_contact_scope[1]=*ne0;
++      local_contact_scope[2]=*nkon0;local_contact_scope[3]=*nintpoint;
++    }
+     mastruct(nk,kontot,ipkontot,lakontot,&netot,nodeboun,ndirboun,nboun,
+ 	     ipompc,nodempc,nmpc,nactdof,icol,jq,&mast1,&irow,isolver,neq,
+ 	     ikmpc,ilmpc,ipointer,nzs,nmethod,ithermal,
+ 	     ikboun,ilboun,iperturb,mi,mortar,typeboun,labmpc,
+ 	     iit,icascade,network,iexpl,ielmat,matname);
+     
++    local_contact_scope[0]=0;
+     SFREE(ipkontot);SFREE(kontot);SFREE(lakontot);
+     
+   }else{
+--- a/src/results.c
++++ b/src/results.c
+@@ -1,3 +1,5 @@
++/* Modified 2026-12-24 for the Windows CPU solver variant. */
++#include "ccx_phase_profile.h"
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -22,6 +24,8 @@
+ #include <pthread.h>
+ #include "CalculiX.h"
+ #include "mortar.h"
++#include "../ccx_results_host.h"
++typedef char ccx_results_itg32[(sizeof(ITG)==4)?1:-1];
+ 
+ static char *lakon1,*matname1,*sideload1;
+ 
+@@ -78,6 +82,8 @@
+ 	     ITG *irowt,ITG *jqt,ITG *mortartrafoflag,
+ 	     ITG *intscheme,double *physcon,double *dam,double *damn,
+ 	     ITG *iponoel){
++  CCX_PROFILE_SCOPE("results");
++
+ 
+   ITG intpointvarm,calcul_fn,calcul_f,calcul_qa,calcul_cauchy,ikin,
+     intpointvart,mt=mi[1]+1,i,j;
+@@ -221,6 +227,22 @@
+     irowt1=irowt;mortartrafoflag1=mortartrafoflag;intscheme1=intscheme;
+     physcon1=physcon;
+ 
++
++    /* resultsini has applied the current solution and constraints. */
++    {
++      struct ccx_results_inputs a = {
++        .ne=*ne,.ne0=*ne0,.nk=*nk,.nmethod=*nmethod,.ithermal=ithermal[0],
++        .iprestr=*iprestr,.mortartrafo=*mortartrafoflag,.icmd=*icmd,
++        .nener=*nener,.ikin=ikin,.mi0=mi[0],.mi1=mi[1],.mi2=mi[2],
++        .iperturb0=iperturb[0],.iperturb1=iperturb[1],.iout=*iout,
++        .norien=*norien,.ntmat=*ntmat_,.ncmat=*ncmat_,
++        .calcul_fn=calcul_fn,.calcul_cauchy=calcul_cauchy,.calcul_qa=calcul_qa,
++        .kon=kon,.ipkon=ipkon,.ielmat=ielmat,.ielorien=ielorien,
++        .nelcon=nelcon,.lakon=lakon,.co=co,.v=v,.elcon=elcon,
++        .stx=stx,.eme=eme,.eei=eei,.xstiff=xstiff
++      };
++      ccx_results_prepare(&a);
++    }
+     /* calculating the stresses */
+ 	
+     if(((*nmethod!=4)&&(*nmethod!=5))||((iperturb[0]>1)&&(*mscalmethod<0))){
+@@ -236,16 +258,25 @@
+     }
+     for(i=0; i<num_cpus; i++)
+       pthread_join(tid[i], NULL);
+-	
++
++    ccx_results_complete();
++	
++
++  /* CCX_REDUCE_BEGIN reduce_nodal_force */
++  { CCX_PROFILE_SCOPE("reduce_nodal_force");
++    #pragma omp parallel for schedule(static) num_threads(ccx_reduction_threads(num_cpus)) private(j) if(ccx_reduction_parallel((long long)(mt**nk)))
+     for(i=0;i<mt**nk;i++){
+       fn[i]=fn1[i];
+     }
++    #pragma omp parallel for schedule(static) num_threads(ccx_reduction_threads(num_cpus)) private(j) if(ccx_reduction_parallel((long long)(mt**nk)))
+     for(i=0;i<mt**nk;i++){
+       for(j=1;j<num_cpus;j++){
+ 	fn[i]+=fn1[i+j*mt**nk];
+       }
+     }
+-    SFREE(fn1);SFREE(ithread);SFREE(neapar);SFREE(nebpar);
++    SFREE(fn1);
++  }
++  /* CCX_REDUCE_END reduce_nodal_force */SFREE(ithread);SFREE(neapar);SFREE(nebpar);
+ 	
+     /* determine the internal force */
+ 
+--- a/src/resultsmech.f
++++ b/src/resultsmech.f
+@@ -1,3 +1,4 @@
++! Modified 2026-12-24 for the Windows CPU solver variant.
+ !
+ !     CalculiX - A 3-dimensional finite element program
+ !     Copyright (C) 1998-2026 Guido Dhondt
+@@ -34,6 +35,8 @@
+ !     points and the internal forces at the nodes
+ !     
+       implicit none
++      integer gpu_results,ccx_results_mode
++      external ccx_results_mode
+ !     
+       character*8 lakon(*),lakonl
+       character*80 amat,matname(*)
+@@ -368,6 +371,15 @@
+           enddo
+         endif
+ !     
++!     Install GPU fields after saving the previous nodal force in q.
++        gpu_results=ccx_results_mode(i)
++        if(gpu_results.eq.2) then
++          call ccx_results_apply(i,fn)
++          goto 9010
++        elseif(gpu_results.eq.1) then
++          call ccx_results_begin(i,fn)
++        endif
++!
+ !     calculating the forces for the contact elements
+ !     
+         if(mint3d.eq.0) then
+@@ -969,6 +981,10 @@
+      &           xthi,vthj,iorien)
+           endif
+ c          write(*,*) 'resultsmech4 ',i,jj,(stre(m1),m1=1,6)
++!
++          if(gpu_results.eq.1) then
++            call ccx_results_verify_ip(i,jj,eloc,stre,stiff)
++          endif
+ !     
+           if(((nmethod.ne.4).or.(iperturb(1).ne.0)).and.
+      &         (nmethod.ne.5).and.(icmd.ne.3)) then
+@@ -1243,10 +1259,18 @@
+             stx(4,jj,i)=ckl(2,1)
+             stx(5,jj,i)=ckl(3,1)
+             stx(6,jj,i)=ckl(3,2)
++            if(gpu_results.eq.1) then
++              call ccx_results_verify_cauchy(i,jj,stx(1,jj,i))
++            endif
+           endif
+ !     
+         enddo
+ !     
++        if(gpu_results.eq.1) then
++          call ccx_results_verify_force(i,fn)
++        endif
++ 9010   continue
++!
+ !     q contains the contributions to the nodal force in the nodes
+ !     belonging to the element at stake from other elements (elements
+ !     already treated). These contributions have to be
+--- a/src/slavintpoints.f
++++ b/src/slavintpoints.f
+@@ -1,3 +1,4 @@
++! Modified 2026-12-24 for the Windows CPU solver variant.
+ !
+ !     CalculiX - A 3-dimensional finite element program
+ !              Copyright (C) 1998-2026 Guido Dhondt
+@@ -25,6 +26,32 @@
+       subroutine slavintpoints(ntie,itietri,ipkon,kon,lakon,straight,
+      &     nintpoint,koncont,co,vold,xo,yo,zo,x,y,z,nx,ny,nz,
+      &     islavsurf,imastop,mi,ncont,ipe,ime,pslavsurf,i,l,ntri)
++!
++      implicit none
++      character*8 lakon(*)
++      integer ntie,nintpoint,imastop(3,*),ncont,itietri(2,ntie),
++     &  ipkon(*),kon(*),koncont(4,*),i,l,nx(*),ny(*),nz(*),
++     &  islavsurf(2,*),mi(*),
++     &  ipe(*),ime(4,*),ntri,iactiveline(2,3*ncont),
++     &  icovered(3*ncont)
++      real*8 straight(16,*),co(3,*),vold(0:mi(2),*),
++     &  xo(*),yo(*),zo(*),x(*),y(*),z(*),pslavsurf(3,*)
++      call slavintpointsws(ntie,itietri,ipkon,kon,
++     &     lakon,straight,nintpoint,
++     &     koncont,co,vold,xo,yo,zo,x,y,z,nx,ny,nz,
++     &     islavsurf,imastop,
++     &     mi,ncont,ipe,ime,pslavsurf,i,l,ntri,
++     &     iactiveline,icovered)
++!
++      return
++      end
++
++      subroutine slavintpointsws(ntie,itietri,ipkon,kon,
++     &     lakon,straight,nintpoint,
++     &     koncont,co,vold,xo,yo,zo,x,y,z,nx,ny,nz,
++     &     islavsurf,imastop,
++     &     mi,ncont,ipe,ime,pslavsurf,i,l,ntri,
++     &     iactiveline,icovered)
+ !
+ !     Author: Li, Yang; Rakotonanahary, Samoela; Sitzmann,Saskia
+ !
+@@ -50,6 +77,7 @@
+      &     pslavsurf(3,*),err,xquad(2,8),
+      &     xtri(2,6),xi,et,xsj2(3),xs2(3,2),shp2(7,8),anglesm
+ !
++      logical covered
+       data iflag /2/
+ !
+       data xquad /-1.d0,-1.d0,
+@@ -277,7 +305,9 @@
+ !        add master element to covered stack
+ !
+          call nident(icovered,ifacem,ncovered,id)
+-         if((id.ne.0).and.(icovered(id).eq.ifacem)) then
++         covered=.false.
++         if(id.gt.0) covered=(icovered(id).eq.ifacem)
++         if(covered) then
+ !
+ !     master element was already treated
+ !
+@@ -569,7 +599,9 @@
+ !     add master element to covered stack
+ !     
+          call nident(icovered,ifacem,ncovered,id)
+-         if((id.gt.0).and.(icovered(id).eq.ifacem)) then
++         covered=.false.
++         if(id.gt.0) covered=(icovered(id).eq.ifacem)
++         if(covered) then
+ !
+ !     master element was already treated
+ !
+--- a/src/springforc_f2f.f
++++ b/src/springforc_f2f.f
+@@ -1,3 +1,4 @@
++! Modified 2026-12-24 for the Windows CPU solver variant.
+ !     
+ !     CalculiX - A 3-dimensional finite element program
+ !     Copyright (C) 1998-2026 Guido Dhondt
+@@ -119,10 +120,11 @@
+ !     
+       xi=pmastsurf(1,igauss)
+       et=pmastsurf(2,igauss)
+-!     
+-!     determining the jacobian vector on the surface 
+-!     
+-      iflag=2
++!
++!     Shape values interpolate position; pmastsurf supplies the normal.
++!     Derivatives and the Jacobian are not consumed by this routine.
++!
++      iflag=1
+       if(nopem.eq.8) then
+         call shape8q(xi,et,pl,xsj2m,xs2m,shp2m,iflag)
+       elseif(nopem.eq.4) then
+--- a/src/springstiff_f2f.f
++++ b/src/springstiff_f2f.f
+@@ -1,3 +1,4 @@
++! Modified 2026-12-24 for the Windows CPU solver variant.
+ !
+ !     CalculiX - A 3-dimensional finite element program
+ !              Copyright (C) 1998-2026 Guido Dhondt
+@@ -31,12 +32,12 @@
+       integer i,j,imat,ncmat_,ntmat_,k,l,nope,iflag,
+      &  kode,niso,id,nplicon(0:ntmat_,*),npmat_,nelcon(2,*),
+      &  iperturb(*),nmethod,mi(*),ne0,nstate_,nasym,
+-     &  jfaces,igauss,nopem,nopes,nopep,kscale
++     &  jfaces,igauss,nopem,nopes,nopep,kscale,packetdone
+ !
+       real*8 xl(3,*),stiff(21),pproj(3),val,shp2m(7,9),
+      &  al(3),s(60,60),voldl(0:mi(2),*),pl(3,17),xn(3),
+      &  c1,c3,alpha,beta,elcon(0:ncmat_,ntmat_,*),xm(3),
+-     &  fpu(3,3),xi,et,fnl(3),
++     &  fpu(3,3),xi,et,fnl(3),shapeprod,
+      &  xs2(3,7),t1l,elconloc(*),plconloc(82),xk,stickslope,
+      &  xiso(20),yiso(20),plicon(0:2*npmat_,ntmat_,*),
+      &  springarea(2),t(3),tu(3,3),overlap,pres,dpresdoverlap,
+@@ -376,16 +377,26 @@
+          endif
+       endif
+ !     
++!     Preserve all current friction/history work above. A captured packet
++!     may defer only the dense expansion; the parent then defers scatter.
++      call ccx_contact_packet_emit(nopem,nopes,shp2m,shp2s,fpu,
++     &     nasym,nmethod,iperturb(1),packetdone)
++      if(packetdone.eq.1) return
++!
+ !     determining the stiffness matrix contributions
+ !
++!     Each entry keeps the original multiplication operand order.
++!     Hoist only the first product; no sums or state updates move.
++!     The innermost index follows Fortran column-major storage.
++!
+ !     dFkm/dUlm
+ !
+-      do k=1,nopem
+-         do i=1,3
+-             do l=1,nopem
+-               do j=1,3
+-                  s(i+(k-1)*3,j+(l-1)*3)=
+-     &                 shp2m(4,k)*shp2m(4,l)*fpu(i,j)
++      do l=1,nopem
++         do k=1,nopem
++            shapeprod=shp2m(4,k)*shp2m(4,l)
++            do j=1,3
++               do i=1,3
++                  s(i+(k-1)*3,j+(l-1)*3)=shapeprod*fpu(i,j)
+                enddo
+             enddo
+          enddo
+@@ -393,12 +404,12 @@
+ !
+ !     dFks/dUls
+ !
+-      do k=nopem+1,nopem+nopes
+-         do i=1,3
+-            do l=nopem+1,nopem+nopes
+-               do j=1,3
+-                  s(i+(k-1)*3,j+(l-1)*3)=shp2s(4,k-nopem)*
+-     &                                shp2s(4,l-nopem)*fpu(i,j)
++      do l=nopem+1,nopem+nopes
++         do k=nopem+1,nopem+nopes
++            shapeprod=shp2s(4,k-nopem)*shp2s(4,l-nopem)
++            do j=1,3
++               do i=1,3
++                  s(i+(k-1)*3,j+(l-1)*3)=shapeprod*fpu(i,j)
+                enddo
+             enddo
+          enddo
+@@ -406,12 +417,12 @@
+ !
+ !     dFkm/dUls
+ !
+-      do k=1,nopem
+-         do i=1,3
+-            do l=nopem+1,nopem+nopes
+-               do j=1,3
+-                  s(i+(k-1)*3,j+(l-1)*3)=-shp2s(4,l-nopem)*
+-     &                shp2m(4,k)*fpu(i,j)
++      do l=nopem+1,nopem+nopes
++         do k=1,nopem
++            shapeprod=-shp2s(4,l-nopem)*shp2m(4,k)
++            do j=1,3
++               do i=1,3
++                  s(i+(k-1)*3,j+(l-1)*3)=shapeprod*fpu(i,j)
+                enddo
+             enddo
+          enddo
+@@ -419,12 +430,12 @@
+ !
+ !     dFks/dUlm
+ !
+-      do k=nopem+1,nopem+nopes
+-         do i=1,3
+-            do l=1,nopem
+-               do j=1,3
+-                  s(i+(k-1)*3,j+(l-1)*3)=
+-     &                -shp2s(4,k-nopem)*shp2m(4,l)*fpu(i,j)
++      do l=1,nopem
++         do k=nopem+1,nopem+nopes
++            shapeprod=-shp2s(4,k-nopem)*shp2m(4,l)
++            do j=1,3
++               do i=1,3
++                  s(i+(k-1)*3,j+(l-1)*3)=shapeprod*fpu(i,j)
+                enddo
+             enddo
+          enddo
+--- a/src/tiedcontact.c
++++ b/src/tiedcontact.c
+@@ -1,3 +1,5 @@
++/* Modified 2026-12-24 for the Windows CPU solver variant. */
++#include "ccx_phase_profile.h"
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -30,6 +32,8 @@
+ 		 ITG *ithermal, double *co, double *vold, ITG *nef,
+ 		 ITG *nmpc_, ITG *mi, ITG *nk,ITG *istep,ITG *ikboun,
+ 		 ITG *nboun,char *kind1,char *kind2,char *jobnamef){
++  CCX_PROFILE_SCOPE("tied_contact");
++
+ 
+   char *labmpc=NULL;
+ 
+--- a/src/u_calloc.c
++++ b/src/u_calloc.c
+@@ -1,3 +1,4 @@
++/* Modified 2026-12-24 for the Windows CPU solver variant. */
+ 
+ /*     CalculiX - A 3-dimensional finite element program                   */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+@@ -19,6 +20,8 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include "CalculiX.h"
++#define CCXM_IMPLEMENTATION
++#include "ccx_memtrace.h"
+ 
+ int log_realloc=-1;
+ 
+@@ -31,14 +34,16 @@
+     /* allocating num elements of size bytes and initializing them to zero */
+ 
+   void *a;
+-  char *env;
++  const int ccxm_flags = ccxm_get_flags();
+ 
+   if(num==0){
+     a=NULL;
++    if(ccxm_flags & CCXM_TRACE) ccxm_event(CCXM_CALLOC, 0, NULL, 0, file, line, ptr_name, 1);
+     return(a);
+   }
+       
+   a=calloc(num,size);
++  if(ccxm_flags & CCXM_TRACE) ccxm_event(CCXM_CALLOC, 0, a, num * size, file, line, ptr_name, 0);
+   if(a==NULL){
+     printf(" *ERROR in u_calloc: error allocating memory\n");
+     printf("variable=%s, file=%s, line=%d, num=%ld, size=%ld\n",ptr_name,file,line,num,size);
+@@ -48,12 +53,7 @@
+     exit(16);
+   }
+   else {
+-    if(log_realloc==-1) {
+-      log_realloc=0;
+-      env=getenv("CCX_LOG_ALLOC");
+-      if(env) {log_realloc=atoi(env);}
+-    }      
+-    if(log_realloc==1) {
++    if(ccxm_flags & CCXM_LEGACY) {
+ 	printf("ALLOCATION of variable %s, file %s, line=%d, num=%ld, size=%ld, address= %ld\n",ptr_name,file,line,num,size,(long int)a);
+     }      
+     return(a);
+--- a/src/u_free.c
++++ b/src/u_free.c
+@@ -1,3 +1,4 @@
++/* Modified 2026-12-24 for the Windows CPU solver variant. */
+ 
+ /*     CalculiX - A 3-dimensional finite element program                   */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+@@ -19,6 +20,7 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include "CalculiX.h"
++#include "ccx_memtrace.h"
+ extern int log_realloc;
+ 
+ /*
+@@ -29,17 +31,14 @@
+ 
+     /* freeing a field with pointer ptr  */
+ 
+-  char *env;
++  const int ccxm_flags = ccxm_get_flags();
+ 
++  const uintptr_t ccxm_old = (uintptr_t)ptr;
++  if(ccxm_flags & CCXM_TRACE) ccxm_event(CCXM_FREE, ccxm_old, NULL, 0, file, line, ptr_name, ptr == NULL);
+   free(ptr);
+ 
+-  if(log_realloc==-1) {
+-      log_realloc=0;
+-      env=getenv("CCX_LOG_ALLOC");
+-      if(env) {log_realloc=atoi(env);}
+-  }      
+-  if(log_realloc==1) {
+-      printf("FREEING of variable %s, file %s, line=%d: oldaddress= %ld\n",ptr_name,file,line,(long int)ptr);
++  if(ccxm_flags & CCXM_LEGACY) {
++      printf("FREEING of variable %s, file %s, line=%d: oldaddress= %ld\n",ptr_name,file,line,(long int)ccxm_old);
+   }      
+   return NULL;
+ }
+--- a/src/u_malloc.c
++++ b/src/u_malloc.c
+@@ -1,3 +1,4 @@
++/* Modified 2026-12-24 for the Windows CPU solver variant. */
+ 
+ /*     CalculiX - A 3-dimensional finite element program                   */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+@@ -19,6 +20,7 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include "CalculiX.h"
++#include "ccx_memtrace.h"
+ extern int log_realloc;
+ 
+ //int log_realloc=-1;
+@@ -32,14 +34,16 @@
+     /* allocating size bytes  */
+ 
+   void *a;
+-  char *env;
++  const int ccxm_flags = ccxm_get_flags();
+ 
+   if(size==0){
+     a=NULL;
++    if(ccxm_flags & CCXM_TRACE) ccxm_event(CCXM_MALLOC, 0, NULL, 0, file, line, ptr_name, 1);
+     return(a);
+   }
+       
+   a=malloc(size);
++  if(ccxm_flags & CCXM_TRACE) ccxm_event(CCXM_MALLOC, 0, a, size, file, line, ptr_name, 0);
+   if(a==NULL){
+     printf("*ERROR in u_malloc: error allocating memory\n");
+     printf("variable=%s, file=%s, line=%d, size=%ld\n",ptr_name,file,line,size);
+@@ -49,14 +53,15 @@
+     exit(16);
+   }
+   else {
+-    if(log_realloc==-1) {
+-      log_realloc=0;
+-      env=getenv("CCX_LOG_ALLOC");
+-      if(env) {log_realloc=atoi(env);}
+-    }      
+-    if(log_realloc==1) {
++    if(ccxm_flags & CCXM_LEGACY) {
+ 	printf("ALLOCATION of variable %s, file %s, line=%d, size=%ld, address= %ld\n",ptr_name,file,line,size,(long int)a);
+     }      
+     return(a);
+   }
+ }
++
++/* Contact uses a fallible allocation before committing, preserve that behavior. */
++void ccx_note_contact_storage(double *p,size_t bytes){
++  if(ccxm_get_flags() & CCXM_TRACE)
++    ccxm_event(CCXM_MALLOC,0,p,bytes,"contact_parallel.cpp",0,"pslavsurf",0);
++}
+--- a/src/u_realloc.c
++++ b/src/u_realloc.c
+@@ -1,3 +1,4 @@
++/* Modified 2026-12-24 for the Windows CPU solver variant. */
+ 
+ /*     CalculiX - A 3-dimensional finite element program                   */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+@@ -19,6 +20,7 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include "CalculiX.h"
++#include "ccx_memtrace.h"
+ extern int log_realloc;
+ 
+ /*
+@@ -30,23 +32,21 @@
+     /* reallocating a field with pointer ptr to size bytes */
+ 
+   void *a;
+-  char *env;
++  const int ccxm_flags = ccxm_get_flags();
+ 
++  const uintptr_t ccxm_old = (uintptr_t)ptr;
++  if(ccxm_flags & CCXM_TRACE) ccxm_resize_begin();
+   a=realloc(ptr,size);
++  if(ccxm_flags & CCXM_TRACE) ccxm_event(CCXM_REALLOC, ccxm_old, a, size, file, line, ptr_name, 0);
+ 
+-  if(a==NULL && ptr!=NULL && size!=0){
++  if(a==NULL && ccxm_old!=0 && size!=0){
+     printf(" *ERROR in u_realloc: error allocating memory\n");
+-    printf("variable=%s, file=%s, line=%d, size(bytes)=%ld, oldaddress=%ld\n",ptr_name,file,line,size,(long int)ptr);
++    printf("variable=%s, file=%s, line=%d, size(bytes)=%ld, oldaddress=%ld\n",ptr_name,file,line,size,(long int)ccxm_old);
+     exit(16);
+   }
+   else {
+-    if(log_realloc==-1) {
+-      log_realloc=0;
+-      env=getenv("CCX_LOG_ALLOC");
+-      if(env) {log_realloc=atoi(env);}
+-    }      
+-    if(log_realloc==1) {
+-      printf("REALLOCATION of variable %s, file %s, line=%d: size(bytes)=%ld, oldaddress= %ld,address= %ld\n",ptr_name,file,line,size,(long int)ptr,(long int)a);
++    if(ccxm_flags & CCXM_LEGACY) {
++      printf("REALLOCATION of variable %s, file %s, line=%d: size(bytes)=%ld, oldaddress= %ld,address= %ld\n",ptr_name,file,line,size,(long int)ccxm_old,(long int)a);
+     }      
+     return(a);
+   }
+--- a/src/writeobj.f
++++ b/src/writeobj.f
+@@ -1,3 +1,4 @@
++! Modified 2026-12-24 for the Windows CPU solver variant.
+ !
+ !     CalculiX - A 3-dimensional finite element program
+ !              Copyright (C) 1998-2026 Guido Dhondt
+@@ -56,7 +57,7 @@
+       dd=0.d0
+       do j=1,ndesi
+          inode=nodedesi(j)
+-         dd=dd+dgdxglob(1,inode,i)**2
++         dd=dd+dgdxglob(1,INT(inode),i)**2
+       enddo
+       dd=dsqrt(dd)
+       write(5,'(3x,a16,e14.7,3x,e16.7,3x,a80)') objectset(1,i),g0(i),

@@ -1,0 +1,83 @@
+diff --git a/launcher/cpu_launcher.cpp b/launcher/cpu_launcher.cpp
+--- a/launcher/cpu_launcher.cpp
++++ b/launcher/cpu_launcher.cpp
+@@ -321,6 +321,33 @@
+ struct ConsoleEvidence {
+     unsigned verified = 0;
+     bool finished = false;
++    // The checked provider only issues PHASE after a successful oneMKL
++    // call. Require the full OOC sequence, positive file sizes and a
++    // verified solution before accepting each factorization.
++    bool ooc_valid = true;
++    unsigned analysis = 0, numeric = 0, files = 0, solutions = 0, released = 0;
++    void observe_ooc(std::string_view line) {
++        if (line.rfind("CPU_PARDISO PHASE ", 0) == 0) {
++            if (line.find(" error=0 iparm59=2 ") == line.npos) { ooc_valid=false; return; }
++            if (line.find(" phase=11 ") != line.npos && analysis==released) ++analysis;
++            else if (line.find(" phase=22 ") != line.npos && numeric<analysis) ++numeric;
++            else if (line.find(" phase=33 ") != line.npos && files>released) ++solutions;
++            else if (line.find(" phase=-1 ") != line.npos && files>released &&
++                     solutions==verified && verified>=files) ++released;
++            else ooc_valid=false;
++        } else if (line.rfind("CPU_PARDISO FACTORS ", 0) == 0) {
++            const auto count=line.find(" files="), bytes=line.find(" bytes=");
++            if (files<numeric && count!=line.npos && bytes!=line.npos &&
++                line.find_first_of("123456789",count+7)==count+7 &&
++                line.find_first_of("123456789",bytes+7)==bytes+7 &&
++                line.find(" mode=ssd")!=line.npos) ++files;
++            else ooc_valid=false;
++        }
++    }
++    bool complete_ooc() const {
++        return ooc_valid && analysis && analysis==numeric && numeric==files &&
++               files==released && solutions==verified;
++    }
+     std::string pending;
+     void read(const char* buffer, size_t length) {
+         pending.append(buffer, length);
+@@ -330,6 +357,7 @@
+             if (end == pending.npos) break;
+             auto line = trim(std::string_view(pending).substr(first, end - first));
+             if (line.rfind("CPU_PARDISO VERIFIED ", 0) == 0) ++verified;
++            observe_ooc(line);
+             if (line == "Job finished") finished = true;
+             first = end + 1;
+         }
+@@ -637,9 +665,17 @@
+         std::cerr << "[CPU] backend=checked_pardiso mode=" << fs::path(vars[L"CCX_CPU_PARDISO_MODE"]).u8string()
+                   << '\n' << std::flush;
+         NativeRoute route;
+-        const auto reason = route.choose(deck,vars,solver,commit_mib || mode==L"ssd" || !value(vars,L"CCX_CPU_PARDISO_MB").empty());
++        const auto reason = route.choose(deck,vars,solver,commit_mib || !value(vars,L"CCX_CPU_PARDISO_MB").empty());
+         if(!route.selected)
+             throw std::runtime_error(std::string("CalculiX 2.24 native route unavailable: ") + reason);
++        if (mode == L"ssd") {
++            // Honor every existing dispatcher admission check. The explicit
++            // OOC trial disables read optimizations and adds a conservative
++            // provider ceiling. The adapter also enforces its available
++            // memory, commit, scratch, free-space and file-lifecycle checks.
++            vars[L"CCX_CPU_SSD_MIN_READ"] = L"off";
++            vars[L"CCX_CPU_PARDISO_MB"] = L"2000";
++        }
+         if(deck.element_nodes!=10 || !deck.native.contact ||
+            explicit_limits || value(vars,L"CCX_CPU_GLOBAL")!=L"on")vars.erase(L"CCX_CPU_GLOBAL");
+         const auto& material=deck.native;
+@@ -734,6 +770,10 @@
+         ConsoleEvidence evidence;
+         const auto code = run(binary, &stage.path, L" -i " + quote(name), vars, &evidence, &history, commit_mib);
+         if (code) return static_cast<int>(code);
++        if (mode == L"ssd" && !evidence.complete_ooc()) {
++            std::cerr << "[CPU] Result not published. Missing SSD factor or phase evidence.\n";
++            return invalid_result;
++        }
+         if (!evidence.finished || !evidence.verified ||
+             !converged(stage.path / (name + L".sta"), deck.durations) ||
+             !closed_frd(stage.path / (name + L".frd"))) {
+@@ -772,6 +812,7 @@
+             const auto rc=run(binary,&replay.path,L" -i "+quote(name),
+                               settings,&retry,&retry_history,commit_mib);
+             if(rc)return static_cast<int>(rc);
++            if(mode==L"ssd" && !retry.complete_ooc())return invalid_result;
+             if(!retry.finished||!retry.verified||!converged(replay.path/(name+L".sta"),deck.durations)||
+                !closed_frd(replay.path/(name+L".frd")))return invalid_result;
+             publish(replay,work,name);

@@ -1,0 +1,17 @@
+{
+  "Flange": {
+    "sha256": "c2810abd23ff6be37b6ea4f9faf1d254db829bd35a7179342008c5af558e1e99"
+  },
+  "Beam": {
+    "sha256": "11d378abe90f605c53313fe73d17a9499237800d709eefb37e3f059d6d532824"
+  },
+  "Contact": {
+    "sha256": "37f3b71963243210d70d8dfbb31e782d7e678eb1a7c8d6e075d51f167e8d1432"
+  },
+  "Plate": {
+    "sha256": "05eee3486d8b9e2276e504429b980b4b41c6a7a1b1d10b86879c7f79424a5cd3"
+  },
+  "Flexure": {
+    "sha256": "b01bd7ee89a0f24cccc821ae71845a3e0b1bbc58263355fa9a7d3ca378c0db45"
+  }
+}
