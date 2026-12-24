@@ -1,4 +1,20 @@
-# CalculiX analysis up to 3.91× faster on CPU and up to 11.46× faster on V100!
+# CalculiX performance experiments for PrePoMax
+
+## New · CalculiX 2.24 CPU preview
+
+[**Download the 2.24 source and quick trial (ZIP)**](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/archive/refs/heads/ccx-2.24-precision.zip) · [Instructions and results](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/tree/9f0efd3d89c61af71c6fa18c008a184f0b1b3c2a) · [Changes since the first 2.24 experiment](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/compare/d799588fb91ca86a99630342a288d9b65133cd4f...9f0efd3d89c61af71c6fa18c008a184f0b1b3c2a)
+
+The CPU solver can now skip an expensive mixed-precision attempt on selected bending problems. Median solver time fell by 26% on LongBend and 29% on WideBend, while Beam took 5.5% longer. The comparison toggles the precheck in the same CPU build. [57 numerical comparisons on 34 models](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/tree/9f0efd3d89c61af71c6fa18c008a184f0b1b3c2a/precision) used stock CalculiX 2.24 with PARDISO as the accuracy reference.
+
+1. Extract the ZIP. **Open_results.html** lets you explore the saved runs offline in a browser.
+2. To run real solves on Windows x64, review the scripts, then double-click **Try_CPU_224.cmd** and select a clean PrePoMax 3.0.0 folder. This needs VS 2022 C++ tools, a Windows SDK, internet on first use and at least 4 GiB free disk. The script builds a private copy and compares three cases automatically.
+3. After PASS, open **Start_CPU_224_Precision.cmd** in the new work folder. Use **Repeat_Benchmark.cmd** to measure the two larger bending cases.
+
+The earlier [2.24 CPU and Tesla V100 study](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/tree/d799588fb91ca86a99630342a288d9b65133cd4f) remains available. The new quick trial is CPU-only. **The v1.2.0 installer below targets CalculiX 2.22.**
+
+---
+
+## CalculiX 2.22 · Analysis up to 3.91× faster on CPU and up to 11.46× faster on V100!
 
 [**Download PrePoMax_HighSpeed_Patch.exe for Windows x64**](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/download/v1.2.0/PrePoMax_HighSpeed_Patch.exe) · [Setup guide](installer/README.md) · [Release and checksums](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/releases/tag/v1.2.0) · [Installer tests](installer/validation.md)
 
