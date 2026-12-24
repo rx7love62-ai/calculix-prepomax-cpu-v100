@@ -1,0 +1,254 @@
+[
+  {
+    "fixed": {
+      "model": "LongBend",
+      "mode": "fixed",
+      "seconds": 2.484177500002261,
+      "decision": "disabled",
+      "reason": "no_precheck",
+      "backward_error": 1.3957896555064696e-16,
+      "retries": 1
+    },
+    "auto": {
+      "model": "LongBend",
+      "mode": "auto",
+      "seconds": 1.7558265999978175,
+      "decision": "fp64",
+      "reason": "projected_bending",
+      "backward_error": 1.659146193267379e-16,
+      "retries": 0
+    },
+    "comparison": {
+      "DISP": {
+        "count": 135201,
+        "peak": 0.0122856,
+        "max_abs": 9.999999999940612e-09
+      },
+      "STRESS": {
+        "count": 270402,
+        "peak": 0.368012,
+        "max_abs": 1.0000000000287557e-07
+      },
+      "FORC": {
+        "count": 135201,
+        "peak": 0.197578,
+        "max_abs": 6.41795e-12
+      },
+      "RF": {
+        "count": 3,
+        "peak": 0.187,
+        "max_abs": 1.2696497e-11
+      }
+    }
+  },
+  {
+    "auto": {
+      "model": "LongBend",
+      "mode": "auto",
+      "seconds": 1.872424900000624,
+      "decision": "fp64",
+      "reason": "projected_bending",
+      "backward_error": 1.659146193267379e-16,
+      "retries": 0
+    },
+    "fixed": {
+      "model": "LongBend",
+      "mode": "fixed",
+      "seconds": 2.427639800000179,
+      "decision": "disabled",
+      "reason": "no_precheck",
+      "backward_error": 1.3957896555064696e-16,
+      "retries": 1
+    },
+    "comparison": {
+      "DISP": {
+        "count": 135201,
+        "peak": 0.0122856,
+        "max_abs": 9.999999999940612e-09
+      },
+      "STRESS": {
+        "count": 270402,
+        "peak": 0.368012,
+        "max_abs": 1.0000000000287557e-07
+      },
+      "FORC": {
+        "count": 135201,
+        "peak": 0.197578,
+        "max_abs": 6.41795e-12
+      },
+      "RF": {
+        "count": 3,
+        "peak": 0.187,
+        "max_abs": 1.2696497e-11
+      }
+    }
+  },
+  {
+    "fixed": {
+      "model": "LongBend",
+      "mode": "fixed",
+      "seconds": 2.472948100003123,
+      "decision": "disabled",
+      "reason": "no_precheck",
+      "backward_error": 1.3957896555064696e-16,
+      "retries": 1
+    },
+    "auto": {
+      "model": "LongBend",
+      "mode": "auto",
+      "seconds": 1.7539000000033411,
+      "decision": "fp64",
+      "reason": "projected_bending",
+      "backward_error": 1.659146193267379e-16,
+      "retries": 0
+    },
+    "comparison": {
+      "DISP": {
+        "count": 135201,
+        "peak": 0.0122856,
+        "max_abs": 9.999999999940612e-09
+      },
+      "STRESS": {
+        "count": 270402,
+        "peak": 0.368012,
+        "max_abs": 1.0000000000287557e-07
+      },
+      "FORC": {
+        "count": 135201,
+        "peak": 0.197578,
+        "max_abs": 6.41795e-12
+      },
+      "RF": {
+        "count": 3,
+        "peak": 0.187,
+        "max_abs": 1.2696497e-11
+      }
+    }
+  },
+  {
+    "fixed": {
+      "model": "WideBend",
+      "mode": "fixed",
+      "seconds": 3.3468993000060436,
+      "decision": "disabled",
+      "reason": "no_precheck",
+      "backward_error": 1.6032370394130684e-16,
+      "retries": 1
+    },
+    "auto": {
+      "model": "WideBend",
+      "mode": "auto",
+      "seconds": 2.287650800004485,
+      "decision": "fp64",
+      "reason": "projected_bending",
+      "backward_error": 1.6032370398514059e-16,
+      "retries": 0
+    },
+    "comparison": {
+      "DISP": {
+        "count": 146583,
+        "peak": 0.00545157,
+        "max_abs": 9.999999999940612e-09
+      },
+      "STRESS": {
+        "count": 293166,
+        "peak": 0.480776,
+        "max_abs": 1.000000000001e-06
+      },
+      "FORC": {
+        "count": 146583,
+        "peak": 0.182265,
+        "max_abs": 1.0000000000287557e-07
+      },
+      "RF": {
+        "count": 3,
+        "peak": 0.549,
+        "max_abs": 7.4920075e-12
+      }
+    }
+  },
+  {
+    "auto": {
+      "model": "WideBend",
+      "mode": "auto",
+      "seconds": 2.2681664999981876,
+      "decision": "fp64",
+      "reason": "projected_bending",
+      "backward_error": 1.2447492545661284e-16,
+      "retries": 0
+    },
+    "fixed": {
+      "model": "WideBend",
+      "mode": "fixed",
+      "seconds": 3.34128139999666,
+      "decision": "disabled",
+      "reason": "no_precheck",
+      "backward_error": 1.483741111451871e-16,
+      "retries": 1
+    },
+    "comparison": {
+      "DISP": {
+        "count": 146583,
+        "peak": 0.00545157,
+        "max_abs": 9.99999999987899e-15
+      },
+      "STRESS": {
+        "count": 293166,
+        "peak": 0.480776,
+        "max_abs": 9.999999999940612e-09
+      },
+      "FORC": {
+        "count": 146583,
+        "peak": 0.182265,
+        "max_abs": 6.02255e-12
+      },
+      "RF": {
+        "count": 3,
+        "peak": 0.549,
+        "max_abs": 2.9889216000000003e-12
+      }
+    }
+  },
+  {
+    "fixed": {
+      "model": "WideBend",
+      "mode": "fixed",
+      "seconds": 3.2631611000033445,
+      "decision": "disabled",
+      "reason": "no_precheck",
+      "backward_error": 1.4936991059238819e-16,
+      "retries": 1
+    },
+    "auto": {
+      "model": "WideBend",
+      "mode": "auto",
+      "seconds": 2.3623122999997577,
+      "decision": "fp64",
+      "reason": "projected_bending",
+      "backward_error": 1.6131950332410898e-16,
+      "retries": 0
+    },
+    "comparison": {
+      "DISP": {
+        "count": 146583,
+        "peak": 0.00545157,
+        "max_abs": 9.999999999940612e-09
+      },
+      "STRESS": {
+        "count": 293166,
+        "peak": 0.480776,
+        "max_abs": 1.0000000000287557e-06
+      },
+      "FORC": {
+        "count": 146583,
+        "peak": 0.182265,
+        "max_abs": 1.0000000000287557e-07
+      },
+      "RF": {
+        "count": 3,
+        "peak": 0.549,
+        "max_abs": 3.266567e-11
+      }
+    }
+  }
+]

@@ -1,0 +1,128 @@
+[
+  {
+    "fixed": {
+      "model": "LongTaper",
+      "mode": "fixed",
+      "seconds": 1.1643473000003723,
+      "decision": "disabled",
+      "reason": "no_precheck",
+      "backward_error": 1.420244681039031e-16,
+      "retries": 1
+    },
+    "auto": {
+      "model": "LongTaper",
+      "mode": "auto",
+      "seconds": 0.6644544000009773,
+      "decision": "fp64",
+      "reason": "projected_bending",
+      "backward_error": 1.234995374597015e-16,
+      "retries": 0
+    },
+    "comparison": {
+      "DISP": {
+        "count": 42420,
+        "peak": 0.0159312,
+        "max_abs": 1.0000000000157452e-09
+      },
+      "STRESS": {
+        "count": 84840,
+        "peak": 0.257713,
+        "max_abs": 9.999999999940612e-09
+      },
+      "FORC": {
+        "count": 42420,
+        "peak": 0.166536,
+        "max_abs": 4.56991e-12
+      },
+      "RF": {
+        "count": 3,
+        "peak": 0.14,
+        "max_abs": 6.649723e-12
+      }
+    }
+  },
+  {
+    "fixed": {
+      "model": "ShortTaper",
+      "mode": "fixed",
+      "seconds": 0.41326999999728287,
+      "decision": "disabled",
+      "reason": "no_precheck",
+      "backward_error": 6.56324182279113e-17,
+      "retries": 0
+    },
+    "auto": {
+      "model": "ShortTaper",
+      "mode": "auto",
+      "seconds": 0.41087770000012824,
+      "decision": "mixed",
+      "reason": "projected_bending",
+      "backward_error": 6.56324182279113e-17,
+      "retries": 0
+    },
+    "comparison": {
+      "DISP": {
+        "count": 42420,
+        "peak": 4.04985e-05,
+        "max_abs": 0
+      },
+      "STRESS": {
+        "count": 84840,
+        "peak": 0.0231706,
+        "max_abs": 0
+      },
+      "FORC": {
+        "count": 42420,
+        "peak": 0.0231268,
+        "max_abs": 0
+      },
+      "RF": {
+        "count": 3,
+        "peak": 0.14,
+        "max_abs": 0
+      }
+    }
+  },
+  {
+    "fixed": {
+      "model": "Axial",
+      "mode": "fixed",
+      "seconds": 0.42405499999586027,
+      "decision": "disabled",
+      "reason": "no_precheck",
+      "backward_error": 1.7091990013555516e-16,
+      "retries": 0
+    },
+    "auto": {
+      "model": "Axial",
+      "mode": "auto",
+      "seconds": 0.4156793000001926,
+      "decision": "default",
+      "reason": "weak_projection",
+      "backward_error": 1.7091990013555516e-16,
+      "retries": 0
+    },
+    "comparison": {
+      "DISP": {
+        "count": 42420,
+        "peak": 1.50502e-06,
+        "max_abs": 0
+      },
+      "STRESS": {
+        "count": 84840,
+        "peak": 0.00409422,
+        "max_abs": 0
+      },
+      "FORC": {
+        "count": 42420,
+        "peak": 0.00122223,
+        "max_abs": 0
+      },
+      "RF": {
+        "count": 3,
+        "peak": 0.14,
+        "max_abs": 0
+      }
+    }
+  }
+]

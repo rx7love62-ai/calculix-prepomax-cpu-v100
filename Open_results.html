@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>CalculiX 2.24 | CPU precision selector</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f5f1;color:#102936;font:16px/1.5 system-ui;margin:0 auto;max-width:950px;padding:4vw}
+h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.04em;line-height:1.1;margin:12px 0}h2{font-size:19px;margin:0 0 14px}
+header{font:bold 13px ui-monospace,monospace;letter-spacing:.11em;color:#17685c}select,button{font:inherit;border:1px solid #99aaa9;border-radius:6px;padding:.45em .8em;background:white;color:inherit;cursor:pointer}button{background:#12333e;color:white}
+section{background:white;border:1px solid #d9e1dd;border-radius:14px;padding:clamp(16px,3vw,30px);margin-top:20px}
+input{width:100%;accent-color:#00796a}output{color:#136155;font-weight:bold}small{display:block;color:#455d68;font-size:14px}b,span{font-variant-numeric:tabular-nums}aside{border-left:4px solid #e1a451;padding-left:14px;margin:16px 0}label{font-weight:600}p{margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.bar{height:14px;border-radius:3px;background:#668197;margin:5px 0 14px}#b2{background:#008571}
+#effect{font-weight:bold;font-size:22px}#choice{background:#e9f5ef;border-radius:6px;padding:10px;margin:12px 0}
+@media(max-width:660px){.grid{display:block}section{margin-top:12px}}
+</style>
+<header>CALCULIX 2.24 &nbsp; / &nbsp; INDEPENDENT CPU PREVIEW</header>
+<h1>When should the solver skip mixed precision?</h1>
+<p>Explore 34 measured models offline. Change the decision threshold and replay the last selection step on saved matrix projections. Timings always show the original measurements.</p>
+<aside>For real solves, run <b>Try_CPU_224.cmd</b> on Windows x64. This page performs no finite element analysis and makes no network requests.</aside>
+<label>Model &nbsp; <select id="model"></select></label>
+<div class="grid">
+<section><h2>Solver time</h2><div id="bars">
+<span id="t1"></span><div class="bar" id="b1"></div>
+<span id="t2"></span><div class="bar" id="b2"></div>
+<p id="effect"></p></div>
+<small id="samples"></small>
+<p>Same CPU binary, 16 threads. Fixed disables the precheck. Auto enables it. Both retain the residual guard.</p>
+<hr><h2>Output difference vs stock 2.24</h2>
+<p id="err"></p><small>Largest exported component difference in auto runs divided by the stock field peak. These are numerical comparisons, not estimates of physical error.</small>
+</section>
+<section><h2>Decision replay</h2><p id="observed"></p>
+<small id="why"></small><p id="values"></p>
+<label for="gate">Amplification threshold <output id="power"></output></label>
+<input id="gate" type="range" min="14" max="30" value="21" step="1">
+<small>Direct FP64 requires amplification at or above the threshold and a projected Ritz value at or below 2⁻²⁰. The measured threshold was 2²¹.</small>
+<div id="choice" aria-live="polite"></div><button id="reset">Restore measured threshold</button>
+<p><small>A different selection does not predict a new time or a successful solve. Hollow and Rod120 needed an FP64 retry even with the precheck.</small></p>
+</section></div>
+<p><small>Ryzen 9 3950X · Windows x64 · No GPU solves · AI-assisted implementation and analysis. See precision/README.md and precision/trials.csv for methods and individual runs.</small></p>
+<script>
+const D={"Beam":{"fixed":[42.403593,41.49158],"auto":[46.709638,41.814908],"decision":"mixed","reason":"projected_bending","ritz":3.80746695857e-07,"amp":337458.361046,"u":0,"s":6.853070175179155e-05,"retries":0},"LongBend":{"fixed":[2.50289,2.422844,2.449695],"auto":[1.795594,1.805203,1.80842],"decision":"fp64","reason":"projected_bending","ritz":4.19143984055e-09,"amp":24193227.7045,"u":0.0008139610600980506,"s":0.00027173026966539134,"retries":0},"WideBend":{"fixed":[3.160481,3.255783,3.10404],"auto":[2.264708,2.23269,2.227655],"decision":"fp64","reason":"projected_bending","ritz":1.56666820806e-08,"amp":18155018.8181,"u":0.00018343339624989888,"s":0.00020799707140721577,"retries":0},"Contact":{"fixed":[],"auto":[],"decision":"excluded","reason":"other_route","ritz":0.0,"amp":0.0,"u":1.3420909239596768e-08,"s":1.2566129255566867e-06,"retries":0},"Flange":{"fixed":[],"auto":[],"decision":"mixed","reason":"projected_bending","ritz":0.00637058016921,"amp":6.18011430324,"u":1.6887299230013967e-07,"s":5.396857949457107e-08,"retries":0},"Flexure":{"fixed":[],"auto":[],"decision":"excluded","reason":"other_route","ritz":0.0,"amp":0.0,"u":0,"s":1.1017401986754391e-08,"retries":0},"Plate":{"fixed":[],"auto":[],"decision":"default","reason":"no_context","ritz":0.0,"amp":0.0,"u":4.0000000002798214e-07,"s":2.006601719689268e-09,"retries":0},"Rod120":{"fixed":[],"auto":[],"decision":"mixed","reason":"projected_bending","ritz":1.20401380734e-07,"amp":1659518.49366,"u":8.480685239960611e-07,"s":4.771333826508365e-05,"retries":1},"Rod144":{"fixed":[],"auto":[],"decision":"fp64","reason":"projected_bending","ritz":6.33803681854e-08,"amp":2498953.32765,"u":4.920388120142356e-07,"s":4.051190847525578e-06,"retries":0},"Rod168":{"fixed":[],"auto":[],"decision":"fp64","reason":"projected_bending","ritz":3.62422394814e-08,"amp":4497194.59668,"u":3.1079548103438724e-06,"s":3.5305872425550897e-06,"retries":0},"Rod192":{"fixed":[],"auto":[],"decision":"fp64","reason":"projected_bending","ritz":2.21183299447e-08,"amp":7536500.13786,"u":2.0894405941026484e-05,"s":0.0003135798907490796,"retries":0},"Rod216":{"fixed":[],"auto":[],"decision":"fp64","reason":"projected_bending","ritz":1.42244644465e-08,"amp":11892286.9429,"u":1.4734050390684326e-05,"s":2.8257527805239546e-06,"retries":0},"Rod240":{"fixed":[],"auto":[],"decision":"fp64","reason":"projected_bending","ritz":9.5490599587e-09,"amp":17890005.1009,"u":0.00010789826057150054,"s":2.57564011103264e-05,"retries":0},"Rod288":{"fixed":[],"auto":[],"decision":"fp64","reason":"projected_bending","ritz":4.76398385777e-09,"amp":36266944.8631,"u":0.0006309984288211109,"s":0.00021969716942798668,"retries":0},"Rod336":{"fixed":[],"auto":[],"decision":"fp64","reason":"projected_bending","ritz":2.63754661662e-09,"amp":65859928.339,"u":0.0004023027811237155,"s":0.0001924283300739994,"retries":0},"Rod48":{"fixed":[],"auto":[],"decision":"mixed","reason":"projected_bending","ritz":1.9200909638e-06,"amp":231715.24166,"u":1.312759762247432e-11,"s":1.1062203878804101e-06,"retries":0},"Rod72":{"fixed":[],"auto":[],"decision":"mixed","reason":"projected_bending","ritz":6.25412626533e-07,"amp":546986.364937,"u":3.9086165453851886e-08,"s":7.59364867226718e-08,"retries":0},"Rod96":{"fixed":[],"auto":[],"decision":"mixed","reason":"projected_bending","ritz":2.54851824174e-07,"amp":1017513.39266,"u":1.6527532390987788e-06,"s":5.838018343462035e-08,"retries":0},"Sheet10":{"fixed":[],"auto":[],"decision":"mixed","reason":"projected_bending","ritz":3.57617795059e-06,"amp":183655.221201,"u":1.6206168392266507e-10,"s":0,"retries":0},"Sheet2":{"fixed":[],"auto":[],"decision":"fp64","reason":"projected_bending","ritz":1.87003293264e-08,"amp":25917668.7731,"u":1.624254670119789e-05,"s":0.0001546003657889111,"retries":0},"Sheet3":{"fixed":[],"auto":[],"decision":"fp64","reason":"projected_bending","ritz":7.10848763956e-08,"amp":6730879.52733,"u":4.8790960006407464e-05,"s":3.0858387775165708e-06,"retries":0},"Sheet4":{"fixed":[],"auto":[],"decision":"fp64","reason":"projected_bending","ritz":1.89887703438e-07,"amp":2440374.13713,"u":0,"s":5.21547745096536e-07,"retries":0},"Sheet5":{"fixed":[],"auto":[],"decision":"mixed","reason":"projected_bending","ritz":4.05478351639e-07,"amp":1090009.4997,"u":0,"s":7.930151228001306e-08,"retries":0},"Sheet7":{"fixed":[],"auto":[],"decision":"mixed","reason":"projected_bending","ritz":1.22106561559e-06,"amp":380982.030698,"u":0,"s":1.5135439479965248e-08,"retries":0},"Axial":{"fixed":[0.420528],"auto":[0.431321],"decision":"default","reason":"weak_projection","ritz":0.0,"amp":0.0,"u":0,"s":2.4424676739511865e-09,"retries":0},"ExtraSupport":{"fixed":[0.443667],"auto":[0.445505],"decision":"default","reason":"partial_support","ritz":0.0,"amp":0.0,"u":0,"s":2.1406400513437913e-08,"retries":0},"Hollow":{"fixed":[0.795773],"auto":[0.791737],"decision":"mixed","reason":"projected_bending","ritz":1.50306246497e-07,"amp":1956364.30781,"u":3.923060929092943e-11,"s":8.849792472985613e-08,"retries":1},"LongTaper":{"fixed":[0.884293],"auto":[0.690911],"decision":"fp64","reason":"projected_bending","ritz":1.32755934986e-08,"amp":20300413.6044,"u":6.276991061663561e-06,"s":3.8802854337734655e-06,"retries":0},"RotatedTaper":{"fixed":[0.858483],"auto":[0.806732],"decision":"fp64","reason":"projected_bending","ritz":1.32784820615e-08,"amp":20890749.3469,"u":6.276991061578492e-07,"s":0.0004020310609201687,"retries":0},"ScaleTaper":{"fixed":[0.890195],"auto":[0.728218],"decision":"fp64","reason":"projected_bending","ritz":1.32755935051e-08,"amp":20300413.5944,"u":0.00012553982123490455,"s":0.0001552115377989983,"retries":0},"ShortTaper":{"fixed":[0.452369],"auto":[0.455903],"decision":"mixed","reason":"projected_bending","ritz":1.3972392578e-05,"amp":48117.7134305,"u":0,"s":4.315814005627386e-11,"retries":0},"TetStub":{"fixed":[0.410349],"auto":[0.540503],"decision":"mixed","reason":"projected_bending","ritz":1.49681782544e-05,"amp":64924.184616,"u":0,"s":4.948804616381551e-09,"retries":0},"TetTaper":{"fixed":[1.046997],"auto":[0.835819],"decision":"fp64","reason":"projected_bending","ritz":5.99694062304e-09,"amp":89644025.8118,"u":0.0007100457269405985,"s":0.000333730472596056,"retries":0},"ThinWing":{"fixed":[0.900708],"auto":[0.701775],"decision":"fp64","reason":"projected_bending","ritz":6.19383197785e-09,"amp":44326657.558,"u":9.5595897023532e-05,"s":0.0003503535066885988,"retries":0}}, el=id=>document.getElementById(id);
+function median(a){const b=[...a].sort((a,b)=>a-b),k=Math.floor(a.length/2);return b.length%2?b[k]:(b[k]+b[k-1])/2}
+function route(d,k){return d.reason!=='projected_bending'?d.decision:(d.amp>=2**k&&d.ritz<=2**(-20)?'fp64':'mixed')}
+const names={fp64:'direct FP64',mixed:'try mixed precision',default:'keep existing policy',excluded:'outside this path'};
+function draw(){
+ const d=D[el('model').value],k=+el('gate').value,act=d.reason==='projected_bending';
+ el('bars').hidden=!d.fixed.length;
+ if(d.fixed.length){
+ const a=median(d.fixed),b=median(d.auto),z=Math.max(a,b);
+ el('t1').textContent='Fixed   '+a.toFixed(3)+' s';el('b1').style.width=100*a/z+'%';
+ el('t2').textContent='Auto    '+b.toFixed(3)+' s';el('b2').style.width=100*b/z+'%';
+ el('effect').textContent=Math.abs(100*(1-b/a)).toFixed(2)+'% '+(b<a?'less':'more')+' time';
+ }
+ el('samples').textContent=d.fixed.length?(d.fixed.length===1?'Single pair only.':'Median of '+d.fixed.length+' runs per mode.'):'Accuracy test only. No paired timing.';
+ el('err').textContent='Displacement '+d.u.toPrecision(4)+'% • Stress '+d.s.toPrecision(4)+'%';
+ el('observed').textContent='Measured choice — '+names[d.decision]+'. FP64 retries in auto runs — '+d.retries+'.';
+ el('why').textContent=d.reason.replaceAll('_',' ');
+ el('values').textContent=act?'Ritz '+d.ritz.toExponential(4)+' • Amplification '+d.amp.toExponential(4):'The threshold has no effect on this path.';
+ el('gate').disabled=!act;el('power').textContent='2^'+k;
+ el('choice').textContent='Replay — '+names[route(d,k)]+(k===21?' (measured threshold)':' (hypothetical threshold)');
+}
+for(const name of Object.keys(D).sort())el('model').add(new Option(name,name));
+el('model').value='WideBend';el('model').onchange=draw;el('gate').oninput=draw;
+el('reset').onclick=()=>{el('gate').value=21;draw()};draw()
+</script></html>

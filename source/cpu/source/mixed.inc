@@ -158,7 +158,7 @@ static bool solve_mixed(const Call *c)
     double *r=matrix.work, *x=c->x, bn=0, previous=INFINITY;
     for (int i=0;i<n;++i) {r[i]=c->b[i]; x[i]=0;bn=max_double(bn,fabs(r[i]));}
     if (bn==0) {record("MIXED_SOLVE factor=%llu iterations=0 zero_rhs=1",matrix.sequence);return true;}
-    for (int it=1;it<=(wall_active?12:8);++it) {
+    for (int it=1;it<=(wall_active?15:8);++it) {
         double largest=0;
         for (int i=0;i<n;++i) largest=max_double(largest,fabs(mixed.scale[i]*r[i]));
         if (!(largest>0 && isfinite(largest))) return false;

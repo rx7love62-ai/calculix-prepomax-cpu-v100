@@ -67,7 +67,8 @@ struct NativeRoute {
         if (data.contact) {
             if (!monitored && (deck.element_nodes != 10 || !data.nonlinear || !data.surface || !data.interaction))
                 return "contact_type";
-        } else if (data.interaction || data.surface) return "interaction_or_surface";
+        } else if (data.interaction || (data.surface && !data.loaded_faces_only()))
+            return "interaction_or_surface";
         if (extended){
             if(value(vars,L"CCX_CPU_SHARED_CORE")==L"off")return "shared_core_disabled";
         } else if (deck.durations.size() != 1) return "multiple_steps";

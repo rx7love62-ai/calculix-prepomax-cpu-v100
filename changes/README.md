@@ -4,6 +4,8 @@ Start with the PARDISO lifetime across successive Newton iterations. This is a d
 
 ## CPU
 
+**New in this branch.** [Pre-factorization decision](../source/cpu/source/precision.inc) and [paired tests](../precision/README.md). The new hunk in linstatic.c passes a temporary read-only view into the solver and clears it after the call. The numerical solve must still pass its normal residual checks. The 15-step cap applies only to the eligible mixed path.
+
 - [Upstream delta](ccx-2.24-cpu.patch) and [file-by-file inventory](../source/cpu/CALCULIX-CHANGES.md). In the unmodified 2.24 `pardiso.c` main path, `pardiso_factor` requests phase 12, `pardiso_solve` requests 33 and cleanup releases the handle. Phase 12 combines ordering and symbolic analysis with numerical factorization.
 - [Repeat logic](../source/cpu/source/repeated.inc). Read `repeat_eligible`, `repeat_same` and `known_structure`. This implementation separates **where entries and fill will be stored** from **the factors computed from current values**. The reuse key checks dimensions, matrix type, index base, nonzero count, thread and solver configuration and all CSR row offsets and column indices. Eligibility also depends on the number of right-hand sides, problem size, available memory and solver mode. Row magnitudes and diagonal signs have additional guards because matching and scaling can depend on values.
 - A fresh symbolic plan uses phase 11. A changed matrix on the repeated direct path takes phase 22 (numeric factorization) and 33 (solve). Phase 0 can release numeric storage while keeping analysis state. Reject a changed pattern or incompatible controls and start a new plan. The current linear system must pass a residual check. Retaining an old factor without checking changed values would not solve this problem. See [oneMKL PARDISO phases](https://www.intel.com/content/www/us/en/docs/onemkl/developer-reference-c/2026-0/pardiso.html).
@@ -22,7 +24,7 @@ The port keeps the 2.24 input, interface-load, material and contact argument cha
 
 ## Optional changes outside timing
 
-[Element pressure](element-pressure.patch) modifies only two CPU launcher headers. It accepts matched element surface and pressure records in the separate PrePoMax test. [Explicit out-of-core operation](OOC.md) is an independent [launcher patch](explicit-ooc.patch). It has only a small functional check. The two optional patches were tested separately.
+[Element pressure](element-pressure.patch) is shown as a historical diff. This branch includes it in the launcher. Do not apply it again. The [out-of-core experiment](OOC.md) was tested separately in the parent branch and is outside this trial.
 
 ## Provenance
 

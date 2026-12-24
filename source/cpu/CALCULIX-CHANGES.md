@@ -38,7 +38,7 @@ Keep the copyright notices and individual licenses supplied with the source.
   and the native build script. The launcher, CPU adapter, vector routines
   and Cartesian grid module are built separately.
 
-## Modified upstream files in native/source (37)
+## Modified upstream files in native/source (38)
 
 - allocation.f
 - cascade.c
@@ -55,6 +55,7 @@ Keep the copyright notices and individual licenses supplied with the source.
 - gencontelem_f2f.f
 - getnewline.f
 - insert.c
+- linstatic.c
 - mafillsm.f
 - mafillsmas.f
 - mafillsmasmain.c

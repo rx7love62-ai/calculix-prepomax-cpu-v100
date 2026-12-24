@@ -4,6 +4,8 @@ This is a source experiment for CalculiX CrunchiX 2.24. Work in a disposable dir
 
 View the [timing and accuracy tables](results/README.md), [model inputs](models) and [review map](changes/README.md).
 
+For a CPU-only quick start, see [the preview guide](precision/README.md). The original [review experiment](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/tree/d799588fb91ca86a99630342a288d9b65133cd4f) contains the exact sources used for the earlier three-way timings in results/. This branch changes the CPU solver.
+
 ## Environment
 
 - The measurement host ran Windows x64 build 26300, a Ryzen 9 3950X (16 cores, 32 logical processors), 64 GiB RAM and a Tesla V100-SXM2-16GB, driver 576.57. The other GPU was excluded. This is a tested configuration, not a minimum specification. Check local RAM and disk space before using the larger decks.
@@ -19,7 +21,7 @@ Start a fresh x64 Native Tools Command Prompt. This example assumes the branch, 
 
 ```bat
 cd /d D:\ccx
-git clone --single-branch --branch ccx-2.24-review https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100.git review
+git clone --single-branch --branch ccx-2.24-precision https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100.git review
 set "B=D:\ccx\build"
 set "APP=D:\ccx\PrePoMax-3.0.0"
 set "TC=D:\msys64\ucrt64"
@@ -33,7 +35,7 @@ python -B source\cpu\build_cpu.py --app "%APP%" --toolchain "%TC%" --output "%B%
 python -B source\gpu\build.py --toolchain "%TC%" --cudss "%DSS%" --out "%B%\gpu" --jobs 8
 ```
 
-Check each exit code before continuing. Restoration verifies the archive, every hunk and every reconstructed upstream file. Expect 1,200 upstream CPU files including 37 modified and 1,186 V100 files including 33 modified. The GPU build omits unused upstream files. The CPU and GPU trees are independent. Do not apply the patches on top of each other. Check [the build inventories](results/builds.json) for the local machine used here. Source paths, embedded build times and compiler versions can affect program hashes. Never replace package checks with hashes from an unknown build.
+Check each exit code before continuing. Restoration verifies the archive, every hunk and every reconstructed upstream file. Expect 1,200 upstream CPU files including 38 modified and 1,186 V100 files including 33 modified. The GPU build omits unused upstream files. The CPU and GPU trees are independent. Do not apply the patches on top of each other. Check [the build inventories](results/builds.json) for the local machine used here. Source paths, embedded build times and compiler versions can affect program hashes. Never replace package checks with hashes from an unknown build.
 
 ## Timed comparison
 
@@ -52,10 +54,10 @@ For a short CPU-only check, pass just --stock and --cpu to run.py and append `--
 
 ## Additional checks outside the timed runs
 
-The default conservative CPU launcher blocks orphaned surface definitions. PrePoMax also creates a surface for ordinary element pressure loads. Use a **second copy** with --pressure. It rebuilds only the CPU launcher with [a narrow input filter change](changes/element-pressure.patch). This accepts matched element-face and pressure records on linear non-contact decks. It leaves the calculation core and the timed launcher untouched.
+The CPU launcher in this branch already accepts matched pressure records on eligible linear decks. Do not apply the pressure patch twice. Test with a second, pristine application copy.
 
 ```bat
-python -B tools\stage_app.py --app "%APP%" --stock "%B%\ref\bin" --cpu "%B%\cpu\payload\SolverCPU" --v100 "%B%\gpu\payload\SolverV100" --out "%B%\ui" --pressure
+python -B tools\stage_app.py --app "%APP%" --stock "%B%\ref\bin" --cpu "%B%\cpu\payload\SolverCPU" --v100 "%B%\gpu\payload\SolverV100" --out "%B%\ui"
 python -B tools\app_check.py --app "%B%\ui" --out "%B%\readback"
 python -B tools\probe.py --build "%B%\ref" --toolchain "%TC%" --runs "%B%\timed" --out "%B%\probe"
 python -B tools\symbolic.py --cpu "%DEST%\SolverCPU\CCX_CPU.exe" --runs "%B%\timed" --out "%B%\symbolic"

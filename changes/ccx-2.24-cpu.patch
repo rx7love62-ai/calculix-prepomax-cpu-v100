@@ -3815,3 +3815,27 @@
        enddo
        dd=dsqrt(dd)
        write(5,'(3x,a16,e14.7,3x,e16.7,3x,a80)') objectset(1,i),g0(i),
+--- a/src/linstatic.c
++++ b/src/linstatic.c
+@@ -710,8 +710,21 @@
+     }
+     else if(*isolver==7){
+ #ifdef PARDISO
++      /* Transient LP64, read-only nodal coordinates and RHS. Nothing is
++         attached to non-static, MPC, thermal or nonsymmetric solves. */
++      extern void ccx_preview_context(int,int,int,const int*,const double*,const double*);
++      int preview_ok=(sizeof(ITG)==sizeof(int) && nrhs==1 && *nmpc==0 &&
++                      symmetryflag==0 && inputformat==0 && neq[0]==neq[1] &&
++                      neq[0]>=30000 && mt>=4 && mt<=16 && *nk>0);
++      if(preview_ok) {
++        for(ITG ib=0;ib<*nboun;++ib)
++          if(xbounact[ib]!=0.0) {preview_ok=0;break;}
++      }
++      if(preview_ok)
++        ccx_preview_context(*nk,mt,neq[0],nactdof,co,b);
+       pardiso_main(ad,au,adb,aub,&sigma,b,icol,irow,neq,nzs,
+ 		   &symmetryflag,&inputformat,jq,&nzs[2],&nrhs);
++      if(preview_ok)ccx_preview_context(0,0,0,NULL,NULL,NULL);
+ #else
+       printf(" *ERROR in linstatic: the PARDISO library is not linked\n\n");
+       FORTRAN(stop,());

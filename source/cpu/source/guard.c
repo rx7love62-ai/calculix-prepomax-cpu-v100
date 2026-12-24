@@ -938,6 +938,7 @@ static bool hybrid_enabled(const Call *c)
 }
 
 #include "repeated.inc"
+#include "precision.inc"
 
 static void start_factor(const Call *c)
 {
@@ -964,6 +965,11 @@ static void start_factor(const Call *c)
     if (repeat_factor(c)) {clear_reuse();return;}
     if (wall_active) {
         clear_reuse();
+        if (choose_direct_before_factor(c)) {
+            wall_active=false;
+            start_provider_factor(c);
+            return;
+        }
         if (factor_mixed(c,c->iparm[17])) {
             matrix.hybrid_pending=true;
             c->iparm[59]=INCORE; *c->error=0;

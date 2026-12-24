@@ -1,3 +1,5 @@
+> **Earlier 2.24 experiment.** These CPU and V100 results belong to the [parent revision](https://github.com/rx7love62-ai/calculix-prepomax-cpu-v100/tree/d799588fb91ca86a99630342a288d9b65133cd4f). See [new CPU measurements](../precision/README.md) for this branch.
+
 # Measurements on CalculiX 2.24
 
 Two fresh runs per implementation and case, with the order reversed on the second round. The reference is unmodified 2.24 built with oneMKL PARDISO. The two branches include changes beyond the linear solver. All times are seconds on the same Windows workstation with a 16-thread request and one Tesla V100-SXM2-16GB. Read the [protocol](../METHOD.md) and [reproduction instructions](../BUILD.md).

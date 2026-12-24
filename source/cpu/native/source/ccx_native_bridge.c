@@ -56,6 +56,14 @@ static void ensure_backend(void) {
         fail_backend("Backend initialization failed");
 }
 
+void ccx_preview_context(int nk,int mt,int n,const int *map,
+                         const double *coords,const double *rhs) {
+    typedef void (__cdecl *Preview)(int,int,int,const int*,const double*,const double*);
+    ensure_backend();
+    Preview notify=(Preview)GetProcAddress(backend_module,"ccx_preview_context");
+    if(notify)notify(nk,mt,n,map,coords,rhs);
+}
+
 void ccx_native_global_mesh(int nk, int ne0, int neq, const int *ipkon,
                             const int *kon, const char *lakon,
                             const int *nactdof, const double *co) {
