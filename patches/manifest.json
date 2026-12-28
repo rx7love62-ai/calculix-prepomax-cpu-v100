@@ -1,0 +1,81 @@
+{
+  "archive_sha256": "aacf7a861a3612f742171dfbe6e3dbecf4b1b59ddd1188f3a45fd51b25639005",
+  "patch_sha256": "17a54f23c89bd74f646e463d0f4f4db98958873cbcceb5fb0e08bf190a0fa9ba",
+  "files": {
+    "ccx_2.24.c": {
+      "original": "a294dbbecba86208cd14f17c52afab9e0b33ecee60307703876f656cd14b9237",
+      "modified": "610ec7b79fca5ebcd430774868899a36f45be4cbe7203aa8b134358441e18484",
+      "measured": "d3e81329c86183f37b7d6f8251198e63eb49a2d61d1c2fca9f60f6dee32b6d9f"
+    },
+    "cpypardou.c": {
+      "original": "f7a2bb04951feb36b35f8e89dd0f07ea436001c9c6e42765066039450ebc13c9",
+      "modified": "0176a971d749cce6f5d2fd236124e72b764cfd174db349d2dbd5c3380b6849f3",
+      "measured": "169927c2be66d6d9b70907222e72e01a2ea276d1f7b17c96d4cdedea5ca4d01c"
+    },
+    "cpyparitg.c": {
+      "original": "30da50b279eee0b7a35f5697a6b73c6d1bd787179002cc085d2d394145af2c2e",
+      "modified": "d4ef801d2c23851d17dddaa08ecaa10b1c0a97127da1b2d3a02b5be87379793c",
+      "measured": "04770b6ae3157e3455f560501ad1636188d6b82943d618c157ebb0d0b68a427d"
+    },
+    "forparll.c": {
+      "original": "4015ee02e660e88b4d6e5444e930427db1eb706924fb0f2435ab32a315d2822d",
+      "modified": "6d7ac04429c934ebb21424d3c737b008875c41e1a112e2926030ec47b1c0c411",
+      "measured": "5dcbda5539f00ed5a9e33d15fcc73de314e02779fc012351295463e11c08507e"
+    },
+    "iniparll.c": {
+      "original": "346e9abca2c36da109aaefa23c756dc2f537ff736acfc3c98a2c724f503b3fe6",
+      "modified": "626f203505e0817b7f232bab03b6a716700b6096754d213601069b00a95d5ee1",
+      "measured": "c59d9afa6dbee2b72c0eded58c03106d26c228337eb9ba32562100f0577ccae3"
+    },
+    "mafillsmasmain.c": {
+      "original": "31c6fc9b17923e885999e5bf792abf0872bc3af84f8a25d665978072988994f8",
+      "modified": "c1a38605c4ff5c4d8d0da225b25ee7562565fbca85cc510372aeee9f0a1b0e1a",
+      "measured": "c9ed8fecd8f11dd1e2aeb9d351bb3361d70ed107d48bc0b637958e9cba25afb7"
+    },
+    "mafillsmmain.c": {
+      "original": "ae5a387d14137084b45803c17eed34229009e5e398d422f3be3f20ddb5069a23",
+      "modified": "72a32cbc2cc5ecb2ddc9e016b3ff998bb535e2a592f5548027f170552e2f7011",
+      "measured": "6f629a33bb7892868e99ee5115d1ff77c8028cbfb23a74ad945e39d3cf54f00c"
+    },
+    "mastruct.c": {
+      "original": "2f4edc30bbcceef1e01990d5327551eeb704744a30388a5d0f781a0730bd637d",
+      "modified": "ba6a4aeaaf877d11c622f13c09bb8e2d65bb339a52966e69dd4b87c9a2782704",
+      "measured": "0337abeb689c81ca65363cf2a6b65b08baab8e9cf26e38984cf95a8b2061a73d"
+    },
+    "mulmatvec_asymmain.c": {
+      "original": "593aa06b12b1bf6a1f5469e5fdf65ac95fdcea034c5960b7e2a109f2167d2602",
+      "modified": "c3721673d8974c4bb7d92f371b12045774451ceeacdc102e1e8d3b1d2015cffd",
+      "measured": "ff43b0f040807856e569999bb5846608ae4cd9f3244c20cc1edf27545c6ec7c6"
+    },
+    "opmain.c": {
+      "original": "9700639fd158ff7ab0745829595647e0dc1bcfcbadc9de422417a5c8a9ca446e",
+      "modified": "37fd0975b49c8d161cdd49d3301103acd8a63e6a960325a44cfec65013424d97",
+      "measured": "7792ac4aaa26bb087ca6e014ede579e350a4753097349ecdf84decec7608e63b"
+    },
+    "pardiso.c": {
+      "original": "8efccab274a16c307230260665b33447619bbf0ee3c3e28e7e8b7d1d920dd72d",
+      "modified": "0a11777287dfdbb32ca2e64f217ed19edde933c15850a532360e450b42f20fd9",
+      "measured": "49c3732239164b4b63b7ae5b5d5262900fe913c6e5a4a2919d8fdbba6b27bc13"
+    },
+    "results.c": {
+      "original": "e1657ca791c1a85159ea0d17f66b481b1859581fa582f784cf8ce33938fb0458",
+      "modified": "bd0b6f0db952a1d366012da5ef52b4eff953e4110633441204619821b3651b3a",
+      "measured": "b4b2eeab5f909002e187debccf1c697b883741d09b88c366dab51bd857e3b8a4"
+    },
+    "setpardou.c": {
+      "original": "96869155cd8b7c16eae53144f15cf10a856054fbf653cd4379a5e6e4aa87f810",
+      "modified": "091854f055555950804b6c310734d9960e9258184924b6811c4f4f3508b77582",
+      "measured": "b570d9b35859b323f9c5e57399eec157f0328346572c6e940ec2b47a0a5ff143"
+    },
+    "setparitg.c": {
+      "original": "976340788703e4199993154d5dcd1cca4a077966e081b4c52f9f12255046f050",
+      "modified": "4df0e069d18b7bd8c906b46bb9d6ee6a5a13fea16450754297a9a5e19cc2f24e",
+      "measured": "00eacbe6a95262da42e3ed2ad803baeb7c0ba2a4a9a626ec86375f1a13e81c4e"
+    },
+    "tiny_lu.c": {
+      "original": null,
+      "modified": "2103b49ce54ae5e454f01d4e199d6617674473198d932bd1eceefa31a06cdfaf",
+      "measured": "2103b49ce54ae5e454f01d4e199d6617674473198d932bd1eceefa31a06cdfaf"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "auto": {
+    "case": "auto",
+    "mesh_seconds": 0.6277474000007714,
+    "mesh_status": {
+      "Solid_part-1": ""
+    },
+    "nodes": 2117,
+    "elements": 320,
+    "element_types": {
+      "parabolic_hexa": "C3D20"
+    },
+    "end_faces": [
+      6,
+      5
+    ],
+    "solver": "SolverAuto/ccx-auto-launch.exe",
+    "job_cpus": 16,
+    "job_status": "OK",
+    "result_nodes": 2117,
+    "result_elements": 320,
+    "min_U1_mm": -0.03999999910593033,
+    "expected_min_U1_mm": -0.04,
+    "min_Mises_MPa": 41.99829864501953,
+    "max_Mises_MPa": 42.00210189819336,
+    "expected_Mises_MPa": 42.0,
+    "settings_unchanged": true
+  },
+  "tet": {
+    "case": "tet",
+    "mesh_seconds": 0.46134230000006937,
+    "mesh_status": {
+      "Solid_part-1": ""
+    },
+    "nodes": 2721,
+    "elements": 1229,
+    "element_types": {
+      "parabolic_tetra": "C3D10"
+    },
+    "end_faces": [
+      6,
+      5
+    ],
+    "solver": "SolverAuto/ccx-auto-launch.exe",
+    "job_cpus": 16,
+    "job_status": "OK",
+    "result_nodes": 2721,
+    "result_elements": 1229,
+    "min_U1_mm": -0.03999999910593033,
+    "expected_min_U1_mm": -0.04,
+    "min_Mises_MPa": 41.99959945678711,
+    "max_Mises_MPa": 41.99959945678711,
+    "expected_Mises_MPa": 42.0,
+    "settings_unchanged": true
+  }
+}

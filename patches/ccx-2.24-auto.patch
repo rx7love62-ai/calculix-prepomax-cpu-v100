@@ -1,0 +1,1104 @@
+--- a/ccx_2.24.c
++++ b/ccx_2.24.c
+@@ -1,3 +1,4 @@
++/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                     */
+ 
+@@ -32,8 +33,32 @@
+ 
+ struct timespec totalCalculixTimeStart,totalCalculixTimeEnd; 
+ 
++
++#include <errno.h>
++#include <limits.h>
++#include <omp.h>
++
++/* The Windows loader initializes OpenBLAS before main. Restore the solver's
++   worker limit after starting the DLL with one temporary OpenMP worker. */
++static void ccx_restore_omp_limit(void){
++  const char *setting=getenv("CCX_AUTO_HOST_THREADS");
++  if(!setting || !*setting)return;
++  char *end;
++  errno=0;
++  const long workers=strtol(setting,&end,10);
++  if(errno || *end || workers<1 || workers>INT_MAX)return;
++  char threads[32];
++  snprintf(threads,sizeof threads,"%ld",workers);
++  if(_putenv_s("OMP_NUM_THREADS",threads)!=0)return;
++  omp_set_num_threads((int)workers);
++  const char *trace=getenv("CCX_AUTO_TRACE");
++  if(trace && strcmp(trace,"1")==0)
++    fprintf(stderr,"CCX_AUTO restored_omp threads=%d\n",omp_get_max_threads());
++}
++
+ int main(int argc,char *argv[])
+ {
++  ccx_restore_omp_limit();
+   
+   FILE *f1;
+     
+--- a/cpypardou.c
++++ b/cpypardou.c
+@@ -1,3 +1,4 @@
++/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -24,12 +25,35 @@
+ #include <stdlib.h>
+ #include <pthread.h>
+ #include "CalculiX.h"
++#include <stdint.h>
++#include <string.h>
++
++/* Byte limit for ONE array, independent of ITG width and thread count. */
++#ifndef CCX_SERIAL_VECTOR_BYTES
++#define CCX_SERIAL_VECTOR_BYTES (256u * 1024u)
++#endif
++#if CCX_SERIAL_VECTOR_BYTES < 0
++#error "CCX_SERIAL_VECTOR_BYTES must be nonnegative"
++#endif
+ 
+ static ITG *neapar=NULL,*nebpar=NULL;
+ 
+ static double *var11=NULL,*var21=NULL;
+ 
+ void cpypardou(double *var1,double *var2,ITG *isize,ITG *num_cpus){
++    /* Test before the thread VLA, allocations and shared worker state. */
++    const ITG n = *isize;
++    if (n <= 0 || var1 == var2) return;
++    const size_t bytes = (size_t)n * sizeof(*var1);
++    /* On flat-address targets, compare integer offsets without constructing
++       end pointers or subtracting pointers to unrelated allocations. */
++    const uintptr_t d = (uintptr_t)var1, s = (uintptr_t)var2;
++    if (bytes <= CCX_SERIAL_VECTOR_BYTES || *num_cpus <= 1 ||
++        (d > s ? d - s : s - d) < bytes) {
++        memmove(var1, var2, bytes);
++        return;
++    }
++
+ 
+ 
+     ITG i,idelta,isum,num_cpus_loc;
+--- a/cpyparitg.c
++++ b/cpyparitg.c
+@@ -1,3 +1,4 @@
++/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -24,12 +25,35 @@
+ #include <stdlib.h>
+ #include <pthread.h>
+ #include "CalculiX.h"
++#include <stdint.h>
++#include <string.h>
++
++/* Byte limit for ONE array, independent of ITG width and thread count. */
++#ifndef CCX_SERIAL_VECTOR_BYTES
++#define CCX_SERIAL_VECTOR_BYTES (256u * 1024u)
++#endif
++#if CCX_SERIAL_VECTOR_BYTES < 0
++#error "CCX_SERIAL_VECTOR_BYTES must be nonnegative"
++#endif
+ 
+ static ITG *neapar=NULL,*nebpar=NULL;
+ 
+ static ITG *iva11=NULL,*iva21=NULL;
+ 
+ void cpyparitg(ITG *iva1,ITG *iva2,ITG *isize,ITG *num_cpus){
++    /* Test before the thread VLA, allocations and shared worker state. */
++    const ITG n = *isize;
++    if (n <= 0 || iva1 == iva2) return;
++    const size_t bytes = (size_t)n * sizeof(*iva1);
++    /* On flat-address targets, compare integer offsets without constructing
++       end pointers or subtracting pointers to unrelated allocations. */
++    const uintptr_t d = (uintptr_t)iva1, s = (uintptr_t)iva2;
++    if (bytes <= CCX_SERIAL_VECTOR_BYTES || *num_cpus <= 1 ||
++        (d > s ? d - s : s - d) < bytes) {
++        memmove(iva1, iva2, bytes);
++        return;
++    }
++
+ 
+   ITG i,idelta,isum,num_cpus_loc;
+ 
+--- a/forparll.c
++++ b/forparll.c
+@@ -1,3 +1,4 @@
++/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -23,6 +24,21 @@
+ #include <stdlib.h>
+ #include <pthread.h>
+ #include "CalculiX.h"
++#include <string.h>
++
++#include <stdint.h>
++#include <stdlib.h>
++/* Keep the existing partitions and reduction order. Use direct calls when the
++   work is too small to merit creating and joining operating-system threads. */
++static int ccx_inline_workers_enabled(void) {
++  static int active=-1;
++  if(active<0) {
++    const char *value=getenv("CCX_AUTO_INLINE");
++    active=(value==NULL || strcmp(value,"0")!=0);
++  }
++  return active;
++}
++
+ 
+ static ITG *nkapar=NULL,*nkbpar=NULL,*mt1,*nactdof1;
+ 
+@@ -65,11 +81,13 @@
+     
+     NNEW(ithread,ITG,*num_cpus);
+ 
++    const int ccx_small_forparllmt=(*num_cpus>0) && ccx_inline_workers_enabled() && (*num_cpus==1 || (*nk>0 && *nk<=4096 && *mt>0 && (uint64_t)*nk*(*mt)<=16384));
+     for(i=0; i<*num_cpus; i++)  {
+       ithread[i]=i;
+-      pthread_create(&tid[i], NULL, (void *)forparllmt, (void *)&ithread[i]);
++      if (ccx_small_forparllmt) forparllmt(&ithread[i]);
++      else pthread_create(&tid[i], NULL, (void *)forparllmt, (void *)&ithread[i]);
+     }
+-    for(i=0; i<*num_cpus; i++)  pthread_join(tid[i], NULL);
++    if (!ccx_small_forparllmt) for(i=0; i<*num_cpus; i++)  pthread_join(tid[i], NULL);
+ 
+     SFREE(ithread);SFREE(nkapar);SFREE(nkbpar);
+ 
+--- a/iniparll.c
++++ b/iniparll.c
+@@ -1,3 +1,4 @@
++/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -24,6 +25,21 @@
+ #include <stdlib.h>
+ #include <pthread.h>
+ #include "CalculiX.h"
++#include <string.h>
++
++#include <stdint.h>
++#include <stdlib.h>
++/* Keep the existing partitions and reduction order. Use direct calls when the
++   work is too small to merit creating and joining operating-system threads. */
++static int ccx_inline_workers_enabled(void) {
++  static int active=-1;
++  if(active<0) {
++    const char *value=getenv("CCX_AUTO_INLINE");
++    active=(value==NULL || strcmp(value,"0")!=0);
++  }
++  return active;
++}
++
+ 
+ static ITG *nkapar=NULL,*nkbpar=NULL,*mt1,*nactdof1;
+ 
+@@ -89,11 +105,13 @@
+     
+     NNEW(ithread,ITG,num_cpus_loc);
+ 
++    const int ccx_small_iniparllmt=(num_cpus_loc>0) && ccx_inline_workers_enabled() && (num_cpus_loc==1 || (*nk>0 && *nk<=4096 && *mt>0 && (uint64_t)*nk*(*mt)<=16384));
+     for(i=0; i<num_cpus_loc; i++)  {
+       ithread[i]=i;
+-      pthread_create(&tid[i], NULL, (void *)iniparllmt, (void *)&ithread[i]);
+-    }
+-    for(i=0; i<num_cpus_loc; i++)  pthread_join(tid[i], NULL);
++      if (ccx_small_iniparllmt) iniparllmt(&ithread[i]);
++      else pthread_create(&tid[i], NULL, (void *)iniparllmt, (void *)&ithread[i]);
++    }
++    if (!ccx_small_iniparllmt) for(i=0; i<num_cpus_loc; i++)  pthread_join(tid[i], NULL);
+   }else{
+ 
+     /* massless contact */
+@@ -103,12 +121,14 @@
+ 
+     NNEW(ithread,ITG,num_cpus_loc);
+ 
++    const int ccx_small_iniparllmt_massless=(num_cpus_loc>0) && ccx_inline_workers_enabled() && (num_cpus_loc==1 || (*nk>0 && *nk<=4096 && *mt>0 && (uint64_t)*nk*(*mt)<=16384));
+     for(i=0; i<num_cpus_loc; i++)  {
+       ithread[i]=i;
+-      pthread_create(&tid[i], NULL,
++      if (ccx_small_iniparllmt_massless) iniparllmt_massless(&ithread[i]);
++      else pthread_create(&tid[i], NULL,
+ 		     (void *)iniparllmt_massless, (void *)&ithread[i]);
+     }
+-    for(i=0; i<num_cpus_loc; i++)  pthread_join(tid[i], NULL);
++    if (!ccx_small_iniparllmt_massless) for(i=0; i<num_cpus_loc; i++)  pthread_join(tid[i], NULL);
+   }
+ 
+   /* determining the maximum cam[0] */
+--- a/mafillsmasmain.c
++++ b/mafillsmasmain.c
+@@ -1,3 +1,4 @@
++/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -21,6 +22,21 @@
+ #include <stdlib.h>
+ #include <pthread.h>
+ #include "CalculiX.h"
++#include <string.h>
++
++#include <stdint.h>
++#include <stdlib.h>
++/* Keep the existing partitions and reduction order. Use direct calls when the
++   work is too small to merit creating and joining operating-system threads. */
++static int ccx_inline_workers_enabled(void) {
++  static int active=-1;
++  if(active<0) {
++    const char *value=getenv("CCX_AUTO_INLINE");
++    active=(value==NULL || strcmp(value,"0")!=0);
++  }
++  return active;
++}
++
+ 
+ static char *lakon1,*sideload1,*matname1,*tieset1,*set1;
+ 
+@@ -223,11 +239,13 @@
+   /* create threads and wait */
+     
+   NNEW(ithread,ITG,num_cpus);
++  const int ccx_small_mafillsmasmt=(num_cpus>0) && ccx_inline_workers_enabled() && (num_cpus==1 || (*nmethod!=4 && *ne>0 && *ne<=64 && *nk>0 && *nk<=1024 && mi[0]>=1 && (uint64_t)*ne*mi[0]<=1024));
+   for(i=0; i<num_cpus; i++)  {
+     ithread[i]=i;
+-    pthread_create(&tid[i], NULL, (void *)mafillsmasmt, (void *)&ithread[i]);
+-  }
+-  for(i=0; i<num_cpus; i++)  pthread_join(tid[i], NULL);
++    if (ccx_small_mafillsmasmt) mafillsmasmt(&ithread[i]);
++    else pthread_create(&tid[i], NULL, (void *)mafillsmasmt, (void *)&ithread[i]);
++  }
++  if (!ccx_small_mafillsmasmt) for(i=0; i<num_cpus; i++)  pthread_join(tid[i], NULL);
+     
+   SFREE(ithread);SFREE(neaparm);SFREE(nebparm);
+   SFREE(neapart);SFREE(nebpart);
+--- a/mafillsmmain.c
++++ b/mafillsmmain.c
+@@ -1,3 +1,4 @@
++/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -21,6 +22,21 @@
+ #include <stdlib.h>
+ #include <pthread.h>
+ #include "CalculiX.h"
++#include <string.h>
++
++#include <stdint.h>
++#include <stdlib.h>
++/* Keep the existing partitions and reduction order. Use direct calls when the
++   work is too small to merit creating and joining operating-system threads. */
++static int ccx_inline_workers_enabled(void) {
++  static int active=-1;
++  if(active<0) {
++    const char *value=getenv("CCX_AUTO_INLINE");
++    active=(value==NULL || strcmp(value,"0")!=0);
++  }
++  return active;
++}
++
+ 
+ static char *lakon1,*sideload1,*matname1,*tieset1,*set1;
+ 
+@@ -250,11 +266,13 @@
+   /* create threads and wait */
+     
+   NNEW(ithread,ITG,num_cpus);
++  const int ccx_small_mafillsmmt=(num_cpus>0) && ccx_inline_workers_enabled() && (num_cpus==1 || (*nmethod!=4 && *ne>0 && *ne<=64 && *nk>0 && *nk<=1024 && mi[0]>=1 && (uint64_t)*ne*mi[0]<=1024));
+   for(i=0; i<num_cpus; i++)  {
+     ithread[i]=i;
+-    pthread_create(&tid[i], NULL, (void *)mafillsmmt, (void *)&ithread[i]);
+-  }
+-  for(i=0; i<num_cpus; i++)
++    if (ccx_small_mafillsmmt) mafillsmmt(&ithread[i]);
++    else pthread_create(&tid[i], NULL, (void *)mafillsmmt, (void *)&ithread[i]);
++  }
++  if (!ccx_small_mafillsmmt) for(i=0; i<num_cpus; i++)
+     pthread_join(tid[i], NULL);
+     
+   SFREE(ithread);SFREE(neapar);SFREE(nebpar);
+--- a/mastruct.c
++++ b/mastruct.c
+@@ -1,3 +1,4 @@
++/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -21,6 +22,21 @@
+ #include <string.h>
+ #include <pthread.h>
+ #include "CalculiX.h"
++#include <string.h>
++
++#include <stdint.h>
++#include <stdlib.h>
++/* Keep the existing partitions and reduction order. Use direct calls when the
++   work is too small to merit creating and joining operating-system threads. */
++static int ccx_inline_workers_enabled(void) {
++  static int active=-1;
++  if(active<0) {
++    const char *value=getenv("CCX_AUTO_INLINE");
++    active=(value==NULL || strcmp(value,"0")!=0);
++  }
++  return active;
++}
++
+ 
+ #define min(a,b) ((a) <= (b) ? (a) : (b))
+ #define max(a,b) ((a) >= (b) ? (a) : (b))
+@@ -829,11 +845,13 @@
+   neq1=neq;irow1=irow;mast11=mast1;jq1=jq;kflag1=kflag;
+ 	  
+   NNEW(ithread,ITG,num_cpus);
++  const int ccx_small_sortingmt=(num_cpus>0) && ccx_inline_workers_enabled() && (num_cpus==1 || (neq[1]>0 && neq[1]<=4096 && nmast>=0 && nmast<=65536));
+   for(i=0; i<num_cpus; i++)  {
+     ithread[i]=i;
+-    pthread_create(&tid[i], NULL, (void *)sortingmt, (void *)&ithread[i]);
+-  }
+-  for(i=0; i<num_cpus; i++)  pthread_join(tid[i], NULL);
++    if (ccx_small_sortingmt) sortingmt(&ithread[i]);
++    else pthread_create(&tid[i], NULL, (void *)sortingmt, (void *)&ithread[i]);
++  }
++  if (!ccx_small_sortingmt) for(i=0; i<num_cpus; i++)  pthread_join(tid[i], NULL);
+   SFREE(ithread);
+ 
+   /* removing duplicate entries */
+@@ -905,11 +923,13 @@
+     neq1=neq;irow1=irow;mast11=mast1;jq1=jq;kflag1=kflag;
+ 	  
+     NNEW(ithread,ITG,num_cpus);
++    const int ccx_small_sortingfreqmt=(num_cpus>0) && ccx_inline_workers_enabled() && (num_cpus==1 || (neq[2]>neq[1] && neq[2]-neq[1]<=4096 && nmastboun>=nmast && nmastboun-nmast<=65536));
+     for(i=0; i<num_cpus; i++)  {
+       ithread[i]=i;
+-      pthread_create(&tid[i], NULL, (void *)sortingfreqmt, (void *)&ithread[i]);
+-    }
+-    for(i=0; i<num_cpus; i++)  pthread_join(tid[i], NULL);
++      if (ccx_small_sortingfreqmt) sortingfreqmt(&ithread[i]);
++      else pthread_create(&tid[i], NULL, (void *)sortingfreqmt, (void *)&ithread[i]);
++    }
++    if (!ccx_small_sortingfreqmt) for(i=0; i<num_cpus; i++)  pthread_join(tid[i], NULL);
+     SFREE(ithread);
+ 
+     /* removing duplicate entries */
+--- a/mulmatvec_asymmain.c
++++ b/mulmatvec_asymmain.c
+@@ -1,3 +1,4 @@
++/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -21,6 +22,21 @@
+ #include <stdlib.h>
+ #include <pthread.h>
+ #include "CalculiX.h"
++#include <string.h>
++
++#include <stdint.h>
++#include <stdlib.h>
++/* Keep the existing partitions and reduction order. Use direct calls when the
++   work is too small to merit creating and joining operating-system threads. */
++static int ccx_inline_workers_enabled(void) {
++  static int active=-1;
++  if(active<0) {
++    const char *value=getenv("CCX_AUTO_INLINE");
++    active=(value==NULL || strcmp(value,"0")!=0);
++  }
++  return active;
++}
++
+ 
+ static ITG *jq1,*irow1,num_cpus,*n1,*ncol1,*itranspose1;
+ 
+@@ -107,11 +123,13 @@
+     /* create threads and wait */
+ 	
+     NNEW(ithread,ITG,num_cpus);
++    const int ccx_small_mulmatvec_asymmt1=(num_cpus>0) && ccx_inline_workers_enabled() && (num_cpus==1 || (*n>0 && *n<=4096 && *ncol>0 && *ncol<=4096 && jq[*ncol]>=jq[0] && (uint64_t)(jq[*ncol]-jq[0])*2+(uint64_t)num_cpus*(*n)<=65536));
+     for(i=0; i<num_cpus; i++)  {
+       ithread[i]=i;
+-      pthread_create(&tid[i], NULL, (void *)mulmatvec_asymmt1, (void *)&ithread[i]);
+-    }
+-    for(i=0; i<num_cpus; i++)  pthread_join(tid[i], NULL);
++      if (ccx_small_mulmatvec_asymmt1) mulmatvec_asymmt1(&ithread[i]);
++      else pthread_create(&tid[i], NULL, (void *)mulmatvec_asymmt1, (void *)&ithread[i]);
++    }
++    if (!ccx_small_mulmatvec_asymmt1) for(i=0; i<num_cpus; i++)  pthread_join(tid[i], NULL);
+ 
+     SFREE(ithread);
+ 
+@@ -120,11 +138,13 @@
+     /* collecting results: create threads and wait */
+ 	
+     NNEW(ithread,ITG,num_cpus);
++    const int ccx_small_mulmatvec_asymct1=(num_cpus>0) && ccx_inline_workers_enabled() && (num_cpus==1 || (*n>0 && *n<=4096 && *ncol>0 && *ncol<=4096 && jq[*ncol]>=jq[0] && (uint64_t)(jq[*ncol]-jq[0])*2+(uint64_t)num_cpus*(*n)<=65536));
+     for(i=0; i<num_cpus; i++)  {
+       ithread[i]=i;
+-      pthread_create(&tid[i], NULL, (void *)mulmatvec_asymct1, (void *)&ithread[i]);
+-    }
+-    for(i=0; i<num_cpus; i++)  pthread_join(tid[i], NULL);
++      if (ccx_small_mulmatvec_asymct1) mulmatvec_asymct1(&ithread[i]);
++      else pthread_create(&tid[i], NULL, (void *)mulmatvec_asymct1, (void *)&ithread[i]);
++    }
++    if (!ccx_small_mulmatvec_asymct1) for(i=0; i<num_cpus; i++)  pthread_join(tid[i], NULL);
+ 
+     SFREE(ithread);SFREE(yy);
+     
+@@ -136,11 +156,13 @@
+     /* create threads and wait */
+ 	
+     NNEW(ithread,ITG,num_cpus);
++    const int ccx_small_mulmatvec_asymmt2=(num_cpus>0) && ccx_inline_workers_enabled() && (num_cpus==1 || (*n>0 && *n<=4096 && *ncol>0 && *ncol<=4096 && jq[*ncol]>=jq[0] && (uint64_t)(jq[*ncol]-jq[0])+(uint64_t)*ncol<=65536));
+     for(i=0; i<num_cpus; i++)  {
+       ithread[i]=i;
+-      pthread_create(&tid[i], NULL, (void *)mulmatvec_asymmt2, (void *)&ithread[i]);
+-    }
+-    for(i=0; i<num_cpus; i++)  pthread_join(tid[i], NULL);
++      if (ccx_small_mulmatvec_asymmt2) mulmatvec_asymmt2(&ithread[i]);
++      else pthread_create(&tid[i], NULL, (void *)mulmatvec_asymmt2, (void *)&ithread[i]);
++    }
++    if (!ccx_small_mulmatvec_asymmt2) for(i=0; i<num_cpus; i++)  pthread_join(tid[i], NULL);
+ 
+     SFREE(ithread);
+ 
+--- a/opmain.c
++++ b/opmain.c
+@@ -1,3 +1,4 @@
++/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -21,6 +22,21 @@
+ #include <stdlib.h>
+ #include <pthread.h>
+ #include "CalculiX.h"
++#include <string.h>
++
++#include <stdint.h>
++#include <stdlib.h>
++/* Keep the existing partitions and reduction order. Use direct calls when the
++   work is too small to merit creating and joining operating-system threads. */
++static int ccx_inline_workers_enabled(void) {
++  static int active=-1;
++  if(active<0) {
++    const char *value=getenv("CCX_AUTO_INLINE");
++    active=(value==NULL || strcmp(value,"0")!=0);
++  }
++  return active;
++}
++
+ 
+ static ITG *jq1,*irow1,num_cpus,*n1;
+ 
+@@ -92,11 +108,13 @@
+   /* create threads and wait */
+ 	
+   NNEW(ithread,ITG,num_cpus);
++  const int ccx_small_opmt=(num_cpus>0) && ccx_inline_workers_enabled() && (num_cpus==1 || (*n>0 && *n<=4096 && jq[*n]>=jq[0] && (uint64_t)(jq[*n]-jq[0])*2+(uint64_t)(num_cpus+1)*(*n)<=65536));
+   for(i=0; i<num_cpus; i++)  {
+     ithread[i]=i;
+-    pthread_create(&tid[i], NULL, (void *)opmt, (void *)&ithread[i]);
++    if (ccx_small_opmt) opmt(&ithread[i]);
++    else pthread_create(&tid[i], NULL, (void *)opmt, (void *)&ithread[i]);
+   }
+-  for(i=0; i<num_cpus; i++)  pthread_join(tid[i], NULL);
++  if (!ccx_small_opmt) for(i=0; i<num_cpus; i++)  pthread_join(tid[i], NULL);
+ 
+   SFREE(ithread);
+ 
+@@ -105,11 +123,13 @@
+   /* collecting results: create threads and wait */
+ 	
+   NNEW(ithread,ITG,num_cpus);
++  const int ccx_small_opcollect=(num_cpus>0) && ccx_inline_workers_enabled() && (num_cpus==1 || (*n>0 && *n<=4096 && jq[*n]>=jq[0] && (uint64_t)(jq[*n]-jq[0])*2+(uint64_t)(num_cpus+1)*(*n)<=65536));
+   for(i=0; i<num_cpus; i++)  {
+     ithread[i]=i;
+-    pthread_create(&tid[i], NULL, (void *)opcollect, (void *)&ithread[i]);
++    if (ccx_small_opcollect) opcollect(&ithread[i]);
++    else pthread_create(&tid[i], NULL, (void *)opcollect, (void *)&ithread[i]);
+   }
+-  for(i=0; i<num_cpus; i++)  pthread_join(tid[i], NULL);
++  if (!ccx_small_opcollect) for(i=0; i<num_cpus; i++)  pthread_join(tid[i], NULL);
+ 
+   SFREE(ithread);SFREE(yy);
+ 	
+--- a/pardiso.c
++++ b/pardiso.c
+@@ -1,3 +1,4 @@
++/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
+ /*     CalculiX - A 3-dimensional finite element program                   */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -22,6 +23,7 @@
+ #include <stdlib.h>
+ #include "CalculiX.h"
+ #include "pardiso.h"
++#include <string.h>
+ 
+ /* next line is for the simultaneous use of PARDISO and PaStiX */
+ 
+@@ -33,6 +35,97 @@
+ /* double dparm[64];  not used */
+ ITG mthread_mkl=0;
+ char envMKL[32];
++
++
++#include <limits.h>
++#include <stdint.h>
++
++/* Format 3 has its diagonal in ad, not in the off-diagonal column stream.
++   Build a row histogram, turn it into zero-based write cursors, and visit
++   columns in increasing order. No temporary array proportional to nnz.
++   On an unsupported layout, leave all caller data and outputs untouched. */
++static int ccx_general_csr(ITG n,ITG nz,const ITG *width,const ITG *row,
++                           const double *ad,const double *au,ITG *nnz){
++  const ITG limit=sizeof(ITG)==sizeof(int) ? INT_MAX : LLONG_MAX;
++  ITG *ia=NULL,*ja=NULL;
++  double *a=NULL;
++  ITG k=0,total=0;
++  if(n<=0 || nz<0 || n>=limit || nz>limit-n-1 ||
++     (uintmax_t)(n+nz)>SIZE_MAX/sizeof(double) ||
++     (uintmax_t)n>=SIZE_MAX/sizeof(ITG) ||
++     !width || !ad || (nz && (!row || !au)))return 0;
++
++  NNEW(ia,ITG,n+1);
++  for(ITG c=0;c<n;++c){
++    ITG previous=0;
++    if(width[c]<0 || width[c]>nz-k)goto fallback;
++    for(ITG j=0;j<width[c];++j,++k){
++      /* Preserve the exact filter used by the upstream conversion. */
++      if(au[k]>1.e-12 || au[k]<-1.e-12){
++        ITG r=row[k];
++        if(r<=previous || r>n || r==c+1)goto fallback;
++        previous=r;
++        ++ia[r-1];
++      }
++    }
++  }
++  if(k!=nz)goto fallback;
++  for(ITG r=0;r<n;++r){
++    ITG count=ia[r]+1;  /* always store the diagonal, including signed zero */
++    ia[r]=total;
++    total+=count;
++  }
++  MNEW(ja,ITG,total);
++  MNEW(a,double,total);
++  k=0;
++  for(ITG c=0;c<n;++c){
++    ITG dst=ia[c]++;
++    ja[dst]=c+1;
++    a[dst]=ad[c];
++    for(ITG j=0;j<width[c];++j,++k){
++      if(au[k]>1.e-12 || au[k]<-1.e-12){
++        dst=ia[row[k]-1]++;
++        ja[dst]=c+1;
++        a[dst]=au[k];
++      }
++    }
++  }
++  /* Each cursor is now the exclusive end of the row in zero-based storage. */
++  for(ITG r=n;r>0;--r)ia[r]=ia[r-1]+1;
++  ia[0]=1;
++  pointers=ia;
++  icolpardiso=ja;
++  aupardiso=a;
++  *nnz=total;
++  return 1;
++
++fallback:
++  SFREE(ia);
++  return -1;  /* histogram allocation occurred before fallback */
++}
++
++/* Requested array payloads only, excluding allocator headers, solver memory
++   and input arrays. Scatter writes are not an extra memcpy or a traffic
++   estimate. Sort traffic on the fallback path is deliberately not guessed. */
++static void ccx_general_memory(ITG n,ITG nz,ITG nnz,int result){
++  const char *flag=getenv("CCX_AUTO_MEMORY");
++  if(!flag || flag[0]!='1' || flag[1]!='\0')return;
++  const int linear=(result==1),discarded=(result<0);
++  const unsigned long long index=sizeof(ITG),value=sizeof(double);
++  const unsigned long long ptr=((unsigned long long)n+1)*index;
++  const unsigned long long raw=(unsigned long long)n+nz;
++  const unsigned long long old_bytes=ptr+raw*(2*index+value);
++  const unsigned long long out_bytes=ptr+nnz*(index+value);
++  const unsigned long long peak=linear?out_bytes:old_bytes;
++  fprintf(stderr,"[CCX-AUTO-MEMORY] stage=general_csr route=%s n=%lld "
++          "input_offdiag=%lld nnz=%lld dropped=%llu "
++          "old_bytes=%llu new_bytes=%llu allocations=%d allocated_bytes=%llu "
++          "zero_init_bytes=%llu coefficient_writes=%lld "
++          "coefficient_write_bytes=%llu copy_bytes=0\n",
++          linear?"linear":"sort",(long long)n,(long long)nz,(long long)nnz,
++          raw-nnz,old_bytes,peak,linear?3:4+discarded,peak+discarded*ptr,
++          linear?ptr:old_bytes+discarded*ptr,(long long)nnz,nnz*value);
++}
+ 
+ void pardiso_factor(double *ad, double *au, double *adb, double *aub, 
+ 		    double *sigma,ITG *icol, ITG *irow, 
+@@ -133,6 +226,8 @@
+       /* structurally and numerically asymmetric */
+ 	
+       mtype=11;
++      const int general_status=ccx_general_csr(*neq,*nzs,icol,irow,ad,au,&ndim);
++      if(general_status!=1){
+ 	
+       ndim=*neq+*nzs;
+       NNEW(pointers,ITG,*neq+1);
+@@ -197,6 +292,8 @@
+       }
+       pointers[*neq]=ndim+1;
+       SFREE(irowpardiso);
++      }
++      ccx_general_memory(*neq,*nzs,ndim,general_status);
+ 
+     }else if(*inputformat==1){
+ 	  
+@@ -299,7 +396,24 @@
+ 
+ /* next line is for the simulateous use of PARDISO and PaStiX */
+ 
+-  mkl_domain_set_num_threads(mthread_mkl,MKL_DOMAIN_PARDISO);
++
++  /* Matrix-based thread choice. Preserve the requested upper bound. */
++  ITG ccx_factor_threads=mthread_mkl;
++  const char *ccx_worker_mode=getenv("CCX_AUTO_PARDISO_THREADS");
++  if ((ccx_worker_mode==NULL || strcmp(ccx_worker_mode,"0")!=0) &&
++      *neq>0 && *nzs>=0) {
++    ITG cap=mthread_mkl;
++    if (*neq<=2048 && *nzs<=140000) cap=1;
++    else if ((mtype==1 || mtype==11) && *neq>=8192 && *neq<=65536 &&
++             *nzs<=2000000) cap=8;
++    if (ccx_factor_threads>cap) ccx_factor_threads=cap;
++  }
++  mkl_domain_set_num_threads(ccx_factor_threads,MKL_DOMAIN_PARDISO);
++  const char *ccx_thread_trace=getenv("CCX_AUTO_TRACE");
++  if (ccx_thread_trace && !strcmp(ccx_thread_trace,"1"))
++    fprintf(stderr,"CCX_AUTO factor_threads n=%lld type=%lld requested=%lld used=%lld\n",
++      (long long)*neq,(long long)mtype,(long long)mthread_mkl,(long long)ccx_factor_threads);
++
+   
+   FORTRAN(pardiso,(pt,&maxfct,&mnum,&mtype,&phase,neq,aupardiso,
+ 		   pointers,icolpardiso,perm,&nrhs,iparm,&msglvl,
+--- a/results.c
++++ b/results.c
+@@ -1,3 +1,4 @@
++/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -21,6 +22,21 @@
+ #include <stdlib.h>
+ #include <pthread.h>
+ #include "CalculiX.h"
++#include <string.h>
++
++#include <stdint.h>
++#include <stdlib.h>
++/* Keep the existing partitions and reduction order. Use direct calls when the
++   work is too small to merit creating and joining operating-system threads. */
++static int ccx_inline_workers_enabled(void) {
++  static int active=-1;
++  if(active<0) {
++    const char *value=getenv("CCX_AUTO_INLINE");
++    active=(value==NULL || strcmp(value,"0")!=0);
++  }
++  return active;
++}
++
+ #include "mortar.h"
+ 
+ static char *lakon1,*matname1,*sideload1;
+@@ -230,11 +246,13 @@
+     /* create threads and wait */
+ 	
+     NNEW(ithread,ITG,num_cpus);
++    const int ccx_small_resultsmechmt=(num_cpus>0) && ccx_inline_workers_enabled() && (num_cpus==1 || (*ne>0 && *ne<=64 && *nk>0 && *nk<=1024 && mi[0]>=1 && (uint64_t)*ne*mi[0]<=1024));
+     for(i=0; i<num_cpus; i++)  {
+       ithread[i]=i;
+-      pthread_create(&tid[i], NULL, (void *)resultsmechmt, (void *)&ithread[i]);
+-    }
+-    for(i=0; i<num_cpus; i++)
++      if (ccx_small_resultsmechmt) resultsmechmt(&ithread[i]);
++      else pthread_create(&tid[i], NULL, (void *)resultsmechmt, (void *)&ithread[i]);
++    }
++    if (!ccx_small_resultsmechmt) for(i=0; i<num_cpus; i++)
+       pthread_join(tid[i], NULL);
+ 	
+     for(i=0;i<mt**nk;i++){
+@@ -350,11 +368,13 @@
+     /* create threads and wait */
+ 	
+     NNEW(ithread,ITG,num_cpus);
++    const int ccx_small_resultsthermmt=(num_cpus>0) && ccx_inline_workers_enabled() && (num_cpus==1 || (*ne>0 && *ne<=64 && *nk>0 && *nk<=1024 && mi[0]>=1 && (uint64_t)*ne*mi[0]<=1024));
+     for(i=0; i<num_cpus; i++)  {
+       ithread[i]=i;
+-      pthread_create(&tid[i], NULL, (void *)resultsthermmt, (void *)&ithread[i]);
+-    }
+-    for(i=0; i<num_cpus; i++)
++      if (ccx_small_resultsthermmt) resultsthermmt(&ithread[i]);
++      else pthread_create(&tid[i], NULL, (void *)resultsthermmt, (void *)&ithread[i]);
++    }
++    if (!ccx_small_resultsthermmt) for(i=0; i<num_cpus; i++)
+       pthread_join(tid[i], NULL);
+ 	
+     for(i=0;i<*nk;i++){
+@@ -425,11 +445,13 @@
+     /* create threads and wait */
+ 	
+     NNEW(ithread,ITG,num_cpus);
++    const int ccx_small_calcenergymt=(num_cpus>0) && ccx_inline_workers_enabled() && (num_cpus==1 || (*ne>0 && *ne<=64 && *nk>0 && *nk<=1024 && mi[0]>=1 && (uint64_t)*ne*mi[0]<=1024));
+     for(i=0; i<num_cpus; i++)  {
+       ithread[i]=i;
+-      pthread_create(&tid[i], NULL, (void *)calcenergymt, (void *)&ithread[i]);
+-    }
+-    for(i=0; i<num_cpus; i++)
++      if (ccx_small_calcenergymt) calcenergymt(&ithread[i]);
++      else pthread_create(&tid[i], NULL, (void *)calcenergymt, (void *)&ithread[i]);
++    }
++    if (!ccx_small_calcenergymt) for(i=0; i<num_cpus; i++)
+       pthread_join(tid[i], NULL);
+ 
+     /* the contact spring friction energy is calculated incrementally
+--- a/setpardou.c
++++ b/setpardou.c
+@@ -1,3 +1,4 @@
++/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -24,12 +25,30 @@
+ #include <stdlib.h>
+ #include <pthread.h>
+ #include "CalculiX.h"
++#include <stdint.h>
++#include <string.h>
++
++/* Byte limit for ONE array, independent of ITG width and thread count. */
++#ifndef CCX_SERIAL_VECTOR_BYTES
++#define CCX_SERIAL_VECTOR_BYTES (256u * 1024u)
++#endif
++#if CCX_SERIAL_VECTOR_BYTES < 0
++#error "CCX_SERIAL_VECTOR_BYTES must be nonnegative"
++#endif
+ 
+ static ITG *neapar=NULL,*nebpar=NULL;
+ 
+ static double *var11=NULL,*var21=NULL;
+ 
+ void setpardou(double *var1,double var2,ITG isize,ITG num_cpus){
++    /* Scalar assignment preserves nonzero values and the sign of zero. */
++    if (isize <= 0) return;
++    if ((size_t)isize <= CCX_SERIAL_VECTOR_BYTES / sizeof(*var1) ||
++        num_cpus <= 1) {
++        for (ITG j = 0; j < isize; ++j) var1[j] = var2;
++        return;
++    }
++
+ 
+     /* set elements of double array var1 to scalar var2 */
+     
+--- a/setparitg.c
++++ b/setparitg.c
+@@ -1,3 +1,4 @@
++/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                          */
+ 
+@@ -25,12 +26,30 @@
+ #include <stdlib.h>
+ #include <pthread.h>
+ #include "CalculiX.h"
++#include <stdint.h>
++#include <string.h>
++
++/* Byte limit for ONE array, independent of ITG width and thread count. */
++#ifndef CCX_SERIAL_VECTOR_BYTES
++#define CCX_SERIAL_VECTOR_BYTES (256u * 1024u)
++#endif
++#if CCX_SERIAL_VECTOR_BYTES < 0
++#error "CCX_SERIAL_VECTOR_BYTES must be nonnegative"
++#endif
+ 
+ static ITG *neapar=NULL,*nebpar=NULL;
+ 
+ static ITG *iva11=NULL,*iva21=NULL;
+ 
+ void setparitg(ITG *iva1,ITG iva2,ITG isize,ITG num_cpus){
++    /* Scalar assignment preserves nonzero values and the sign of zero. */
++    if (isize <= 0) return;
++    if ((size_t)isize <= CCX_SERIAL_VECTOR_BYTES / sizeof(*iva1) ||
++        num_cpus <= 1) {
++        for (ITG j = 0; j < isize; ++j) iva1[j] = iva2;
++        return;
++    }
++
+ 
+     /* set elements of ITG array var1 to scalar var2 */
+ 
+--- /dev/null
++++ b/tiny_lu.c
+@@ -0,0 +1,258 @@
++/* SPDX-License-Identifier: GPL-2.0-only
++ * Experimental CalculiX 2.24 LP64 hook. Link with -Wl,--wrap=pardiso_.
++ * Only the ordinary, one-based, double, single-RHS CCX calls are candidates.
++ * Compile without fast-math: the finite checks are part of the algorithm.
++ */
++#include <float.h>
++#include <math.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++
++#if defined(__FAST_MATH__) || (defined(__FINITE_MATH_ONLY__) && __FINITE_MATH_ONLY__)
++#error "Compile tiny_lu.c without fast-math or finite-math-only"
++#endif
++#if defined(INTSIZE64) || defined(MKL_ILP64)
++#error "tiny_lu.c requires the LP64 PARDISO ABI"
++#endif
++_Static_assert(sizeof(int)==4 && sizeof(void *)==8 && sizeof(long long)==8,
++               "Expected 32-bit indices and 64-bit handles");
++
++extern void __real_pardiso_(long long *,int *,int *,int *,int *,int *,
++                            double *,int *,int *,int *,int *,int *,int *,
++                            double *,double *,int *);
++
++enum { LIMIT=96 };
++typedef struct {
++    int n, type, order, piv[LIMIT], ia[LIMIT+1], ja[LIMIT*LIMIT];
++    double a[LIMIT*LIMIT], lu[LIMIT][LIMIT];
++} Factors;
++
++static int flag(const char *name, char value){
++    const char *v=getenv(name);
++    return v && v[0]==value && !v[1];
++}
++
++static void trace(int n, int type, int phase, const char *reason){
++    if(flag("CCX_AUTO_TRACE",'1'))
++        fprintf(stderr,"CCX_AUTO tiny_%s n=%d mtype=%d phase=%d reason=%s\n",
++                reason ? "fallback" : "factor",n,type,phase,reason ? reason : "ok");
++}
++
++static int defaults(const int *ip){
++    if(!ip || ip[0]!=0 || (ip[1]!=0 && ip[1]!=3)) return 0;
++    /* Refuse extra controls even if some would be ignored by MKL. */
++    for(int i=2;i<64;i++) if(ip[i]) return 0;
++    return 1;
++}
++
++/* Validate all row offsets before touching any column or number. The API
++   supplies no buffer lengths; the caller must still provide CSR storage. */
++static int rows(int n, int type, const int *ia){
++    if(!ia || ia[0]!=1) return 0;
++    const int capacity=type==-2 ? n*(n+1)/2 : n*n;
++    if(ia[n]<n+1 || ia[n]>capacity+1) return 0;
++    for(int i=0;i<n;i++){
++        if(ia[i+1]<=ia[i] || ia[i+1]>ia[n] ||
++           ia[i+1]-ia[i]>(type==-2 ? n-i : n)) return 0;
++    }
++    return 1;
++}
++
++static const char *factor(Factors *f, const double *a, const int *ia, const int *ja){
++    const int n=f->n;
++    unsigned char pattern[LIMIT][LIMIT];
++    if(f->type==1) memset(pattern,0,sizeof pattern);
++    double scale=0.0;
++    for(int i=0;i<n;i++){
++        int prev=0,diag=0;
++        for(int k=ia[i]-1;k<ia[i+1]-1;k++){
++            const int col=ja[k];
++            if(col<=prev || col>n || (f->type==-2 && col<i+1)) return "column";
++            prev=col;
++            if(col==i+1) diag=1;
++            const int j=col-1;
++            const double val=a[k];
++            if(!isfinite(val)) return "nonfinite";
++            if(fabs(val)>scale) scale=fabs(val);
++            f->lu[i][j]=val;
++            if(f->type==-2) f->lu[j][i]=val;
++            if(f->type==1) pattern[i][j]=1;
++        }
++        if(!diag) return "diagonal";
++    }
++    if(f->type==1){
++        for(int i=0;i<n;i++) for(int j=0;j<i;j++)
++            if(pattern[i][j]!=pattern[j][i]) return "pattern";
++    }
++    if(scale<DBL_MIN) return "scale";
++    const double floor_pivot=64.0*DBL_EPSILON*n*scale;
++    for(int k=0;k<n;k++){
++        int p=k;
++        for(int i=k+1;i<n;i++)
++            if(fabs(f->lu[i][k])>fabs(f->lu[p][k])) p=i;
++        if(fabs(f->lu[p][k])<=floor_pivot || fabs(f->lu[p][k])<DBL_MIN)
++            return "pivot";
++        f->piv[k]=p;
++        if(p!=k) for(int j=0;j<n;j++){
++            double temp=f->lu[k][j];
++            f->lu[k][j]=f->lu[p][j];
++            f->lu[p][j]=temp;
++        }
++        for(int i=k+1;i<n;i++){
++            double q=(f->lu[i][k]/=f->lu[k][k]);
++            if(!isfinite(q)) return "overflow";
++            if(q==0.0) continue;
++            for(int j=k+1;j<n;j++){
++                f->lu[i][j]-=q*f->lu[k][j];
++                if(!isfinite(f->lu[i][j])) return "overflow";
++            }
++        }
++    }
++    memcpy(f->ia,ia,(n+1)*sizeof *ia);
++    memcpy(f->ja,ja,(ia[n]-1)*sizeof *ja);
++    memcpy(f->a,a,(ia[n]-1)*sizeof *a);
++    return NULL;
++}
++
++/* Evaluate |b-Ax| <= tol*(|b|+|A||x|) separately in every row of the
++   original CSR. A zero denominator passes only for an exact zero residual. */
++static int accurate(const Factors *f, const double *b, const double *x){
++    long double r[LIMIT],den[LIMIT];
++    for(int i=0;i<f->n;i++){
++        r[i]=b[i];
++        den[i]=fabsl(r[i]);
++    }
++    for(int i=0;i<f->n;i++){
++        for(int k=f->ia[i]-1;k<f->ia[i+1]-1;k++){
++            const int j=f->ja[k]-1;
++            long double v=(long double)f->a[k]*x[j];
++            r[i]-=v;
++            den[i]+=fabsl(v);
++            if(f->type==-2 && i!=j){
++                v=(long double)f->a[k]*x[i];
++                r[j]-=v;
++                den[j]+=fabsl(v);
++            }
++        }
++    }
++    for(int i=0;i<f->n;i++)
++        if(!isfinite(r[i]) || !isfinite(den[i]) || fabsl(r[i])>1.e-9L*den[i])
++            return 0;
++    return 1;
++}
++
++static const char *solve(const Factors *f, const double *b, double *x){
++    double y[LIMIT];
++    const int n=f->n;
++    for(int i=0;i<n;i++){
++        if(!isfinite(b[i])) return "rhs";
++        y[i]=b[i];
++    }
++    for(int i=0;i<n;i++){
++        const int p=f->piv[i];
++        double t=y[p];
++        y[p]=y[i];
++        y[i]=t;
++    }
++    for(int i=0;i<n;i++)
++        for(int j=0;j<i;j++) y[i]-=f->lu[i][j]*y[j];
++    for(int i=n-1;i>=0;i--){
++        for(int j=i+1;j<n;j++) y[i]-=f->lu[i][j]*y[j];
++        y[i]/=f->lu[i][i];
++        if(!isfinite(y[i])) return "solution";
++    }
++    if(!accurate(f,b,y)) return "residual";
++    memcpy(x,y,n*sizeof *x);
++    return NULL;
++}
++
++/* An all-zero, unused CCX handle is temporarily ours. Never put a marker
++   in a live MKL handle. Independent pt and ptcp need no global registry. */
++#define TAG 0x43435854494e5931LL
++static int unused(const long long *pt){
++    for(int i=0;i<64;i++) if(pt[i]) return 0;
++    return 1;
++}
++
++void __wrap_pardiso_(long long *pt,int *maxfct,int *mnum,int *mtype,int *phase,
++                     int *n,double *a,int *ia,int *ja,int *perm,int *nrhs,
++                     int *iparm,int *msglvl,double *b,double *x,int *error){
++    Factors *f=NULL;
++    if(pt && pt[63]==TAG && pt[62]==(intptr_t)pt)
++        f=(Factors *)(intptr_t)pt[0];
++    if(f && phase && *phase==-1 && error){
++        free(f);
++        memset(pt,0,64*sizeof *pt);
++        *error=0;
++        return;
++    }
++    if(!f && (!pt || !phase || *phase!=12 || !n || !mtype || !error))
++        goto real;
++    int ordinary=maxfct && *maxfct==1 && mnum && *mnum==1 &&
++        nrhs && *nrhs==1 && msglvl && *msglvl==0 && !perm && defaults(iparm)
++        && !flag("CCX_AUTO_TINY",'0');
++    if(!f){
++        const char *reason=NULL;
++        if(*n<=0 || *n>LIMIT) reason="size";
++        else if(*mtype!=-2 && *mtype!=11 && *mtype!=1) reason="type";
++        else if(!ordinary || !unused(pt)) reason="settings";
++        else if(!a || !ja || !rows(*n,*mtype,ia)) reason="csr";
++        else if(!(f=calloc(1,sizeof *f))) reason="memory";
++        else{
++            f->n=*n;
++            f->type=*mtype;
++            f->order=iparm[1];
++            reason=factor(f,a,ia,ja);
++        }
++        trace(*n,*mtype,*phase,reason);
++        if(reason){
++            free(f);
++            goto real;
++        }
++        pt[0]=(intptr_t)f;
++        pt[62]=(intptr_t)pt;
++        pt[63]=TAG;
++        *error=0;
++        return;
++    }
++
++    const char *reason="phase";
++    if(phase && *phase==33 && n && *n==f->n && mtype && *mtype==f->type &&
++       ordinary && error && b && x && b!=x && a && ia && ja){
++        const int nz=f->ia[f->n]-1;
++        if(memcmp(ia,f->ia,(f->n+1)*sizeof *ia) ||
++           memcmp(ja,f->ja,nz*sizeof *ja) || memcmp(a,f->a,nz*sizeof *a))
++            reason="changed";
++        else reason=solve(f,b,x);
++        if(!reason){
++            *error=0;
++            return;
++        }
++    }
++    trace(f->n,f->type,phase ? *phase : 0,reason);
++    memset(pt,0,64*sizeof *pt);
++    /* A fresh analysis can start directly. Any dependent phase, including
++       a multi-RHS solve after phase 12, needs a genuine MKL handle first. */
++    if(!phase || (*phase!=11 && *phase!=12 && *phase!=13)){
++        int max=1,num=1,p=12,rhs=1,level=0,ip[64]={0},err=0;
++        ip[1]=f->order;
++        __real_pardiso_(pt,&max,&num,&f->type,&p,&f->n,f->a,f->ia,f->ja,
++                        NULL,&rhs,ip,&level,NULL,NULL,&err);
++        if(defaults(iparm)){
++            const int order=iparm[1];
++            memcpy(iparm,ip,sizeof ip);
++            iparm[1]=order;
++        }
++        if(err){
++            free(f);
++            if(error) *error=err;
++            return;
++        }
++    }
++    free(f);
++real:
++    __real_pardiso_(pt,maxfct,mnum,mtype,phase,n,a,ia,ja,perm,nrhs,
++                    iparm,msglvl,b,x,error);
++}
