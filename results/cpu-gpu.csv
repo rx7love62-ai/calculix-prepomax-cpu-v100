@@ -1,0 +1,31 @@
+Model,Equations at first solve,Stock CPU s,CPU trial6 s,RTX 3070 s,RTX 5070 scenario s,Output check,3070 selection,3070 engine,Added PARDISO to all three
+Flange,1078584,60.7599220,65.3744811,24.4251690,19.5123582,Point differences,auto,ir,no
+Beam,961884,64.4051320,64.7930500,31.7966760,24.2845760,Checked,auto,gmres,no
+Cantilever 28,211932,11.2622850,8.8113280,2.5996770,2.4599698,Checked,auto,ir,no
+Cantilever 22,104742,3.9256320,3.3328780,1.6013020,1.5423790,Checked,auto,ir,no
+Plate,68328,1.8866990,1.9958910,1.4309500,1.3599443,Checked,auto,fp64,no
+Flexure,53669,2.8851570,3.0050122,1.5562920,1.4922913,Checked,auto,ir,no
+hueeber1_mortar,34520,3.8595180,3.0524720,3.6035780,3.5723018,Checked,auto,ir,no
+hueeber1_mortar (extra output),34520,3.6249980,3.1245020,3.4798630,3.4499783,Point differences,gpu,ir,yes
+bolt,4101,0.6278420,0.5542160,1.5024080,1.4877186,Checked,gpu,ir,yes
+coupling13,1224,0.1995390,0.2067770,0.7729470,0.7645133,Checked,gpu,ir,yes
+beamnh,759,0.2500060,0.2347450,0.8721990,0.8625411,Point differences,gpu,ir,yes
+beamog,759,0.2479610,0.2370880,0.8720500,0.8627230,Checked,gpu,ir,yes
+beampkin,759,0.3816710,0.3405020,1.0701690,1.0585266,Point differences,gpu,ir,yes
+beam20t,738,0.1788480,0.1883350,0.7441500,0.7359443,Point differences,gpu,ir,yes
+beamptied1,720,0.1748870,0.1885380,0.7620500,0.7537282,Checked,gpu,ir,yes
+beammpc,719,0.2773220,0.2342070,0.9153520,0.9038596,Checked,gpu,ir,yes
+beamrb,662,0.2551560,0.2310950,0.8999790,0.8899810,Checked,gpu,ir,yes
+friction1,625,0.2748270,0.4596800,1.0173240,1.0089375,Checked,gpu,fp64,no
+friction1 (extra output),625,0.2733570,0.2149290,1.0037200,0.9945219,Outside tolerance,gpu,ir,yes
+friction_f2f,625,0.2589360,0.2133920,0.9315540,0.9231004,Checked,gpu,ir,yes
+pret1,470,0.1654970,0.1667900,0.7611530,0.7587345,Checked,gpu,ir,yes
+solidshell2,372,0.2487690,0.2058040,0.8986590,0.8880691,Checked,gpu,ir,yes
+achtel29,286,0.8451070,0.1728400,0.7263610,0.7182618,Checked,gpu,ir,yes
+beam10p,258,0.1599210,0.1721280,0.7477580,0.7400205,Checked,gpu,ir,yes
+anipla2,49,0.1747030,0.0508430,0.7788630,0.7705948,Point differences,gpu,ir,yes
+slide_pattern,38,0.5301660,0.1304030,1.8177080,1.8083366,Checked,gpu,fp64,no
+slide_pattern (extra output),38,0.5261850,0.0871160,1.7215640,1.7091562,Checked,gpu,ir,yes
+changefric,33,10.0411750,0.3299750,27.4472550,27.2522770,Checked,gpu,ir,yes
+linear,12,0.1396272,0.0510740,3.0851760,3.0720928,Checked,gpu,fp64,no
+nlgeom,12,0.1821442,0.0534610,0.9123420,0.8997415,Checked,gpu,ir,no

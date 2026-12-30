@@ -332,6 +332,97 @@ def smoke(solver, out):
     return results
 
 
+
+# Windows helpers for the optional NVIDIA build, added 2026-12-30.
+DSS_ZIP = 'libcudss-windows-x86_64-1.0.0.35_cuda12-archive.zip'
+DSS_URL = 'https://developer.download.nvidia.com/compute/cudss/redist/libcudss/windows-x86_64/'+DSS_ZIP
+DSS_SHA = '7d3f5c0bbd80a2b425d5780fadd6002f9fa4207e99829565f458b90b897b01a6'
+
+def gpu_prereqs():
+    cuda = Path(os.environ.get('CUDA_PATH_V12_9','') or r'C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.9')
+    require(cuda.is_absolute() and (cuda/'bin/nvcc.exe').is_file(),
+            'Install CUDA Toolkit 12.9 with nvcc. Then reopen setup. See GPU.md for the download links.')
+    os.environ['CUDA_PATH_V12_9'] = str(cuda)
+    vc = os.environ.get('VC_ENV')
+    if not vc:
+        bases = [Path(os.environ[k]) for k in ('ProgramFiles(x86)','ProgramFiles') if os.environ.get(k)]
+        locs = [b/'Microsoft Visual Studio/2022'/e/'VC/Auxiliary/Build/vcvars64.bat'
+                for b in bases for e in ('BuildTools','Community','Professional','Enterprise')]
+        vc = next((str(v) for v in locs if v.is_file()),None)
+    require(vc and Path(vc).is_absolute() and Path(vc).is_file(),
+            'Install Visual Studio 2022 Build Tools with Desktop development with C++ and Windows SDK. See GPU.md.')
+    os.environ['VC_ENV'] = vc
+
+def gpu_sdk(args, out, cache):
+    source = args.cudss or os.environ.get('CUDSS_ROOT')
+    if source:
+        root = Path(source).resolve(strict=True)
+        require((root/'include/cudss.h').is_file(), 'Select the cuDSS root with include, bin and lib.')
+        return root
+    print('NVIDIA cuDSS 1.0.0.35 for CUDA 12. See NVIDIA terms in GPU.md and the extracted LICENSE.', flush=True)
+    archive = fetch((DSS_URL,), DSS_SHA, cache, args.offline)
+    target = out/'cudss'
+    target.mkdir()
+    with zipfile.ZipFile(archive) as z:
+        roots = [e.filename[:-len('include/cudss.h')] for e in z.infolist() if e.filename.endswith('include/cudss.h')]
+        require(len(roots)==1,'cuDSS archive layout differs')
+        for rel in ('LICENSE','bin/cudss64_1.dll','bin/cudss_mtlayer_vcomp14064_1.dll','lib/cudss.lib',
+                    'include/cudss.h','include/cudss_data_types.h','include/cudss_distributed_interface.h',
+                    'include/cudss_threading_interface.h'):
+            dest = target / rel
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            with z.open(roots[0]+rel) as f, dest.open('xb') as out_file:
+                shutil.copyfileobj(f,out_file)
+    return target
+
+def gpu_test(out):
+    executable = out/'SolverGPU/CCX_Auto.exe'
+    evidence = {}
+    for mode, expected in [('auto','CPU'),('gpu','GPU')]:
+        run = out/'demo'/('dispatch-'+mode)
+        run.mkdir()
+        shutil.copyfile(ROOT/'examples/Beam_Check.inp',run/'Beam_Check.inp')
+        env = clean_environment()
+        env.update(OMP_NUM_THREADS='16',MKL_NUM_THREADS='16',OPENBLAS_NUM_THREADS='1',CCX_GPU_MODE=mode)
+        if 'CCX_GPU_DEVICE' in os.environ:
+            env['CCX_GPU_DEVICE'] = os.environ['CCX_GPU_DEVICE']
+        log = run/'solver.log'
+        with log.open('xb') as f:
+            cp = subprocess.run([executable,'-i','Beam_Check'], cwd=run,env=env,stdout=f,
+                                stderr=subprocess.STDOUT,timeout=180)
+        txt = log.read_text(encoding='utf8',errors='replace')
+        require(cp.returncode==0 and 'Job finished' in txt and 'CalculiX Version 2.24' in txt
+                and 'backend='+expected in txt and '*ERROR' not in txt.upper() and 'FATAL' not in txt.upper(),
+                'Beam check failed for '+expected+'. See '+str(log))
+        text = (run/'Beam_Check.dat').read_text(encoding='ascii')
+        u = numbers_after(text,'displacements',4)
+        s = numbers_after(text,'stresses',8)
+        require(len(u)==4 and len(s)==8 and all(abs(x[1]-0.04)<1e-7 and all(abs(y)<1e-7 for y in x[2:]) for x in u)
+                and all(abs(x[2]-42)<1e-5 and all(abs(y)<1e-5 for y in x[3:]) for x in s),
+                'Displacement or stress outside tolerance. See '+str(run))
+        evidence[expected] = dict(tip_mm=[x[1] for x in u],stress_mpa=[x[2] for x in s])
+        if mode=='gpu':
+            events = [json.loads(line) for line in (run/'Beam_Check.gpu.jsonl').read_bytes().splitlines() if line.strip()]
+            verified = [r for r in events if r.get('event')=='solve_verified']
+            require(verified and all(r['n']>0 for r in verified),'No verified GPU solve in '+str(run))
+            evidence[expected]['verified_solves'] = len(verified)
+            for row in txt.splitlines():
+                if 'selected=' in row:
+                    print(row,flush=True)
+                    evidence[expected]['device'] = row
+    (out/'demo/gpu-verified.json').write_text(json.dumps(evidence,indent=2)+'\n',encoding='utf8')
+    print('Passed: automatic CPU routing and verified GPU solve (0.040 mm and 42 MPa).',flush=True)
+    print('PrePoMax automatic CPU / NVIDIA solver:',executable,flush=True)
+
+def install_gpu(args,out,cache):
+    gpu_prereqs()
+    sdk = gpu_sdk(args,out,cache)
+    print('Building NVIDIA support. The first build can take several minutes.',flush=True)
+    subprocess.run([sys.executable,'-I','-B','-u','-X','utf8',ROOT/'gpu/build.py','--out',out,
+                    '--cudss',sdk,'--jobs',str(min(16,args.jobs))],check=True)
+    gpu_test(out)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--prepomax',type=Path,help='PrePoMax 3.0.0 or its Solver folder; a picker is used by default')
@@ -339,12 +430,24 @@ def main():
     p.add_argument('--cache',type=Path,default=Path(os.environ.get('CCX224_CACHE',Path(os.environ['LOCALAPPDATA'])/'CCX224-Auto'/'cache')))
     p.add_argument('--offline',action='store_true',help='Use only hash-checked, previously downloaded packages')
     p.add_argument('--jobs',type=int,default=min(os.cpu_count() or 4,8))
+    p.add_argument('--with-gpu',action='store_true',help='Also build and test NVIDIA support')
+    p.add_argument('--cudss',type=Path,help='Optional existing cuDSS 1.0.0.35 SDK for CUDA 12')
+    p.add_argument('--add-gpu',type=Path,help='Build NVIDIA support in an existing trusted trial6 build')
     args = p.parse_args()
     require(sys.platform=='win32' and struct.calcsize('P')==8 and sys.version_info>=(3,14), 'Use the Windows x64 quick-start script')
     require(1<=args.jobs<=32, 'Use 1 to 32 build jobs')
-    runtime = office_runtime((args.prepomax or select_runtime()).resolve(strict=True))
     cache = args.cache.resolve()
     cache.mkdir(parents=True,exist_ok=True)
+    if args.add_gpu:
+        require(not args.out and not args.prepomax,'Use --add-gpu alone with your own trial6 output folder')
+        out = args.add_gpu.resolve(strict=True)
+        require((out/'demo/verified.json').is_file() and (out/'solver/ccx-auto-launch.exe').is_file()
+                and (out/'upstream').is_dir() and not (out/'SolverGPU').exists(),'Choose a verified trial6 build without GPU additions')
+        install_gpu(args,out,cache)
+        return
+    if args.with_gpu:
+        gpu_prereqs()
+    runtime = office_runtime((args.prepomax or select_runtime()).resolve(strict=True))
     if args.out is None:
         builds = Path(os.environ['LOCALAPPDATA'])/'CCX224-Auto'/'builds'
         builds.mkdir(parents=True,exist_ok=True)
@@ -369,11 +472,13 @@ def main():
     print('CalculiX executable for PrePoMax:',solver/'ccx-auto-launch.exe',flush=True)
     print('Results:',out/'demo/verified.json',flush=True)
     print('Keep the local build in its private folder.',flush=True)
+    if args.with_gpu:
+        install_gpu(args,out,cache)
 
 
 if __name__=='__main__':
     try:
         main()
-    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+    except (OSError, ValueError, RuntimeError, KeyError, zipfile.BadZipFile, subprocess.SubprocessError) as exc:
         sys.exit('Setup stopped: '+str(exc))
 
