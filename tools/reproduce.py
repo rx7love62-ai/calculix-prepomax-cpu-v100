@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
-"""Time the stock and patched 2.24 Windows builds on unchanged forum cases."""
+"""Time the stock and patched 2.24 Windows builds on the same inputs."""
 import argparse
 import json
 import math
@@ -18,14 +18,18 @@ from setup import clean_environment, digest, fetch, require
 
 
 CASES = ('contact8','contact9','friction1','hueeber1_mortar','ring3')
-ALL_CASES = CASES + ('slide_pattern',)
+OFFICIAL = CASES + ('changefric','contact15','contact16')
+ALL_CASES = OFFICIAL + ('contact8_extra','slide_pattern')
+FEATURED = {'changefric': 'c3434b07c63f1c4477f80040f0243d20e3a8b0ccff26f54c6f61ea710e845f4a', 'contact16': '463cdd7909859c06ab2f211ea623f7fb73c02a49c5d4b38eed71083691eaa7dd', 'contact15': 'adf5306613190ae3324e2f860c4b3b01b47cadd5d9eb77e67260d5ea923352eb', 'contact8_extra': '503620a3ce0ebe0e271cbd3ffd3f3fb7f9484be82081d8db155492b8f418437b'}
 TESTS_URL = 'https://www.dhondt.de/ccx_2.24.test.tar.bz2'
 TESTS_SHA = '788bfafbfd2bf334af567b317decdd528129ecdcf7036a070cfd39076631531d'
 SLIDE_SHA = '6e466be64e7bf0fe2a5c93daadfca351bfb41b19c0806bfadf170232882f7990'
 
 
 def deck_files(archive, cases, folder):
-    needed = set(cases).intersection(CASES)
+    needed = set(cases).intersection(OFFICIAL)
+    if 'contact8_extra' in cases:
+        needed.add('contact8')
     prefix = PurePosixPath('CalculiX/ccx_2.24/test')
     if not needed:
         return
@@ -37,6 +41,14 @@ def deck_files(archive, cases, folder):
                     shutil.copyfileobj(reader,writer)
                 needed.remove(name.stem)
                 if not needed:
+                    if 'contact8_extra' in cases:
+                        base = (folder/'contact8.inp').read_bytes()
+                        require(base.count(b'*END STEP') == 1,'Unexpected contact8 layout')
+                        extra = b'*NODE FILE,FREQUENCY=1\nU,NT\n*EL FILE,FREQUENCY=1\nS\n'
+                        (folder/'contact8_extra.inp').write_bytes(base.replace(b'*END STEP', extra+b'*END STEP'))
+                    for case in cases:
+                        if case in FEATURED:
+                            require(digest(folder/(case+'.inp'))==FEATURED[case], 'Unexpected input for '+case)
                     return
     raise ValueError('Missing official example: '+', '.join(sorted(needed)))
 
@@ -69,7 +81,7 @@ def data_compare(a,b):
 
 
 def frd_compare(a,b):
-    markers=(b'1UDATE',b'1UTIME',b'1UHOST')
+    markers=(b'1UDATE',b'1UTIME',b'1UHOST',b'1UCOMPILETIME')
 
     def records(path):
         with path.open('rb') as f:
@@ -102,13 +114,23 @@ def rows(path):
 
 def compare(case,stock,auto):
     steps=[rows(p/(case+'.sta')) for p in (stock,auto)]
-    require(steps[0] and steps[0]==steps[1],'Increment history differs')
+    explicit = case in ('contact15','contact16')
+    if explicit:
+        for p in (stock,auto):
+            require(b'*DYNAMIC,EXPLICIT' in (p/(case+'.inp')).read_bytes() and
+                    'Explicit time integration' in (p/'solver.log').read_text(errors='replace'),
+                    'Expected an explicit integration run')
+    require((explicit or steps[0]) and steps[0]==steps[1],'Increment history differs')
     conv=[rows(p/(case+'.cvg')) for p in (stock,auto)]
     require([v[:5] for v in conv[0]]==[v[:5] for v in conv[1]],
             'Nonlinear iteration or active contact differs')
     dat = data_compare(stock/(case+'.dat'),auto/(case+'.dat'))
     frd = frd_compare(stock/(case+'.frd'),auto/(case+'.frd'))
     require(dat+frd>0,'No numerical results')
+    if case in FEATURED:
+        expected = {'changefric':(0,9600),'contact15':(800,200),'contact16':(800,200)}
+        if case in expected:
+            require((dat,frd)==expected[case], 'Unexpected DAT or FRD field count for '+case)
     return {'increments':len(steps[0]),'iterations':sum(int(x[3]) for x in steps[0]),
             'dat_values':dat,'frd_values':frd}
 
@@ -159,7 +181,7 @@ def main():
     out.mkdir(parents=True,exist_ok=False)
     inputs=out/'inputs'
     inputs.mkdir()
-    if any(case in CASES for case in cases):
+    if any(case in OFFICIAL or case=='contact8_extra' for case in cases):
         archive=fetch((TESTS_URL,),TESTS_SHA,a.cache.resolve(),a.offline)
         deck_files(archive,cases,inputs)
     if 'slide_pattern' in cases:

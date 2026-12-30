@@ -175,7 +175,7 @@ def apply_patch(upstream, modified):
     while line is not None:
         before = line
         after = next(lines, '')
-        match = re.fullmatch(r'\+\+\+ b/([a-zA-Z0-9_.-]+\.c)\n', after)
+        match = re.fullmatch(r'\+\+\+ b/([a-zA-Z0-9_.-]+\.(?:c|cpp|h|hpp|f))\n', after)
         require(match and before.startswith('--- '), 'Invalid patch file entry')
         name = match[1]
         require(name not in files and name in MANIFEST['files'], 'Unexpected patch target')
@@ -243,7 +243,10 @@ def build_solver(out, source, changed, toolchain, headers, runtime, jobs):
                               stdout=log, stderr=subprocess.STDOUT, env=clean_environment(), timeout=600)
     require(done.returncode == 0, 'Reference build failed. See '+str(build_log))
     names = apply_patch(source, changed)
-    opts = json.loads((reference/'reference.json').read_bytes())['cflags']
+    flags = json.loads((reference/'reference.json').read_bytes())
+    units = MANIFEST['order']
+    require(len(set(units)) == len(units) and set(units) == {n for n in names if n.endswith(('.c','.cpp','.f'))},
+            'Unexpected compilation order or unit set')
     env = clean_environment()
     env['PATH'] = str(toolchain/'bin')+os.pathsep+env['PATH']
     env['TEMP'] = env['TMP'] = str(out)
@@ -254,14 +257,25 @@ def build_solver(out, source, changed, toolchain, headers, runtime, jobs):
         require(result.returncode == 0, 'Patch build failed. See '+str(build_log))
 
     objects = []
-    for name in names:
+    for name in units:
         obj = changed/(name+'.o')
-        run([toolchain/'bin/gcc.exe',*opts,'-DCCX_SERIAL_VECTOR_BYTES=1048576','-c',changed/name,'-o',obj])
+        if name.endswith('.f'):
+            opts = ['gfortran.exe', *flags['fflags'], '-I'+str(source)]
+        elif name.endswith('.cpp'):
+            opts = ['g++.exe','-O2','-fopenmp','-std=gnu++17','-ffp-contract=off',
+                    '-D__USE_MINGW_ANSI_STDIO=0','-Wall','-Wextra']
+        else:
+            opts = ['gcc.exe', *flags['cflags']]
+            if name != 'precontact.c':
+                opts.append('-DCCX_SERIAL_VECTOR_BYTES=1048576')
+        run([toolchain/'bin'/opts[0], *opts[1:], '-ffile-prefix-map='+str(changed)+'=patched',
+             '-c',changed/name,'-o',obj])
         objects.append(obj)
     solver = out/'solver'
     shutil.copytree(reference/'bin',solver)
     run([toolchain/'bin/gfortran.exe','-fopenmp','-Wl,-s,--no-insert-timestamp,--wrap=pardiso_',
          '-o',solver/'ccx_2.24_auto.exe',*objects,reference/'ccx.a',reference/'libccxmkl.a',
+         '-Wl,--wrap=near3d_','-Wl,-Bstatic','-lstdc++','-Wl,-Bdynamic',
          '-L'+str(toolchain/'lib'),'-lspoolesMT','-lspooles','-larpack','-lopenblas','-lwinpthread','-lgomp','-lquadmath','-lm'])
     run([toolchain/'bin/gcc.exe','-std=c11','-O2','-Wall','-Wextra','-Werror','-municode',
          '-static','-s','-Wl,--no-insert-timestamp','-o',solver/'ccx-auto-launch.exe',

@@ -1,11 +1,12 @@
 --- a/ccx_2.24.c
 +++ b/ccx_2.24.c
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
++/* Modified by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
 +/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
  /*     CalculiX - A 3-dimensional finite element program                 */
  /*              Copyright (C) 1998-2026 Guido Dhondt                     */
  
-@@ -32,8 +33,32 @@
+@@ -32,8 +34,32 @@
  
  struct timespec totalCalculixTimeStart,totalCalculixTimeEnd; 
  
@@ -38,14 +39,225 @@
    
    FILE *f1;
      
+@@ -657,6 +683,9 @@
+ 
+     if(istat<0) break;
+   
++    /* Follow the parsed procedure for each step, including *INCLUDE.
++       A fully coupled step retains the original direct numerical solver. */
++    {extern int ccx_coupled_direct;ccx_coupled_direct=(ithermal[0]==3);}
+     /* assigning the body forces to the elements */ 
+ 
+     if(nbody>0){
+--- /dev/null
++++ b/contact_parallel.cpp
+@@ -0,0 +1,154 @@
++/* Added by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
++#include "contact_parallel.h"
++#include "contact_parallel.hpp"
++#include <algorithm>
++#include <chrono>
++#include <climits>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <stdexcept>
++#include <string>
++#include <omp.h>
++#define NOMINMAX
++#define WIN32_LEAN_AND_MEAN
++#include <windows.h>
++using ccxcontact::I;
++extern "C" {
++void dsort_(double*,I*,I*,I*);
++void slavintpoints_(I*,I*,I*,I*,char*,double*,I*,I*,double*,double*,
++ double*,double*,double*,double*,double*,double*,I*,I*,I*,I*,I*,I*,I*,I*,I*,double*,I*,I*,I*,size_t);
++}
++namespace ccxcontact {
++static void need(bool b,const char *s){if(!b)throw std::runtime_error(s);}
++static double now(){return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();}
++struct Group {I tie,ntri;std::vector<I> faces,nx,ny,nz;std::vector<double> xo,yo,zo,x,y,z;};
++Output integrate(View s,I cap,I requested,uint64_t budget){
++ need(s.ntie>0&&s.ncont>0&&s.mi[1]>=3&&requested>=1&&requested<=32,"invalid_dimensions");
++ Output out;double begin=now();std::vector<Group> groups;I maxtri=0;
++ for(I i=0;i<s.ntie;i++)if(s.tieset[243LL*i+80]=='C'){
++  Group g;g.tie=i+1;g.ntri=s.itietri[2*i+1]-s.itietri[2*i]+1;I offset=s.itietri[2*i]-1;
++  need(g.ntri>0&&offset>=0&&offset+g.ntri<=s.ncont,"triangle_bounds");maxtri=std::max(maxtri,g.ntri);
++  g.xo.resize(g.ntri);g.yo.resize(g.ntri);g.zo.resize(g.ntri);g.nx.resize(g.ntri);g.ny.resize(g.ntri);g.nz.resize(g.ntri);
++  for(I k=0;k<g.ntri;k++){g.xo[k]=s.cg[3LL*(offset+k)];g.yo[k]=s.cg[3LL*(offset+k)+1];g.zo[k]=s.cg[3LL*(offset+k)+2];g.nx[k]=g.ny[k]=g.nz[k]=k+1;}
++  g.x=g.xo;g.y=g.yo;g.z=g.zo;I flag=2;dsort_(g.x.data(),g.nx.data(),&g.ntri,&flag);dsort_(g.y.data(),g.ny.data(),&g.ntri,&flag);dsort_(g.z.data(),g.nz.data(),&g.ntri,&flag);
++  I first=s.itiefac[2*i],count=s.itiefac[2*i+1]-first+1;need(first>=1&&count>=0,"face_bounds");I take=(cap>0?std::min(cap,count):count);
++  for(I j=0;j<take;j++){
++   I face=first+(take==1?0:(I)((int64_t)j*(count-1)/(take-1)));
++   I element=s.islavsurf[2LL*(face-1)]/10;
++   // The legacy early return does not write the trailing surface offset.
++   // Decline instead of silently changing that exceptional side effect.
++   need(element>=1&&s.ipkon[element-1]>=0,"inactive_slave_face");
++   g.faces.push_back(face);
++  }
++  groups.push_back(std::move(g));
++ }
++ need(maxtri>0,"no_active_ties");out.sort_seconds=now()-begin;
++ uint64_t capacity=198ULL*maxtri,bytes_per_worker=capacity*8+48ULL*s.ncont;
++ need(bytes_per_worker<=budget&&capacity<=SIZE_MAX/8,"scratch_budget");
++ I threads=(I)std::min<uint64_t>(requested,budget/bytes_per_worker);need(threads>=1,"thread_budget");
++ std::vector<double*> scratch(threads,nullptr);
++ for(I i=0;i<threads;i++){scratch[i]=(double*)std::malloc(capacity*8);if(!scratch[i]){for(auto p:scratch)std::free(p);throw std::runtime_error("scratch_allocation");}}
++ int team_observed=0;out.actual_threads=threads;out.scratch_reserved=threads*bytes_per_worker;
++ try {
++  for(auto &g:groups){
++   size_t base=out.faces.size();out.faces.resize(base+g.faces.size());int failed=0;
++   #pragma omp parallel for num_threads(threads) schedule(dynamic,1) reduction(|:failed) reduction(max:team_observed)
++   for(size_t j=0;j<g.faces.size();j++){
++    try {
++     if(j==0)team_observed=omp_get_num_threads();
++     I face=g.faces[j],local[4]={s.islavsurf[2LL*(face-1)],0,0,0},l=1,count=0;
++     I private_tie=g.tie,private_ntri=g.ntri,private_ntie=s.ntie,private_ncont=s.ncont;
++     I private_mi[3]={s.mi[0],s.mi[1],s.mi[2]};
++     double *p=scratch[omp_get_thread_num()];
++     slavintpoints_(&private_ntie,s.itietri,s.ipkon,s.kon,s.lakon,s.straight,&count,s.koncont,s.co,s.vold,g.xo.data(),g.yo.data(),g.zo.data(),g.x.data(),g.y.data(),g.z.data(),g.nx.data(),g.ny.data(),g.nz.data(),local,s.imastop,private_mi,&private_ncont,s.ipe,s.ime,p,&private_tie,&l,&private_ntri,8);
++     if(count<0||count>66LL*g.ntri||3ULL*count>capacity||local[1]!=0||local[3]!=count){failed=1;continue;}
++     auto &f=out.faces[base+j];f.tie=g.tie;f.face=face;f.count=count;f.points.assign(p,p+3LL*count);
++    }catch(...){failed=1;}
++   }
++   need(!failed,"parallel_face_failed");
++  }
++ }catch(...){for(auto p:scratch)std::free(p);throw;}
++ for(auto p:scratch)std::free(p);
++ need(!out.faces.empty(),"no_active_faces");
++ uint64_t total=0,peak=0;for(auto &face:out.faces){
++  I ntri=s.itietri[2LL*(face.tie-1)+1]-s.itietri[2LL*(face.tie-1)]+1;
++  out.final_legacy_capacity=3ULL*(total+66ULL*ntri);peak=std::max(peak,out.final_legacy_capacity);total+=face.count;
++ }
++ need(total<=INT32_MAX&&3*total<=out.final_legacy_capacity,"final_count_bound");
++ // No contiguous staging copy unless the full reference check is requested.
++ const char *verify=std::getenv("CCX_CONTACT_VERIFY");
++ if(verify&&!std::strcmp(verify,"1")){
++ out.flat.reserve(3*total);for(auto &face:out.faces)out.flat.insert(out.flat.end(),face.points.begin(),face.points.end());
++   I face_max=0;
++   for(const auto &f:out.faces)face_max=std::max(face_max,f.face);
++   std::vector<I> original(s.islavsurf,s.islavsurf+2LL*face_max+2);
++   std::vector<double> shadow(peak);
++   I n=0;size_t idx=0;
++   for(auto &g:groups)for(auto face:g.faces){
++     I itie=g.tie,tri=g.ntri,ntie=s.ntie,ncont=s.ncont,mi[3]={s.mi[0],s.mi[1],s.mi[2]};
++     const I before=n;
++     slavintpoints_(&ntie,s.itietri,s.ipkon,s.kon,s.lakon,s.straight,&n,s.koncont,s.co,s.vold,g.xo.data(),g.yo.data(),g.zo.data(),g.x.data(),g.y.data(),g.z.data(),g.nx.data(),g.ny.data(),g.nz.data(),original.data(),s.imastop,mi,&ncont,s.ipe,s.ime,shadow.data(),&itie,&face,&tri,8);
++     need(original[2LL*face-1]==before&&original[2LL*face+1]==n&&out.faces.at(idx++).count==n-before,"verify_offset_mismatch");
++   }
++   need(3ULL*n==out.flat.size() && (!n || !std::memcmp(shadow.data(),out.flat.data(),3ULL*n*sizeof(double))),"verify_point_mismatch");
++   fprintf(stderr,"[CCX-contact-parallel] verified_serial=1 faces=%llu logical_points=%d\n",(unsigned long long)idx,n);
++ }
++ out.actual_threads=team_observed;out.seconds=now()-begin;return out;
++}
++}
++extern "C" int ccx_contact_parallel_integrate(I ntie,I ncont,I *mi,char *tieset,
++ I *itietri,I *itiefac,I *ipkon,I *kon,char *lakon,I *koncont,double *co,
++ double *vold,double *cg,double *straight,I *islavsurf,I *imastop,I *ipe,
++ I *ime,I *nintpoint,double **pslavsurf){
++ const char *mode=std::getenv("CCX_CONTACT_PARALLEL");if(mode&&strcmp(mode,"1"))return 0;
++ if(*nintpoint!=0||omp_in_parallel())return 0;
++ // CalculiX 2.24 propagates offsets across every inactive contact face.
++ // Leave mixed active/inactive groups to its serial implementation.
++ for(I i=0;i<ntie;++i)if(tieset[243LL*i+80]=='-')return 0;
++ try {
++  auto started=std::chrono::steady_clock::now();int threads=std::min(16,omp_get_max_threads());
++  if(const char *e=std::getenv("CCX_CONTACT_THREADS"))threads=std::stoi(e);
++  uint64_t budget=8ULL*1024*1024*1024;
++  if(const char *e=std::getenv("CCX_CONTACT_MAX_BYTES"))budget=std::stoull(e);
++  if(budget>8ULL*1024*1024*1024)budget=8ULL*1024*1024*1024;
++  // Any unsupported input uses the unchanged serial integration with reserve.
++  // Size the OpenMP team from actual face work and current available memory.
++  MEMORYSTATUSEX st={};st.dwLength=sizeof(st);
++  if(!GlobalMemoryStatusEx(&st))return 0;
++  const uint64_t free_bytes=std::min(st.ullAvailPhys,st.ullAvailPageFile);
++  budget=std::min<uint64_t>(budget,free_bytes/3);
++  uint64_t largest=0,work=0,largest_tri=0;
++  for(I j=0;j<ntie;++j){
++    if(tieset[243LL*j+80]!='C')continue;
++    const int64_t faces=(int64_t)itiefac[2LL*j+1]-itiefac[2LL*j]+1;
++    const int64_t triangles=(int64_t)itietri[2LL*j+1]-itietri[2LL*j]+1;
++    if(faces<=0 || triangles<=0 || triangles>ncont)return 0;
++    largest_tri=std::max<uint64_t>(largest_tri,triangles);
++    largest=std::max<uint64_t>(largest,faces);
++    work+=std::min<uint64_t>(1000000ULL,(uint64_t)faces*triangles);
++  }
++  const uint64_t per=198ULL*largest_tri*8+48ULL*ncont;
++  if(!largest || !per || threads<=0 || threads>32)return 0;
++  threads=std::min<int>(threads,omp_get_max_threads());
++  threads=(int)std::min<uint64_t>(threads,std::min(largest,budget/per));
++  if(!mode && (threads<2 || work<50000ULL || largest<8))return 0;
++  if(threads<1)return 0;
++  ccxcontact::View view{ntie,ncont,mi,tieset,itietri,itiefac,ipkon,kon,lakon,koncont,co,vold,cg,straight,islavsurf,imastop,ipe,ime};
++  auto result=ccxcontact::integrate(view,0,threads,budget);
++  double *storage=(double*)std::malloc(result.final_legacy_capacity*8);
++  if(!storage)throw std::runtime_error("final_allocation");
++  size_t used=0;
++  for(const auto &face:result.faces){
++    if(!face.points.empty())std::memcpy(storage+used,face.points.data(),face.points.size()*sizeof(double));
++    used+=face.points.size();
++  }
++  // Commit only after every face succeeded; all prior writes were private.
++  I total=0;islavsurf[1]=0;
++  for(auto &f:result.faces){islavsurf[2LL*(f.face-1)+1]=total;total+=f.count;islavsurf[2LL*f.face+1]=total;}
++  std::free(*pslavsurf);*pslavsurf=storage;*nintpoint=total;
++  double seconds=std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count();
++  fprintf(stderr,"[CCX-contact-parallel] committed=1 faces=%llu points=%d threads=%d scratch_bound_bytes=%llu seconds=%.9f final_bytes=%llu\n",(unsigned long long)result.faces.size(),total,result.actual_threads,(unsigned long long)result.scratch_reserved,seconds,(unsigned long long)result.final_legacy_capacity*8ULL);fflush(stderr);return 1;
++ }catch(const std::exception &e){fprintf(stderr,"[CCX-contact-parallel] fallback=%s\n",e.what());fflush(stderr);return 0;}
++ catch(...){fprintf(stderr,"[CCX-contact-parallel] fallback=unknown_exception\n");fflush(stderr);return 0;}
++}
+--- /dev/null
++++ b/contact_parallel.h
+@@ -0,0 +1,18 @@
++/* Added by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
++#ifndef CCX_CONTACT_PARALLEL_H
++#define CCX_CONTACT_PARALLEL_H
++#include <stdint.h>
++#ifdef __cplusplus
++extern "C" {
++#endif
++/* Returns 1 only after committing all faces in the legacy order. Returns 0
++ * without changing inputs/outputs on disabled/unsupported/allocation failure. */
++int ccx_contact_parallel_integrate(int32_t ntie,int32_t ncont,int32_t *mi,
++ char *tieset,int32_t *itietri,int32_t *itiefac,int32_t *ipkon,int32_t *kon,
++ char *lakon,int32_t *koncont,double *co,double *vold,double *cg,
++ double *straight,int32_t *islavsurf,int32_t *imastop,int32_t *ipe,
++ int32_t *ime,int32_t *nintpoint,double **pslavsurf);
++#ifdef __cplusplus
++}
++#endif
++#endif
+--- /dev/null
++++ b/contact_parallel.hpp
+@@ -0,0 +1,19 @@
++/* Added by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
++#pragma once
++#include <cstdint>
++#include <vector>
++namespace ccxcontact {
++using I=int32_t;
++struct View {
++ I ntie,ncont,*mi;char *tieset;I *itietri,*itiefac,*ipkon,*kon;
++ char *lakon;I *koncont;double *co,*vold,*cg,*straight;
++ I *islavsurf,*imastop,*ipe,*ime;
++};
++struct Face {I tie,face,count;std::vector<double> points;};
++struct Output {
++ std::vector<Face> faces;std::vector<double> flat;
++ double seconds=0,sort_seconds=0;uint64_t scratch_reserved=0;
++ I actual_threads=1;uint64_t final_legacy_capacity=0;
++};
++Output integrate(View s,I cap,I requested,uint64_t budget);
++}
 --- a/cpypardou.c
 +++ b/cpypardou.c
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
++/* Modified by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
 +/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
  /*     CalculiX - A 3-dimensional finite element program                 */
  /*              Copyright (C) 1998-2026 Guido Dhondt                          */
  
-@@ -24,12 +25,35 @@
+@@ -24,12 +26,35 @@
  #include <stdlib.h>
  #include <pthread.h>
  #include "CalculiX.h"
@@ -83,12 +295,13 @@
      ITG i,idelta,isum,num_cpus_loc;
 --- a/cpyparitg.c
 +++ b/cpyparitg.c
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
++/* Modified by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
 +/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
  /*     CalculiX - A 3-dimensional finite element program                 */
  /*              Copyright (C) 1998-2026 Guido Dhondt                          */
  
-@@ -24,12 +25,35 @@
+@@ -24,12 +26,35 @@
  #include <stdlib.h>
  #include <pthread.h>
  #include "CalculiX.h"
@@ -126,12 +339,13 @@
  
 --- a/forparll.c
 +++ b/forparll.c
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
++/* Modified by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
 +/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
  /*     CalculiX - A 3-dimensional finite element program                 */
  /*              Copyright (C) 1998-2026 Guido Dhondt                          */
  
-@@ -23,6 +24,21 @@
+@@ -23,6 +25,21 @@
  #include <stdlib.h>
  #include <pthread.h>
  #include "CalculiX.h"
@@ -153,7 +367,7 @@
  
  static ITG *nkapar=NULL,*nkbpar=NULL,*mt1,*nactdof1;
  
-@@ -65,11 +81,13 @@
+@@ -65,11 +82,13 @@
      
      NNEW(ithread,ITG,*num_cpus);
  
@@ -169,14 +383,39 @@
  
      SFREE(ithread);SFREE(nkapar);SFREE(nkbpar);
  
+--- a/gencontelem_f2f.f
++++ b/gencontelem_f2f.f
+@@ -1,3 +1,4 @@
++! Modified by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only
+ !     
+ !     CalculiX - A 3-dimensional finite element program
+ !     Copyright (C) 1998-2026 Guido Dhondt
+@@ -178,6 +179,8 @@
+           call dsort(x,nx,n,kflag)
+           call dsort(y,ny,n,kflag)
+           call dsort(z,nz,n,kflag)
++          call ccx_near_capture_begin_group(i,n,xo,yo,zo,x,y,z,
++     &         nx,ny,nz)
+         endif
+ !     
+ !     loop over all slave faces
+@@ -792,6 +795,7 @@
+           write(*,*)'      number of previous contact elements:',iprev
+           write(*,*)'      number of actual contact elements:',iact
+         enddo                   ! iloop
++        if(iit.le.0) call ccx_near_capture_end_group()
+         tietol(4,i)=0.d0
+       enddo                     ! ntie
+ !     
 --- a/iniparll.c
 +++ b/iniparll.c
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
++/* Modified by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
 +/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
  /*     CalculiX - A 3-dimensional finite element program                 */
  /*              Copyright (C) 1998-2026 Guido Dhondt                          */
  
-@@ -24,6 +25,21 @@
+@@ -24,6 +26,21 @@
  #include <stdlib.h>
  #include <pthread.h>
  #include "CalculiX.h"
@@ -198,7 +437,7 @@
  
  static ITG *nkapar=NULL,*nkbpar=NULL,*mt1,*nactdof1;
  
-@@ -89,11 +105,13 @@
+@@ -89,11 +106,13 @@
      
      NNEW(ithread,ITG,num_cpus_loc);
  
@@ -215,7 +454,7 @@
    }else{
  
      /* massless contact */
-@@ -103,12 +121,14 @@
+@@ -103,12 +122,14 @@
  
      NNEW(ithread,ITG,num_cpus_loc);
  
@@ -234,12 +473,13 @@
    /* determining the maximum cam[0] */
 --- a/mafillsmasmain.c
 +++ b/mafillsmasmain.c
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
++/* Modified by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
 +/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
  /*     CalculiX - A 3-dimensional finite element program                 */
  /*              Copyright (C) 1998-2026 Guido Dhondt                          */
  
-@@ -21,6 +22,21 @@
+@@ -21,6 +23,21 @@
  #include <stdlib.h>
  #include <pthread.h>
  #include "CalculiX.h"
@@ -261,7 +501,7 @@
  
  static char *lakon1,*sideload1,*matname1,*tieset1,*set1;
  
-@@ -223,11 +239,13 @@
+@@ -223,11 +240,13 @@
    /* create threads and wait */
      
    NNEW(ithread,ITG,num_cpus);
@@ -280,12 +520,13 @@
    SFREE(neapart);SFREE(nebpart);
 --- a/mafillsmmain.c
 +++ b/mafillsmmain.c
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
++/* Modified by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
 +/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
  /*     CalculiX - A 3-dimensional finite element program                 */
  /*              Copyright (C) 1998-2026 Guido Dhondt                          */
  
-@@ -21,6 +22,21 @@
+@@ -21,6 +23,21 @@
  #include <stdlib.h>
  #include <pthread.h>
  #include "CalculiX.h"
@@ -307,7 +548,7 @@
  
  static char *lakon1,*sideload1,*matname1,*tieset1,*set1;
  
-@@ -250,11 +266,13 @@
+@@ -250,11 +267,13 @@
    /* create threads and wait */
      
    NNEW(ithread,ITG,num_cpus);
@@ -326,12 +567,13 @@
    SFREE(ithread);SFREE(neapar);SFREE(nebpar);
 --- a/mastruct.c
 +++ b/mastruct.c
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
++/* Modified by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
 +/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
  /*     CalculiX - A 3-dimensional finite element program                 */
  /*              Copyright (C) 1998-2026 Guido Dhondt                          */
  
-@@ -21,6 +22,21 @@
+@@ -21,6 +23,21 @@
  #include <string.h>
  #include <pthread.h>
  #include "CalculiX.h"
@@ -353,7 +595,7 @@
  
  #define min(a,b) ((a) <= (b) ? (a) : (b))
  #define max(a,b) ((a) >= (b) ? (a) : (b))
-@@ -829,11 +845,13 @@
+@@ -829,11 +846,13 @@
    neq1=neq;irow1=irow;mast11=mast1;jq1=jq;kflag1=kflag;
  	  
    NNEW(ithread,ITG,num_cpus);
@@ -370,7 +612,7 @@
    SFREE(ithread);
  
    /* removing duplicate entries */
-@@ -905,11 +923,13 @@
+@@ -905,11 +924,13 @@
      neq1=neq;irow1=irow;mast11=mast1;jq1=jq;kflag1=kflag;
  	  
      NNEW(ithread,ITG,num_cpus);
@@ -389,12 +631,13 @@
      /* removing duplicate entries */
 --- a/mulmatvec_asymmain.c
 +++ b/mulmatvec_asymmain.c
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
++/* Modified by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
 +/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
  /*     CalculiX - A 3-dimensional finite element program                 */
  /*              Copyright (C) 1998-2026 Guido Dhondt                          */
  
-@@ -21,6 +22,21 @@
+@@ -21,6 +23,21 @@
  #include <stdlib.h>
  #include <pthread.h>
  #include "CalculiX.h"
@@ -416,7 +659,7 @@
  
  static ITG *jq1,*irow1,num_cpus,*n1,*ncol1,*itranspose1;
  
-@@ -107,11 +123,13 @@
+@@ -107,11 +124,13 @@
      /* create threads and wait */
  	
      NNEW(ithread,ITG,num_cpus);
@@ -433,7 +676,7 @@
  
      SFREE(ithread);
  
-@@ -120,11 +138,13 @@
+@@ -120,11 +139,13 @@
      /* collecting results: create threads and wait */
  	
      NNEW(ithread,ITG,num_cpus);
@@ -450,7 +693,7 @@
  
      SFREE(ithread);SFREE(yy);
      
-@@ -136,11 +156,13 @@
+@@ -136,11 +157,13 @@
      /* create threads and wait */
  	
      NNEW(ithread,ITG,num_cpus);
@@ -467,14 +710,600 @@
  
      SFREE(ithread);
  
+--- /dev/null
++++ b/near_bvh.cpp
+@@ -0,0 +1,131 @@
++/* Added by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
++#include "near_bvh.hpp"
++#include "near_fast.hpp"
++#include <cfenv>
++#include <cmath>
++#include <numeric>
++namespace near_replay {
++namespace {
++constexpr std::uint32_t leaf_size=16;
++double squared_distance(double x,double y,double z) {return x*x+y*y+z*z;}
++int original_ident(const std::vector<double>&x,double p) {
++    int id=0,n2=int(x.size())+1;
++    do {int m=(n2+id)/2;if(p>=x[m-1])id=m;else n2=m;}while(n2-id!=1);
++    return id;
++}
++}
++BvhIndex::BvhIndex(const Group &g):group_(&g) {
++    if(!validate_index(g))throw std::runtime_error("BVH requires a finite, exact legacy index");
++    ids_.resize(g.n);std::iota(ids_.begin(),ids_.end(),0);
++    for(int axis=0;axis<3;++axis) {
++        inverse_[axis].resize(g.n);
++        for(int rank=0;rank<g.n;++rank) inverse_[axis][g.ids[axis][rank]-1]=rank+1;
++    }
++    nodes_.reserve(2ULL*(std::uint64_t(g.n)/leaf_size+1));
++    build(0,std::uint32_t(g.n));
++}
++int BvhIndex::build(std::uint32_t first,std::uint32_t count) {
++    const auto &g=*group_;
++    Node n;n.first=first;n.count=count;
++    for(int a=0;a<3;++a)n.lo[a]=n.hi[a]=g.coords[a][ids_[first]];
++    for(std::uint32_t i=first+1;i<first+count;++i)for(int a=0;a<3;++a) {
++        double v=g.coords[a][ids_[i]];
++        if(v<n.lo[a])n.lo[a]=v;if(v>n.hi[a])n.hi[a]=v;
++    }
++    const int index=int(nodes_.size());nodes_.push_back(n);
++    if(count>leaf_size) {
++        int axis=0;
++        for(int a=1;a<3;++a)if(n.hi[a]-n.lo[a]>n.hi[axis]-n.lo[axis])axis=a;
++        const auto middle=first+count/2;
++        std::nth_element(ids_.begin()+first,ids_.begin()+middle,ids_.begin()+first+count,
++            [&](int a,int b){const double x=g.coords[axis][a],y=g.coords[axis][b];return x<y||(x==y&&a<b);});
++        const int left=build(first,count/2),right=build(middle,count-count/2);
++        nodes_[index].left=left;nodes_[index].right=right;nodes_[index].count=0;
++    }
++    return index;
++}
++std::uint64_t BvhIndex::memory_bytes() const {
++    std::uint64_t bytes=nodes_.capacity()*sizeof(Node)+ids_.capacity()*sizeof(int);
++    for(const auto &v:inverse_)bytes+=v.capacity()*sizeof(int);
++    return bytes;
++}
++double BvhIndex::lower_bound(const Node &n,const std::array<double,3>&p) const {
++    double d[3]{};
++    for(int a=0;a<3;++a) {
++        if(p[a]<n.lo[a])d[a]=n.lo[a]-p[a];
++        else if(p[a]>n.hi[a])d[a]=n.hi[a]-p[a];
++    }
++    // Same squared-distance addition order. Nonnegative terms are monotone.
++    return squared_distance(d[0],d[1],d[2]);
++}
++bool BvhIndex::legacy_visit_certificate(int node,double r,const std::array<double,3>&p) const {
++    if(node==0)return true; // Original node 1 is the initial candidate, before any sweep.
++    const auto &g=*group_;int idx[3],visit=g.n;
++    for(int a=0;a<3;++a) {
++        idx[a]=original_ident(g.coords[a+3],p[a]);
++        const int rank=inverse_[a][node];
++        const int step=rank<=idx[a]?idx[a]+1-rank:rank-idx[a];
++        visit=std::min(visit,step);
++    }
++    if(visit<=1)return true;
++    const int sweep=visit-1;
++    double face[6];
++    for(int a=0;a<3;++a) {
++        const std::int64_t low=std::int64_t(idx[a])+1-sweep,high=std::int64_t(idx[a])+sweep;
++        face[2*a]=low>0?g.coords[a][g.ids[a][std::size_t(low-1)]-1]-p[a]:1.e30;
++        face[2*a+1]=high<=g.n?g.coords[a][g.ids[a][std::size_t(high-1)]-1]-p[a]:1.e30;
++    }
++    const double xw=face[0],xe=face[1],ys=face[2],yn=face[3],zb=face[4],zt=face[5];
++    const double c[8]={xe*xe+yn*yn+zb*zb,xw*xw+yn*yn+zb*zb,
++        xw*xw+ys*ys+zb*zb,xe*xe+ys*ys+zb*zb,
++        xe*xe+yn*yn+zt*zt,xw*xw+yn*yn+zt*zt,
++        xw*xw+ys*ys+zt*zt,xe*xe+ys*ys+zt*zt};
++    double cmin=c[0];for(double v:c)if(v<cmin)cmin=v;
++    // At all earlier sweeps cmin < global r <= legacy current best, so no early exit.
++    // Equality is conservatively rejected. The exact original routine handles it.
++    return cmin<r;
++}
++bool BvhIndex::query(const std::array<double,3>&p,int k_in,int &neighbor,int &k_out,BvhStats &stats) const {
++    if(k_in!=1 || std::fegetround()!=FE_TONEAREST){++stats.unsupported_fallbacks;return false;}
++    const auto &g=*group_;
++    for(int a=0;a<3;++a) {
++        // Guarantees original boundary magnitudes grow monotonically up to its 1e30 sentinel.
++        const double lo=nodes_[0].lo[a]-p[a],hi=nodes_[0].hi[a]-p[a];
++        if(!std::isfinite(p[a])||!std::isfinite(lo)||!std::isfinite(hi)||
++           std::abs(lo)>=1.e30||std::abs(hi)>=1.e30){++stats.unsupported_fallbacks;return false;}
++    }
++    int best_id=0;
++    double best=squared_distance(g.coords[0][0]-p[0],g.coords[1][0]-p[1],g.coords[2][0]-p[2]);
++    ++stats.distance_evaluations;bool tie=false;
++    struct Pending{int node;double bound;};std::array<Pending,128> stack{};int top=0;
++    stack[top++]={0,lower_bound(nodes_[0],p)};
++    while(top) {
++        Pending current=stack[--top];
++        if(current.bound>best)continue; // Equality must be explored to detect distinct tied IDs.
++        const Node &node=nodes_[current.node];++stats.nodes_visited;
++        if(node.count) {
++            ++stats.leaves_visited;
++            for(std::uint32_t j=node.first;j<node.first+node.count;++j) {
++                const int id=ids_[j];
++                const double dd=squared_distance(g.coords[0][id]-p[0],g.coords[1][id]-p[1],g.coords[2][id]-p[2]);
++                ++stats.distance_evaluations;
++                if(dd<best){best=dd;best_id=id;tie=false;}
++                else if(dd==best&&id!=best_id)tie=true;
++            }
++        } else {
++            const double left=lower_bound(nodes_[node.left],p),right=lower_bound(nodes_[node.right],p);
++            if(top+2>int(stack.size())){++stats.unsupported_fallbacks;return false;}
++            if(left<right) {
++                if(right<=best)stack[top++]={node.right,right};
++                if(left<=best)stack[top++]={node.left,left};
++            }else{
++                if(left<=best)stack[top++]={node.left,left};
++                if(right<=best)stack[top++]={node.right,right};
++            }
++        }
++    }
++    if(tie){++stats.tie_fallbacks;return false;}
++    if(!legacy_visit_certificate(best_id,best,p)){++stats.certificate_fallbacks;return false;}
++    neighbor=best_id+1;k_out=1;++stats.fast_queries;return true;
++}
++}
+--- /dev/null
++++ b/near_bvh.hpp
+@@ -0,0 +1,29 @@
++/* Added by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
++#pragma once
++#include "near_format.hpp"
++namespace near_replay {
++struct BvhStats {
++    std::uint64_t nodes_visited=0, leaves_visited=0, distance_evaluations=0,
++        fast_queries=0, tie_fallbacks=0, certificate_fallbacks=0,
++        unsupported_fallbacks=0, legacy_fallbacks=0;
++};
++class BvhIndex {
++public:
++    explicit BvhIndex(const Group &group);
++    bool query(const std::array<double,3>&p,int k_in,int &neighbor,int &k_out,BvhStats &stats) const;
++    std::uint64_t memory_bytes() const;
++private:
++    struct Node {
++        std::array<double,3> lo{},hi{};
++        int left=-1,right=-1;
++        std::uint32_t first=0,count=0;
++    };
++    const Group *group_;
++    std::vector<int> ids_;
++    std::array<std::vector<int>,3> inverse_;
++    std::vector<Node> nodes_;
++    int build(std::uint32_t first,std::uint32_t count);
++    double lower_bound(const Node&node,const std::array<double,3>&p) const;
++    bool legacy_visit_certificate(int node,double distance,const std::array<double,3>&p) const;
++};
++}
+--- /dev/null
++++ b/near_capture.cpp
+@@ -0,0 +1,180 @@
++/* Added by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
++#include "near_capture.h"
++#include "near_format.hpp"
++#include "near_bvh.hpp"
++#include <atomic>
++#include <chrono>
++#include <cstdio>
++#include <cstdlib>
++#include <filesystem>
++#include <memory>
++#include <sstream>
++
++extern "C" void __real_near3d_(double*,double*,double*,double*,double*,double*,
++    int*,int*,int*,double*,double*,double*,int*,int*,int*);
++namespace {
++using near_replay::Group;
++struct Active {
++    Group g;
++    std::uint64_t eligible = 0;
++    std::array<const double*,6> coords{};
++    std::array<const int*,3> ids{};
++};
++thread_local std::unique_ptr<Active> active;
++struct FastActive {
++    Group g;
++    std::array<const double*,6> coords{};
++    std::array<const int*,3> ids{};
++    std::unique_ptr<near_replay::BvhIndex> index;
++    near_replay::BvhStats stats;
++    std::uint64_t calls=0,unmatched=0,verified=0;
++    double build_seconds=0;
++    std::chrono::steady_clock::time_point started;
++};
++thread_local std::unique_ptr<FastActive> fast_active;
++std::atomic<std::uint64_t> group_sequence{0};
++bool fast_enabled() {
++    static const bool enabled=[](){const char *p=std::getenv("CCX_NEAR_FAST");return !p||std::strcmp(p,"1")==0;}();
++    return enabled;
++}
++const std::string &directory() {
++    static const std::string d=[](){const char *p=std::getenv("CCX_NEAR_CAPTURE_DIR");return p?std::string(p):std::string();}();
++    return d;
++}
++void error(const char *where,const std::exception &e) {
++    std::fprintf(stderr,"[CCX-near-capture] status=FAILED where=%s error=%s\n",where,e.what());
++    std::fflush(stderr);
++}
++std::uint64_t mix(std::uint64_t x) {
++    x+=0x9e3779b97f4a7c15ULL; x=(x^(x>>30))*0xbf58476d1ce4e5b9ULL;
++    x=(x^(x>>27))*0x94d049bb133111ebULL; return x^(x>>31);
++}
++void begin(int stage,int tie,int n,const std::array<const double*,6>& coords,
++           const std::array<const int*,3>& ids) {
++    const bool capture=!directory().empty();
++    const bool accelerate=!capture&&stage==2&&fast_enabled()&&(n>=128||std::getenv("CCX_NEAR_FAST")!=nullptr);
++    if(!capture&&!accelerate) return;
++    try {
++        if(active||fast_active) throw std::runtime_error("nested begin_group; previous group not ended");
++        if(n<=0) throw std::runtime_error("nonpositive group size");
++        if(accelerate) {
++            // New group: own a fresh geometry snapshot and BVH; never reuse by address.
++            auto a=std::make_unique<FastActive>();a->started=std::chrono::steady_clock::now();a->coords=coords;a->ids=ids;
++            a->g.ordinal=++group_sequence;a->g.tie=tie;a->g.n=n;a->g.stage=stage;
++            for(std::size_t j=0;j<6;++j)a->g.coords[j].assign(coords[j],coords[j]+n);
++            for(std::size_t j=0;j<3;++j)a->g.ids[j].assign(ids[j],ids[j]+n);
++            a->index=std::make_unique<near_replay::BvhIndex>(a->g);
++            a->build_seconds=std::chrono::duration<double>(std::chrono::steady_clock::now()-a->started).count();
++            fast_active=std::move(a);return;
++        }
++        auto a=std::make_unique<Active>(); a->coords=coords; a->ids=ids;
++        a->g.ordinal=++group_sequence; a->g.tie=tie; a->g.n=n; a->g.stage=stage;
++        for(std::size_t j=0;j<6;++j) a->g.coords[j].assign(coords[j],coords[j]+n);
++        for(std::size_t j=0;j<3;++j) a->g.ids[j].assign(ids[j],ids[j]+n);
++        a->g.queries.reserve(near_replay::capacity); active=std::move(a);
++    } catch(const std::exception &e) {
++        if(accelerate){std::fprintf(stderr,"[CCX-near-bvh] fallback=group_setup error=%s\n",e.what());std::fflush(stderr);}
++        else error("begin",e);
++        active.reset();fast_active.reset();
++    }
++}
++}
++extern "C" void ccx_near_capture_begin_group(int tie,int n,
++ const double *xo,const double *yo,const double *zo,const double *x,const double *y,const double *z,
++ const int *nx,const int *ny,const int *nz) {
++    begin(1,tie,n,{xo,yo,zo,x,y,z},{nx,ny,nz});
++}
++extern "C" void ccx_near_capture_begin_group_(const int *tie,const int *n,
++ const double *xo,const double *yo,const double *zo,const double *x,const double *y,const double *z,
++ const int *nx,const int *ny,const int *nz) {
++    begin(2,*tie,*n,{xo,yo,zo,x,y,z},{nx,ny,nz});
++}
++extern "C" void ccx_near_capture_end_group(void) {
++    if(fast_active) {
++        auto &a=*fast_active;auto &g=a.g;
++        bool unchanged=true;
++        for(std::size_t j=0;j<6;++j)unchanged=unchanged&&!std::memcmp(a.coords[j],g.coords[j].data(),g.n*sizeof(double));
++        for(std::size_t j=0;j<3;++j)unchanged=unchanged&&!std::memcmp(a.ids[j],g.ids[j].data(),g.n*sizeof(int));
++        // Source contract: group geometry is read-only. Fail closed on future violations.
++        if(!unchanged){std::fprintf(stderr,"[CCX-near-bvh] status=FAILED reason=geometry_changed_inside_group\n");std::fflush(stderr);std::exit(87);}
++        std::fprintf(stderr,"[CCX-near-bvh] status=ok stage=%d tie=%d n=%d calls=%llu accepted=%llu ties=%llu certificate_fallbacks=%llu unsupported=%llu unmatched=%llu fallback=%llu index_bytes=%llu build_seconds=%.9f group_seconds=%.9f geometry_unchanged=1 verified=%llu\n",
++            g.stage,g.tie,g.n,(unsigned long long)a.calls,(unsigned long long)a.stats.fast_queries,
++            (unsigned long long)a.stats.tie_fallbacks,(unsigned long long)a.stats.certificate_fallbacks,
++            (unsigned long long)a.stats.unsupported_fallbacks,(unsigned long long)a.unmatched,
++            (unsigned long long)a.stats.legacy_fallbacks,(unsigned long long)a.index->memory_bytes(),a.build_seconds,
++            std::chrono::duration<double>(std::chrono::steady_clock::now()-a.started).count(),(unsigned long long)a.verified);std::fflush(stderr);
++        fast_active.reset();
++    }
++    if(!active) return;
++    try {
++        auto &a=*active; auto &g=a.g;
++        for(std::size_t j=0;j<6;++j)
++            if(std::memcmp(a.coords[j],g.coords[j].data(),g.n*sizeof(double)))
++                throw std::runtime_error("master coordinates changed inside group");
++        for(std::size_t j=0;j<3;++j)
++            if(std::memcmp(a.ids[j],g.ids[j].data(),g.n*sizeof(int)))
++                throw std::runtime_error("master permutation changed inside group");
++        std::sort(g.queries.begin(),g.queries.end(),[](const auto&a,const auto&b){return a.ordinal<b.ordinal;});
++        std::filesystem::create_directories(std::filesystem::u8path(directory()));
++        std::ostringstream name; name<<"near_group_"<<g.ordinal<<"_stage"<<g.stage<<"_tie"<<g.tie<<".bin";
++        auto path=std::filesystem::u8path(directory())/name.str();
++        if(std::filesystem::exists(path)) throw std::runtime_error("refusing capture overwrite");
++        auto tmp=path; tmp+=".tmp";
++        std::ofstream o(tmp,std::ios::binary|std::ios::trunc);
++        near_replay::write_group(o,g); o.close();
++        if(!o) throw std::runtime_error("capture close failed");
++        std::filesystem::rename(tmp,path);
++        std::fprintf(stderr,"[CCX-near-capture] status=ok group=%llu stage=%d tie=%d n=%d seen=%llu kept=%llu unmatched=%llu unsupported=%llu\n",
++            (unsigned long long)g.ordinal,g.stage,g.tie,g.n,(unsigned long long)g.seen,
++            (unsigned long long)g.queries.size(),(unsigned long long)g.unmatched,(unsigned long long)g.unsupported);
++        std::fflush(stderr);
++    } catch(const std::exception &e) { error("end",e); }
++    active.reset();
++}
++extern "C" void ccx_near_capture_end_group_(void) {ccx_near_capture_end_group();}
++extern "C" void __wrap_near3d_(double *xo,double *yo,double *zo,double *x,double *y,double *z,
++ int *nx,int *ny,int *nz,double *xp,double *yp,double *zp,int *n,int *neighbor,int *k) {
++    const int k_in=*k; const std::array<double,3> p{*xp,*yp,*zp};
++    if(fast_active) {
++        try {
++            auto &a=*fast_active;++a.calls;
++            if(*n==a.g.n&&a.coords==std::array<const double*,6>{xo,yo,zo,x,y,z}&&a.ids==std::array<const int*,3>{nx,ny,nz}) {
++                int answer=0,k_out=0;
++                // query checks nearest rounding, finite range, uniqueness and original first visit.
++                if(a.index->query(p,k_in,answer,k_out,a.stats)){
++                    static const bool verify=[](){const char *p=std::getenv("CCX_NEAR_VERIFY");return p&&std::strcmp(p,"1")==0;}();
++                    if(verify){
++                        __real_near3d_(xo,yo,zo,x,y,z,nx,ny,nz,xp,yp,zp,n,neighbor,k);
++                        if(neighbor[0]!=answer||*k!=k_out){
++                            std::fprintf(stderr,"[CCX-near-bvh] status=FAILED reason=verified_query_mismatch\n");
++                            std::fflush(stderr);std::exit(87);
++                        }
++                        ++a.verified;
++                    }else{neighbor[0]=answer;*k=k_out;}
++                    return;
++                }
++            }else ++a.unmatched;
++            ++a.stats.legacy_fallbacks;
++        }catch(const std::exception &e){std::fprintf(stderr,"[CCX-near-bvh] fallback=query_exception error=%s\n",e.what());std::fflush(stderr);fast_active.reset();}
++    }
++    // Capture is always original. Precontact workers have no fast group context.
++    __real_near3d_(xo,yo,zo,x,y,z,nx,ny,nz,xp,yp,zp,n,neighbor,k);
++    if(!active) return;
++    try {
++        auto &a=*active; auto &g=a.g;
++        if(*n!=g.n || a.coords!=std::array<const double*,6>{xo,yo,zo,x,y,z} ||
++           a.ids!=std::array<const int*,3>{nx,ny,nz}) {++g.unmatched;return;}
++        ++g.seen;
++        if(k_in<1 || std::size_t(k_in)>near_replay::max_k || *k<1 ||
++           std::size_t(*k)>near_replay::max_k) {++g.unsupported;return;}
++        ++a.eligible;
++        std::uint64_t slot=a.eligible-1;
++        if(slot>=near_replay::capacity)
++            slot=mix(g.seen^mix(g.ordinal)^mix(std::uint64_t(g.tie)))%a.eligible;
++        if(slot>=near_replay::capacity) return;
++        near_replay::Query q; q.ordinal=g.seen;q.k_in=k_in;q.k_out=*k;q.p=p;
++        q.neighbors.assign(neighbor,neighbor+*k);
++        if(slot==g.queries.size()) g.queries.push_back(std::move(q));
++        else g.queries.at(slot)=std::move(q);
++    } catch(const std::exception &e) {error("query",e);active.reset();}
++}
+--- /dev/null
++++ b/near_capture.h
+@@ -0,0 +1,22 @@
++/* Added by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
++#ifndef CCX_NEAR_CAPTURE_H
++#define CCX_NEAR_CAPTURE_H
++#ifdef __cplusplus
++extern "C" {
++#endif
++/* C hook: precontact, immediately after the three master-coordinate sorts. */
++void ccx_near_capture_begin_group(int tie, int n,
++    const double *xo,const double *yo,const double *zo,
++    const double *x,const double *y,const double *z,
++    const int *nx,const int *ny,const int *nz);
++void ccx_near_capture_end_group(void);
++/* Fortran hook: gencontelem_f2f, same arguments passed by reference. */
++void ccx_near_capture_begin_group_(const int *tie,const int *n,
++    const double *xo,const double *yo,const double *zo,
++    const double *x,const double *y,const double *z,
++    const int *nx,const int *ny,const int *nz);
++void ccx_near_capture_end_group_(void);
++#ifdef __cplusplus
++}
++#endif
++#endif
+--- /dev/null
++++ b/near_fast.cpp
+@@ -0,0 +1,96 @@
++/* Added by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
++#include "near_fast.hpp"
++#include <cmath>
++#include <cstring>
++extern "C" void dsort_(double*,int*,int*,int*);
++namespace near_replay {
++namespace {
++int ident(const std::vector<double> &x,double p) {
++    int id=0,n2=int(x.size())+1;
++    do {
++        const int m=(n2+id)/2;
++        if(p>=x[m-1]) id=m; else n2=m;
++    } while(n2-id!=1);
++    return id;
++}
++double distance(double x,double y,double z) {return x*x+y*y+z*z;}
++}
++bool validate_index(const Group &g) {
++    if(g.n<=0) return false;
++    for(const auto &a:g.coords) {
++        if(a.size()!=std::size_t(g.n)) return false;
++        for(double v:a) if(!std::isfinite(v)) return false;
++    }
++    for(int axis=0;axis<3;++axis) {
++        if(g.ids[axis].size()!=std::size_t(g.n)) return false;
++        std::vector<unsigned char> seen(g.n,0);
++        for(int i=0;i<g.n;++i) {
++            const int node=g.ids[axis][i]-1;
++            if(node<0 || node>=g.n || seen[node]++) return false;
++            if(std::memcmp(&g.coords[axis][node],&g.coords[axis+3][i],sizeof(double))) return false;
++            if(i && g.coords[axis+3][i]<g.coords[axis+3][i-1]) return false;
++        }
++    }
++    return true;
++}
++bool fast_k1(const Group &g,const std::array<double,3> &p,int k_in,
++             int &neighbor,int &k_out,FastStats &stats,bool axis_prune) {
++    if(k_in!=1 || g.n<1) return false;
++    for(double v:p) if(!std::isfinite(v)) return false;
++    const auto &xo=g.coords[0],&yo=g.coords[1],&zo=g.coords[2];
++    const int rank[3]={ident(g.coords[3],p[0]),ident(g.coords[4],p[1]),ident(g.coords[5],p[2])};
++    double r[7]{};
++    int ir[7]{};
++    r[0]=distance(xo[0]-p[0],yo[0]-p[1],zo[0]-p[2]); ir[0]=1;
++    ++stats.distances;
++    if(!std::isfinite(r[0])) return false;
++    // Original order: west,east,south,north,bottom,top.
++    double face[6]={0,0,0,0,0,0};
++    for(std::int64_t sweep=1;sweep<=std::int64_t(g.n)+2;++sweep) {
++        ++stats.rounds;
++        int nr=1;
++        const double old_limit=r[0]; // Never tighten inside the six-direction sweep.
++        for(int direction=0;direction<6;++direction) {
++            const int axis=direction/2;
++            const bool low=(direction%2)==0;
++            const std::int64_t id=low?std::int64_t(rank[axis])+1-sweep:std::int64_t(rank[axis])+sweep;
++            if((low && id>0)||(!low && id<=g.n)) {
++                const int node=g.ids[axis][std::size_t(id-1)]-1;
++                face[direction]=g.coords[axis][node]-p[axis];
++                const double axis2=face[direction]*face[direction];
++                if(!std::isfinite(axis2)) return false;
++                // Positive squared terms cannot lower an already-too-large axis term.
++                if(axis_prune && axis2>=old_limit) {++stats.axis_skipped;continue;}
++                const double dd=distance(xo[node]-p[0],yo[node]-p[1],zo[node]-p[2]);
++                ++stats.distances;
++                if(!std::isfinite(dd)) return false;
++                if(dd<old_limit) {r[nr]=dd;ir[nr]=node+1;++nr;}
++            } else if((low && id==0)||(!low && id==std::int64_t(g.n)+1)) {
++                face[direction]=1.e30;
++            }
++        }
++        const double xw=face[0],xe=face[1],ys=face[2],yn=face[3],zb=face[4],zt=face[5];
++        // Retain all original expressions and addition order. Only the sort is removed.
++        const double c[8]={xe*xe+yn*yn+zb*zb,xw*xw+yn*yn+zb*zb,
++            xw*xw+ys*ys+zb*zb,xe*xe+ys*ys+zb*zb,
++            xe*xe+yn*yn+zt*zt,xw*xw+yn*yn+zt*zt,
++            xw*xw+ys*ys+zt*zt,xe*xe+ys*ys+zt*zt};
++        double cmin=c[0];
++        for(double v:c) {if(!std::isfinite(v)) return false;if(v<cmin)cmin=v;}
++        if(nr>1) {
++            int best=0;
++            for(int j=1;j<nr;++j) if(r[j]<r[best]) best=j;
++            bool different_equal=false;
++            for(int j=0;j<nr;++j)
++                if(r[j]==r[best] && ir[j]!=ir[best]) different_equal=true;
++            if(different_equal) {
++                int kflag=2;
++                dsort_(r,ir,&nr,&kflag); // Preserve legacy unstable-sort tie behavior exactly.
++                ++stats.equal_minimum_sorts;
++            } else {const double rb=r[best];const int ib=ir[best];r[0]=rb;ir[0]=ib;}
++        }
++        if(cmin>=r[0]) {neighbor=ir[0];k_out=1;++stats.fast_queries;return true;}
++    }
++    return false; // Extreme-coordinate sentinel behavior belongs to the legacy fallback.
++}
++} // namespace near_replay
+--- /dev/null
++++ b/near_fast.hpp
+@@ -0,0 +1,15 @@
++/* Added by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
++#pragma once
++#include "near_format.hpp"
++#include <cstdint>
++namespace near_replay {
++struct FastStats {
++    std::uint64_t rounds=0, distances=0, axis_skipped=0,
++        equal_minimum_sorts=0, fast_queries=0, fallback_queries=0;
++};
++/* The group is validated once outside the timed query loop. */
++bool validate_index(const Group &g);
++/* false means execute the original routine from the original query inputs. */
++bool fast_k1(const Group &g,const std::array<double,3> &p,int k_in,
++             int &neighbor,int &k_out,FastStats &stats,bool axis_prune=true);
++}
+--- /dev/null
++++ b/near_format.hpp
+@@ -0,0 +1,91 @@
++/* Added by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
++#pragma once
++#include <algorithm>
++#include <array>
++#include <cstdint>
++#include <cstring>
++#include <fstream>
++#include <limits>
++#include <stdexcept>
++#include <string>
++#include <vector>
++
++namespace near_replay {
++constexpr std::size_t capacity = 4096;
++constexpr std::size_t max_k = 64;
++struct Query {
++    std::uint64_t ordinal = 0;
++    std::int32_t k_in = 0, k_out = 0;
++    std::array<double,3> p{};
++    std::vector<std::int32_t> neighbors;
++};
++struct Group {
++    std::uint64_t ordinal = 0, seen = 0, unmatched = 0, unsupported = 0;
++    std::int32_t tie = 0, n = 0, stage = 0; // 1=precontact, 2=gencontelem_f2f
++    std::array<std::vector<double>,6> coords; // xo,yo,zo,x,y,z
++    std::array<std::vector<std::int32_t>,3> ids;
++    std::vector<Query> queries;
++};
++template<class T> inline void put(std::ostream &o,const T &v) {
++    o.write(reinterpret_cast<const char*>(&v),sizeof(v));
++    if(!o) throw std::runtime_error("capture write failed");
++}
++template<class T> inline T get(std::istream &i) {
++    T v{}; i.read(reinterpret_cast<char*>(&v),sizeof(v));
++    if(!i) throw std::runtime_error("truncated capture"); return v;
++}
++template<class T> inline void putv(std::ostream &o,const std::vector<T> &v) {
++    if(!v.empty()) o.write(reinterpret_cast<const char*>(v.data()),v.size()*sizeof(T));
++    if(!o) throw std::runtime_error("capture array write failed");
++}
++template<class T> inline void getv(std::istream &i,std::vector<T> &v,std::size_t n) {
++    v.resize(n);
++    if(n) i.read(reinterpret_cast<char*>(v.data()),n*sizeof(T));
++    if(!i) throw std::runtime_error("truncated capture array");
++}
++inline void write_group(std::ostream &o,const Group &g) {
++    static_assert(sizeof(int)==4 && sizeof(double)==8,"LP64 solver ABI required");
++    o.write("CCXNRP01",8);
++    put(o,std::uint32_t(0x01020304)); put(o,std::uint32_t(1));
++    put(o,g.ordinal); put(o,g.tie); put(o,g.n); put(o,g.stage);
++    put(o,g.seen); put(o,g.unmatched); put(o,g.unsupported);
++    put(o,std::uint64_t(g.queries.size()));
++    for(const auto &v:g.coords) putv(o,v);
++    for(const auto &v:g.ids) putv(o,v);
++    for(const auto &q:g.queries) {
++        put(o,q.ordinal); put(o,q.k_in); put(o,q.k_out);
++        for(double p:q.p) put(o,p);
++        put(o,std::uint32_t(q.neighbors.size())); putv(o,q.neighbors);
++    }
++}
++inline Group read_group(const std::string &path) {
++    std::ifstream i(path,std::ios::binary);
++    if(!i) throw std::runtime_error("cannot open capture: "+path);
++    i.seekg(0,std::ios::end); const auto bytes=i.tellg(); i.seekg(0);
++    char magic[8]; i.read(magic,8);
++    if(!i || std::memcmp(magic,"CCXNRP01",8)!=0) throw std::runtime_error("bad capture magic");
++    if(get<std::uint32_t>(i)!=0x01020304 || get<std::uint32_t>(i)!=1)
++        throw std::runtime_error("unsupported capture endian/version");
++    Group g; g.ordinal=get<std::uint64_t>(i); g.tie=get<std::int32_t>(i);
++    g.n=get<std::int32_t>(i); g.stage=get<std::int32_t>(i);
++    g.seen=get<std::uint64_t>(i); g.unmatched=get<std::uint64_t>(i);
++    g.unsupported=get<std::uint64_t>(i);
++    const auto count=get<std::uint64_t>(i);
++    if(g.n<=0 || count>capacity || count>g.seen ||
++       std::uint64_t(bytes)<std::uint64_t(g.n)*60)
++        throw std::runtime_error("invalid capture dimensions");
++    for(auto &v:g.coords) getv(i,v,g.n);
++    for(auto &v:g.ids) getv(i,v,g.n);
++    g.queries.resize(count);
++    for(auto &q:g.queries) {
++        q.ordinal=get<std::uint64_t>(i); q.k_in=get<std::int32_t>(i);
++        q.k_out=get<std::int32_t>(i); for(auto &p:q.p) p=get<double>(i);
++        auto nk=get<std::uint32_t>(i);
++        if(nk>max_k || q.k_out<1 || nk!=std::uint32_t(q.k_out) ||
++           q.ordinal<1 || q.ordinal>g.seen) throw std::runtime_error("bad query record");
++        getv(i,q.neighbors,nk);
++    }
++    if(i.peek()!=std::char_traits<char>::eof()) throw std::runtime_error("capture trailing bytes");
++    return g;
++}
++} // namespace near_replay
 --- a/opmain.c
 +++ b/opmain.c
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
++/* Modified by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
 +/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
  /*     CalculiX - A 3-dimensional finite element program                 */
  /*              Copyright (C) 1998-2026 Guido Dhondt                          */
  
-@@ -21,6 +22,21 @@
+@@ -21,6 +23,21 @@
  #include <stdlib.h>
  #include <pthread.h>
  #include "CalculiX.h"
@@ -496,7 +1325,7 @@
  
  static ITG *jq1,*irow1,num_cpus,*n1;
  
-@@ -92,11 +108,13 @@
+@@ -92,11 +109,13 @@
    /* create threads and wait */
  	
    NNEW(ithread,ITG,num_cpus);
@@ -512,7 +1341,7 @@
  
    SFREE(ithread);
  
-@@ -105,11 +123,13 @@
+@@ -105,11 +124,13 @@
    /* collecting results: create threads and wait */
  	
    NNEW(ithread,ITG,num_cpus);
@@ -528,14 +1357,74 @@
  
    SFREE(ithread);SFREE(yy);
  	
+--- /dev/null
++++ b/pair_csr.h
+@@ -0,0 +1,56 @@
++/* Added by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
++/* SPDX-License-Identifier: GPL-2.0-only
++ * CalculiX 2.24 format 1: one-based column pointers, paired values.
++ * Replace the global lower-triangle sort with a counted transpose.
++ * The reference and all input arrays remain untouched on rejection.
++ */
++static int ccx_pair_csr(ITG n, ITG nz, ITG offset, const ITG *width,
++                        const ITG *jq, const ITG *row, const double *ad,
++                        const double *au, ITG *nnz){
++    const ITG limit=sizeof(ITG)==sizeof(int) ? INT_MAX : LLONG_MAX;
++    ITG *ia=NULL,*ja=NULL;
++    double *values=NULL;
++    if(n<=0 || n>=limit || nz<=0 || nz>(limit-1-n)/2 || offset<nz ||
++       offset>limit-nz || (uintmax_t)(2*nz+n)>SIZE_MAX/sizeof(double) ||
++       !jq || !width || !row || !au || !ad || !nnz ||
++       jq[0]!=1 || jq[n]!=nz+1) return 0;
++    NNEW(ia,ITG,n+1);
++    for(ITG c=0;c<n;c++){
++        ITG prev=c+1;
++        if(jq[c+1]<jq[c] || jq[c+1]>nz+1 ||
++           width[c]!=jq[c+1]-jq[c]) goto fallback;
++        for(ITG k=jq[c]-1;k<jq[c+1]-1;k++){
++            const ITG r=row[k];
++            if(r<=prev || r>n) goto fallback;
++            ia[r-1]++;prev=r;
++        }
++    }
++    ITG count=0,total=2*nz+n;
++    for(ITG c=0;c<n;c++){
++        ITG lower=ia[c];
++        ia[c]=count;
++        count+=lower+1+width[c];
++    }
++    if(count!=total) goto fallback;
++    MNEW(ja,ITG,total);
++    MNEW(values,double,total);
++    /* At column c, all lower entries of row c have arrived, in increasing
++       order. Only row c touches its own diagonal or upper triangle. */
++    for(ITG c=0;c<n;c++){
++        ITG dst=ia[c],start=jq[c]-1,end=jq[c+1]-1;
++        ja[dst]=c+1;values[dst]=ad[c];
++        ia[c]=dst+1+width[c];
++        for(ITG k=start;k<end;k++){
++            ITG r=row[k],i=ia[r-1]++;
++            ja[i]=c+1;values[i]=au[k];
++            ja[++dst]=r;values[dst]=au[k+offset];
++        }
++    }
++    for(ITG r=n;r>0;r--)ia[r]=ia[r-1]+1;
++    ia[0]=1;
++    pointers=ia;icolpardiso=ja;aupardiso=values;*nnz=total;
++    return 1;
++fallback:
++    SFREE(ia);
++    return 0;
++}
 --- a/pardiso.c
 +++ b/pardiso.c
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
++/* Modified by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
 +/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
  /*     CalculiX - A 3-dimensional finite element program                   */
  /*              Copyright (C) 1998-2026 Guido Dhondt                          */
  
-@@ -22,6 +23,7 @@
+@@ -22,6 +24,7 @@
  #include <stdlib.h>
  #include "CalculiX.h"
  #include "pardiso.h"
@@ -543,14 +1432,16 @@
  
  /* next line is for the simultaneous use of PARDISO and PaStiX */
  
-@@ -33,6 +35,97 @@
- /* double dparm[64];  not used */
+@@ -34,6 +37,100 @@
  ITG mthread_mkl=0;
  char envMKL[32];
-+
+ 
 +
 +#include <limits.h>
 +#include <stdint.h>
++#include <omp.h>
++#include "pair_csr.h"
++#include "symbolic.h"
 +
 +/* Format 3 has its diagonal in ad, not in the off-diagonal column stream.
 +   Build a row histogram, turn it into zero-based write cursors, and visit
@@ -638,10 +1529,19 @@
 +          raw-nnz,old_bytes,peak,linear?3:4+discarded,peak+discarded*ptr,
 +          linear?ptr:old_bytes+discarded*ptr,(long long)nnz,nnz*value);
 +}
- 
++
  void pardiso_factor(double *ad, double *au, double *adb, double *aub, 
  		    double *sigma,ITG *icol, ITG *irow, 
-@@ -133,6 +226,8 @@
+ 		    ITG *neq, ITG *nzs, ITG *symmetryflag, ITG *inputformat,
+@@ -45,6 +142,7 @@
+     msglvl=0,error=0,*irowpardiso=NULL,kflag,kstart,n,ifortran,
+     lfortran,index,id,k2;
+   ITG ndim,nthread,nthread_v;
++  int sym_eligible=0;
+   double *b=NULL,*x=NULL;
+ 
+   if(*symmetryflag==0){
+@@ -133,6 +231,8 @@
        /* structurally and numerically asymmetric */
  	
        mtype=11;
@@ -650,7 +1550,7 @@
  	
        ndim=*neq+*nzs;
        NNEW(pointers,ITG,*neq+1);
-@@ -197,6 +292,8 @@
+@@ -197,6 +297,8 @@
        }
        pointers[*neq]=ndim+1;
        SFREE(irowpardiso);
@@ -659,7 +1559,45 @@
  
      }else if(*inputformat==1){
  	  
-@@ -299,7 +396,24 @@
+@@ -208,6 +310,20 @@
+ 	
+       mtype=1;
+ 	
++
++      double t_pair=omp_get_wtime();
++      const char *pair_mode=getenv("CCX_PAIR_CSR");
++      int enabled=(!pair_mode || strcmp(pair_mode,"0")!=0);
++      int ok=enabled && ccx_pair_csr(*neq,*nzs,*nzs3,icol,jq,irow,ad,au,&ndim);
++      sym_eligible=ok;
++      double t_used=omp_get_wtime()-t_pair;
++      int verify=ok && pair_mode && strcmp(pair_mode,"verify")==0;
++      if(!ok || verify){
++        ITG *pref=NULL,*cref=NULL,sz=0;double *vref=NULL;
++        if(verify){
++          pref=pointers;cref=icolpardiso;vref=aupardiso;sz=ndim;
++          pointers=NULL;icolpardiso=NULL;aupardiso=NULL;
++        }
+       /* reordering lower triangular matrix */
+ 
+       ndim=*nzs;
+@@ -294,16 +410,60 @@
+ 	pointers[i+1]=l;
+       }
+       pointers[0]=1;
++        if(verify){
++          if(sz!=ndim || memcmp(pref,pointers,(*neq+1)*sizeof(ITG)) ||
++             memcmp(cref,icolpardiso,ndim*sizeof(ITG)) ||
++             memcmp(vref,aupardiso,ndim*sizeof(double))){
++            fprintf(stderr,"*ERROR pair CSR differs from original\n");exit(25);
++          }
++          SFREE(pref);SFREE(cref);SFREE(vref);
++        }
++      }
++      fprintf(stderr,"[pair_csr] used=%d verified=%d n=%lld nnz=%lld seconds=%.8f\n",
++              ok,verify,(long long)*neq,(long long)ndim,t_used);
++
+     }
+   }
  
  /* next line is for the simulateous use of PARDISO and PaStiX */
  
@@ -683,16 +1621,245 @@
 +      (long long)*neq,(long long)mtype,(long long)mthread_mkl,(long long)ccx_factor_threads);
 +
    
++  extern int ccx_coupled_direct;
++  symbolic_active=symbolic_hit=0;
++  const char *allow=getenv("CCX_REUSE_TRIAL");
++  if(sym_eligible && !ccx_coupled_direct && mtype==1 && *neq>=4096 && ((!allow && *neq>=65536) || (allow && !strcmp(allow,"1")))){
++    double start=omp_get_wtime();
++    int reuse=sym_begin(*neq,ndim,ccx_factor_threads,ad);
++    error=sym_call(reuse?22:12,*neq,1,NULL,NULL);
++    fprintf(stderr,"[symbolic] phase=%d n=%d error=%d seconds=%.8f\n",reuse?22:12,*neq,error,omp_get_wtime()-start);
++    if(error && reuse){
++      sym_reset(*neq);error=sym_call(12,*neq,1,NULL,NULL);
++    }
++    if(error){fprintf(stderr,"*ERROR PARDISO factor %d\n",error);exit(24);}
++  }else{
++    sym_release();
    FORTRAN(pardiso,(pt,&maxfct,&mnum,&mtype,&phase,neq,aupardiso,
  		   pointers,icolpardiso,perm,&nrhs,iparm,&msglvl,
+                    b,x,&error));
++  }
+ 
+   return;
+ }
+@@ -341,6 +501,16 @@
+   FORTRAN(pardiso,(pt,&maxfct,&mnum,&mtype,&phase,neq,aupardiso,
+ 		   pointers,icolpardiso,perm,nrhs,iparm,&msglvl,
+                    b,x,&error));
++  if(symbolic_active && (error || *nrhs!=1 || !sym_accept(*neq,b,x))){
++    fprintf(stderr,"[symbolic] rebuilding without reuse\n");
++    sym_reset(*neq);
++    error=sym_call(12,*neq,1,NULL,NULL);
++    if(!error)error=sym_call(33,*neq,*nrhs,b,x);
++    if(error){fprintf(stderr,"*ERROR PARDISO rebuild %d\n",error);exit(24);}
++    if(*nrhs==1 && !sym_accept(*neq,b,x)){
++      fprintf(stderr,"*ERROR excessive backward error on fresh solve\n");exit(24);
++    }
++  }
+ 
+   for(i=0;i<*nrhs**neq;i++){b[i]=x[i];}
+   SFREE(x);
+@@ -364,6 +534,7 @@
+     }
+   }
+ 
++  if(sym_keep(*neq))return;
+   FORTRAN(pardiso,(pt,&maxfct,&mnum,&mtype,&phase,neq,aupardiso,
+ 		   pointers,icolpardiso,perm,&nrhs,iparm,&msglvl,
+                    b,x,&error));
+--- a/precontact.c
++++ b/precontact.c
+@@ -1,3 +1,4 @@
++/* Modified by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
+ /*     CalculiX - A 3-dimensional finite element program                 */
+ /*              Copyright (C) 1998-2026 Guido Dhondt                     */
+ 
+@@ -20,6 +21,97 @@
+ #include <stdlib.h>
+ #include <time.h>
+ #include "CalculiX.h"
++
++/* Local 2026-12-30 trial. Isolated contact storage change only. */
++#include <stdint.h>
++#include <limits.h>
++#include <string.h>
++#include <omp.h>
++#include "contact_parallel.h"
++#include "near_capture.h"
++_Static_assert(sizeof(ITG)==sizeof(int),"LP64 build only");
++/* Capacity is private to this call; the caller receives the same final
++ * requested allocation length as the legacy code. No numerical values,
++ * face ordering, or Fortran integration-point counters are changed. */
++typedef struct {
++    size_t capacity, last_requested, peak_capacity;
++    size_t face_requests, realloc_calls, pointer_moves;
++    int reserve_enabled;
++    double resize_seconds;
++} CCXContactStorage;
++
++static void contact_storage_error(const char *message) {
++    fprintf(stderr, "[CCX-contact-storage] %s\n", message);
++    fflush(stderr);
++    exit(16);
++}
++
++static size_t contact_required_capacity(ITG nintpoint, ITG ntri) {
++    const size_t max_items = SIZE_MAX / sizeof(double);
++    size_t points, triangles;
++    if (nintpoint < 0 || ntri < 0)
++        contact_storage_error("Negative contact integration count");
++    points = (size_t)nintpoint;
++    triangles = (size_t)ntri;
++    if (points > max_items / 3 || triangles > (max_items / 3 - points) / 66)
++        contact_storage_error("Contact allocation size overflow");
++    if (triangles > ((size_t)INT_MAX - points) / 66)
++        contact_storage_error("Contact count exceeds LP64 Fortran integer range");
++    /* Exactly the original required bound, evaluated without signed overflow. */
++    return 3 * (points + triangles * 66);
++}
++
++static double *contact_resize(double *buffer, size_t requested, CCXContactStorage *storage) {
++    double begin = omp_get_wtime();
++    const uintptr_t previous_address = (uintptr_t)buffer;
++    double *next;
++    if (requested > SIZE_MAX / sizeof(double))
++        contact_storage_error("Contact allocation byte size overflow");
++    next = (double *)u_realloc(buffer, requested * sizeof(double),
++                               __FILE__, __LINE__, "pslavsurf");
++    if (requested != 0 && next == NULL)
++        contact_storage_error("Contact allocation failed");
++    ++storage->realloc_calls;
++    if ((uintptr_t)next != previous_address) ++storage->pointer_moves;
++    storage->capacity = requested;
++    if (requested > storage->peak_capacity) storage->peak_capacity = requested;
++    storage->resize_seconds += omp_get_wtime() - begin;
++    return next;
++}
++
++static double *contact_reserve(double *buffer, size_t required, CCXContactStorage *storage) {
++    size_t target, extra;
++    const size_t max_items = SIZE_MAX / sizeof(double);
++    const size_t max_extra = (64u * 1024u * 1024u) / sizeof(double);
++    ++storage->face_requests;
++    storage->last_requested = required;
++    if (!storage->reserve_enabled || required == 0)
++        return contact_resize(buffer, required, storage);
++    if (required <= storage->capacity) return buffer;
++    extra = storage->capacity / 2;
++    if (extra > max_extra) extra = max_extra;
++    target = storage->capacity > max_items - extra ? max_items : storage->capacity + extra;
++    if (target < required) target = required;
++    return contact_resize(buffer, target, storage);
++}
++
++
++static void contact_report(const CCXContactStorage *s, ITG step, ITG inc, ITG it, ITG points, double elapsed) {
++    static FILE *out;
++    static int initialized;
++    static unsigned long long call_id;
++    if (!initialized) {
++        initialized=1;
++        out=fopen("contact_reserve.csv","wx");
++        if (out) fprintf(out,"call,step,increment,iit,reserve,face_requests,realloc_calls,pointer_moves,peak_bytes,final_bytes,logical_points,resize_s,precontact_s\n");
++        else fprintf(stderr,"[CCX-contact-storage] contact_reserve.csv unavailable, use new directory\n");
++    }
++    if (!out) return;
++    fprintf(out,"%llu,%d,%d,%d,%d,%zu,%zu,%zu,%zu,%zu,%d,%.9f,%.9f\n",
++        ++call_id,step,inc,it,s->reserve_enabled,s->face_requests,s->realloc_calls,
++        s->pointer_moves,s->peak_capacity*sizeof(double),s->capacity*sizeof(double),points,s->resize_seconds,elapsed);
++    fflush(out);
++}
+ 
+ void precontact(ITG *ncont, ITG *ntie, char *tieset, ITG *nset, char *set,
+ 		ITG *istartset, ITG *iendset, ITG *ialset, ITG *itietri,
+@@ -40,6 +132,16 @@
+   double *xo=NULL,*yo=NULL,*zo=NULL,*x=NULL,*y=NULL,*z=NULL,
+     *pslavsurf=NULL,*clearslavnode=NULL;
+     
++  const double reserve_begin=omp_get_wtime();
++    CCXContactStorage storage = {0};
++    const char *reserve_mode = getenv("CCX_CONTACT_RESERVE");
++    storage.last_requested = 198;
++    storage.reserve_enabled = 1;
++    if (reserve_mode) {
++        if (strcmp(reserve_mode, "0") == 0) storage.reserve_enabled = 0;
++        else if (strcmp(reserve_mode, "1") != 0)
++            contact_storage_error("CCX_CONTACT_RESERVE must be 0 or 1");
++    }
+   pslavsurf=*pslavsurfp;
+     
+   /* update the location of the center of gravity of 
+@@ -89,6 +191,14 @@
+     SFREE(ny);SFREE(nz);	    
+   }
+     
++  if (ccx_contact_parallel_integrate(*ntie,*ncont,mi,tieset,itietri,itiefac,
++        ipkon,kon,lakon,koncont,co,vold,cg,straight,islavsurf,imastop,ipe,ime,
++        nintpoint,&pslavsurf)) {
++        *pslavsurfp=pslavsurf;
++        fprintf(stderr,"[CCX-precontact] route=parallel precontact_s=%.9f\n",omp_get_wtime()-reserve_begin);
++        fflush(stderr);
++        return;
++  }
+   NNEW(xo,double,ntrimax);	
+   NNEW(yo,double,ntrimax);	
+   NNEW(zo,double,ntrimax);	
+@@ -102,7 +212,7 @@
+   /* Calculating the location of the matched slave/master
+      integration points */
+     
+-  RENEW(pslavsurf,double,198);
++  pslavsurf = contact_resize(pslavsurf, 198, &storage);
+     
+   /* pointer of islavsurf into field pslavsurf and
+      pmastsurf */
+@@ -135,15 +245,20 @@
+       FORTRAN(dsort,(y,ny,&ntri,&kflag));		
+       FORTRAN(dsort,(z,nz,&ntri,&kflag));	
+ 	    
++      ccx_near_capture_begin_group(ii,ntri,xo,yo,zo,x,y,z,nx,ny,nz);
+       /* loop over all slave faces belonging to the tie */
+ 	    
+       for(l=itiefac[2*i];l<=itiefac[2*i+1];l++){
+-	RENEW(pslavsurf,double,3*(*nintpoint+ntri*66));		    
++	pslavsurf = contact_reserve(pslavsurf, contact_required_capacity(*nintpoint, ntri), &storage);		    
+ 	FORTRAN(slavintpoints,(ntie,itietri,ipkon,kon,
+ 			       lakon,straight,nintpoint,koncont,co,vold,
+ 			       xo,yo,zo,x,y,z,nx,ny,nz,islavsurf,imastop,
+ 			       mi,ncont,ipe,ime,pslavsurf,&ii,&l,&ntri));
++            if (*nintpoint < 0 || (size_t)*nintpoint > storage.capacity / 3 ||
++                (size_t)*nintpoint > storage.last_requested / 3)
++                contact_storage_error("Integration count exceeds original allocation bound");
+       }
++      ccx_near_capture_end_group();
+     }else if(tieset[i*(81*3)+80]=='-'){
+       for(l=itiefac[2*i];l<=itiefac[2*i+1];l++){
+ 	islavsurf[2*l+1]=islavsurf[2*l-1];
+@@ -153,7 +268,15 @@
+   SFREE(xo);SFREE(yo);SFREE(zo);SFREE(x);SFREE(y);SFREE(z);SFREE(nx);	    
+   SFREE(ny);SFREE(nz);
+     
++    /* Restore precisely the allocation length requested by the final legacy
++     * face call. Keep the initialized prefix and its logical length intact. */
++    if (storage.reserve_enabled && storage.capacity != storage.last_requested) {
++        if (*nintpoint < 0 || (size_t)*nintpoint > storage.last_requested / 3)
++            contact_storage_error("Final integration count exceeds legacy allocation bound");
++        pslavsurf = contact_resize(pslavsurf, storage.last_requested, &storage);
++    }
+   *pslavsurfp=pslavsurf;
++  contact_report(&storage,*istep,*iinc,*iit,*nintpoint,omp_get_wtime()-reserve_begin);
+     
+   return;
+ }
 --- a/results.c
 +++ b/results.c
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
++/* Modified by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
 +/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
  /*     CalculiX - A 3-dimensional finite element program                 */
  /*              Copyright (C) 1998-2026 Guido Dhondt                          */
  
-@@ -21,6 +22,21 @@
+@@ -21,6 +23,21 @@
  #include <stdlib.h>
  #include <pthread.h>
  #include "CalculiX.h"
@@ -714,7 +1881,7 @@
  #include "mortar.h"
  
  static char *lakon1,*matname1,*sideload1;
-@@ -230,11 +246,13 @@
+@@ -230,11 +247,13 @@
      /* create threads and wait */
  	
      NNEW(ithread,ITG,num_cpus);
@@ -731,7 +1898,7 @@
        pthread_join(tid[i], NULL);
  	
      for(i=0;i<mt**nk;i++){
-@@ -350,11 +368,13 @@
+@@ -350,11 +369,13 @@
      /* create threads and wait */
  	
      NNEW(ithread,ITG,num_cpus);
@@ -748,7 +1915,7 @@
        pthread_join(tid[i], NULL);
  	
      for(i=0;i<*nk;i++){
-@@ -425,11 +445,13 @@
+@@ -425,11 +446,13 @@
      /* create threads and wait */
  	
      NNEW(ithread,ITG,num_cpus);
@@ -767,12 +1934,13 @@
      /* the contact spring friction energy is calculated incrementally
 --- a/setpardou.c
 +++ b/setpardou.c
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
++/* Modified by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
 +/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
  /*     CalculiX - A 3-dimensional finite element program                 */
  /*              Copyright (C) 1998-2026 Guido Dhondt                          */
  
-@@ -24,12 +25,30 @@
+@@ -24,12 +26,30 @@
  #include <stdlib.h>
  #include <pthread.h>
  #include "CalculiX.h"
@@ -805,12 +1973,13 @@
      
 --- a/setparitg.c
 +++ b/setparitg.c
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
++/* Modified by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
 +/* Modified in the rx7love62-ai CalculiX 2.24 CPU patch, 2026-12-28. */
  /*     CalculiX - A 3-dimensional finite element program                 */
  /*              Copyright (C) 1998-2026 Guido Dhondt                          */
  
-@@ -25,12 +26,30 @@
+@@ -25,12 +27,30 @@
  #include <stdlib.h>
  #include <pthread.h>
  #include "CalculiX.h"
@@ -842,8 +2011,108 @@
      /* set elements of ITG array var1 to scalar var2 */
  
 --- /dev/null
++++ b/symbolic.h
+@@ -0,0 +1,96 @@
++/* Added by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
++/* SPDX-License-Identifier: GPL-2.0-only
++ * Experimental single-process symbolic reuse for real structurally symmetric
++ * (mtype=1) format-1 matrices in CalculiX. No numeric factor is kept.
++ * Same process scope / single active solve as the existing CCX interface.
++ */
++typedef struct {
++  long long pt[64];
++  ITG options[64],n,nnz,threads,*ia,*ja;
++  double *diag;
++  int live,uses;
++} SymbolicPlan;
++static SymbolicPlan saved;
++static int symbolic_active,symbolic_hit,symbolic_uses,symbolic_registered;
++static ITG symbolic_threads;
++static void sym_release(void){
++  if(saved.live){
++    ITG one=1,phase=-1,level=0,error=0;
++    FORTRAN(pardiso,(saved.pt,&one,&one,&one,&phase,&saved.n,NULL,
++       saved.ia,saved.ja,NULL,&one,saved.options,&level,NULL,NULL,&error));
++    SFREE(saved.ia);SFREE(saved.ja);free(saved.diag);
++    if(error)fprintf(stderr,"[symbolic] release error=%d\n",(int)error);
++  }
++  memset(&saved,0,sizeof saved);
++}
++static ITG sym_call(ITG phase,ITG n,ITG nrhs,double *b,double *x){
++  ITG one=1,level=0,error=0;
++  FORTRAN(pardiso,(pt,&one,&one,&one,&phase,&n,aupardiso,
++      pointers,icolpardiso,NULL,&nrhs,iparm,&level,b,x,&error));
++  return error;
++}
++static int sym_begin(ITG n,ITG nz,ITG threads,const double *ad){
++  int hit=saved.live && saved.n==n && saved.nnz==nz &&
++           saved.threads==threads && saved.uses<8 &&
++           !memcmp(saved.ia,pointers,(n+1)*sizeof(ITG)) &&
++           !memcmp(saved.ja,icolpardiso,nz*sizeof(ITG));
++  if(hit){
++    for(ITG i=0;i<n;++i){
++      double r=ad[i]/saved.diag[i];
++      if(!isfinite(r) || r<.01 || r>100.){hit=0;break;}
++    }
++  }
++  symbolic_threads=threads;symbolic_active=1;symbolic_hit=0;symbolic_uses=1;
++  if(!symbolic_registered){
++    if(atexit(sym_release)){symbolic_active=0;return 0;}
++    symbolic_registered=1;
++  }
++  if(!hit){sym_release();return 0;}
++  memcpy(pt,saved.pt,sizeof pt);memcpy(iparm,saved.options,sizeof iparm);
++  symbolic_uses=saved.uses+1;symbolic_hit=1;
++  SFREE(saved.ia);SFREE(saved.ja);free(saved.diag);memset(&saved,0,sizeof saved);
++  return 1;
++}
++static void sym_reset(ITG n){
++  sym_call(-1,n,1,NULL,NULL);
++  memset(pt,0,sizeof pt);memset(iparm,0,sizeof iparm);iparm[1]=3;
++  symbolic_hit=0;symbolic_active=0;
++}
++/* Both a componentwise and a normwise test, independently of MKL. */
++static int sym_accept(ITG n,const double *b,const double *x){
++  double emax=0,an=0,bn=0,xn=0,component=0;
++  for(ITG i=0;i<n;i++){
++    double z=0,s=0,row=0;
++    for(ITG k=pointers[i]-1;k<pointers[i+1]-1;k++){
++      double a=aupardiso[k],v=a*x[icolpardiso[k]-1];
++      z+=v;s+=fabs(v);row+=fabs(a);
++    }
++    double e=fabs(z-b[i]),den=s+fabs(b[i]);
++    if(!isfinite(e)||!isfinite(den)||!isfinite(row)||!isfinite(x[i])) return 0;
++    emax=fmax(emax,e);an=fmax(an,row);xn=fmax(xn,fabs(x[i]));bn=fmax(bn,fabs(b[i]));
++    if(den>0)component=fmax(component,e/den);
++    else if(e!=0)return 0;
++  }
++  double scale=an*xn+bn,norm=scale>0?emax/scale:emax;
++  fprintf(stderr,"[symbolic] norm=%.6e component=%.6e\n",norm,component);
++  return isfinite(scale) && norm<=1.e-11 && component<=1.e-11;
++}
++static int sym_keep(ITG n){
++  if(!symbolic_active || symbolic_uses>=8)return 0;
++  double *diag=(double*)malloc((size_t)n*sizeof(double));
++  if(!diag)return 0;
++  for(ITG i=0;i<n;i++){
++    ITG k=pointers[i]-1;
++    while(k<pointers[i+1]-1 && icolpardiso[k]<i+1)k++;
++    if(k>=pointers[i+1]-1 || icolpardiso[k]!=i+1 ||
++       !isfinite(aupardiso[k]) || aupardiso[k]==0){free(diag);return 0;}
++    diag[i]=aupardiso[k];
++  }
++  if(sym_call(0,n,1,NULL,NULL)){free(diag);return 0;}
++  saved.live=1;saved.n=n;saved.nnz=pointers[n]-1;saved.threads=symbolic_threads;
++  saved.uses=symbolic_uses;saved.ia=pointers;saved.ja=icolpardiso;saved.diag=diag;
++  memcpy(saved.pt,pt,sizeof pt);memcpy(saved.options,iparm,sizeof iparm);
++  pointers=NULL;icolpardiso=NULL;memset(pt,0,sizeof pt);symbolic_active=0;
++  SFREE(aupardiso);aupardiso=NULL;
++  return 1;
++}
+--- /dev/null
 +++ b/tiny_lu.c
-@@ -0,0 +1,258 @@
+@@ -0,0 +1,260 @@
++/* Added by rx7love62-ai, 2026-12-30. CalculiX 2.24 CPU trial6. SPDX-License-Identifier: GPL-2.0-only */
 +/* SPDX-License-Identifier: GPL-2.0-only
 + * Experimental CalculiX 2.24 LP64 hook. Link with -Wl,--wrap=pardiso_.
 + * Only the ordinary, one-based, double, single-RHS CCX calls are candidates.
@@ -869,6 +2138,7 @@
 +                            double *,int *,int *,int *,int *,int *,int *,
 +                            double *,double *,int *);
 +
++int ccx_coupled_direct=0;
 +enum { LIMIT=96 };
 +typedef struct {
 +    int n, type, order, piv[LIMIT], ia[LIMIT+1], ja[LIMIT*LIMIT];
@@ -1038,7 +2308,7 @@
 +        goto real;
 +    int ordinary=maxfct && *maxfct==1 && mnum && *mnum==1 &&
 +        nrhs && *nrhs==1 && msglvl && *msglvl==0 && !perm && defaults(iparm)
-+        && !flag("CCX_AUTO_TINY",'0');
++        && !ccx_coupled_direct && !flag("CCX_AUTO_TINY",'0');
 +    if(!f){
 +        const char *reason=NULL;
 +        if(*n<=0 || *n>LIMIT) reason="size";
